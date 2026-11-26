@@ -445,7 +445,7 @@ export async function getDashboard(targetDateStr?: string): Promise<DashboardDat
 
   // Calculate day of week safely (0 = Sunday, 1 = Monday, etc.)
   // We append T00:00:00 to avoid timezone shift in new Date() parsing
-  const dayOfWeek = new Date(`${today}T00:00:00`).getDay();
+  const dayOfWeek = new Date(`${targetDate}T00:00:00`).getDay();
 
   const habits: HabitWithLog[] = ((habitRows ?? []) as HabitRow[])
     .map((h) => {

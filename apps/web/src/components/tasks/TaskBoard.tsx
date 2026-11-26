@@ -53,11 +53,12 @@ interface TaskBoardProps {
   tasks: Task[];
   onRefresh: () => void;
   /** Selected week bounds (YYYY-MM-DD). Tasks are filtered by deadline against
-   *  this range; tasks with no deadline always show. Omit to show everything. */
+   *  this range; tasks with no deadline or overdue incomplete tasks always show. Omit to show everything. */
   weekStart?: string;
   weekEnd?: string;
   weekDates?: string[];
   currentDate?: string;
+  today?: string;
   defaultTaskView?: "kanban" | "calendar" | "week" | "month";
   onTaskViewChange?: (mode: TaskViewMode) => void;
   onSelectDate?: (dateStr: string) => void;
@@ -70,16 +71,19 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
   weekEnd,
   weekDates,
   currentDate,
+  today,
   defaultTaskView = "kanban",
   onTaskViewChange,
 }) => {
   const { playPop } = useSound();
   const isMobile = useIsMobile();
+  const todayStr = today || format(new Date(), "yyyy-MM-dd");
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [defaultNewDeadline, setDefaultNewDeadline] = useState<string | null>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [viewMode, setViewMode] = useState<TaskViewMode>(() => normalizeTaskView(defaultTaskView));
-  // The task a focus countdown is currently running for (phone-only ritual).
+  const [kanbanScope, setKanbanScope] = useState<"week" | "all">("week");
+  // The task a focus countdown is currently running for.
   const [focusTask, setFocusTask] = useState<Task | null>(null);
 
   useEffect(() => {
@@ -150,6 +154,14 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
     }
     onRefresh();
   }, [optimisticTasks, playPop, addToast, onRefresh, isTempTask, isMobile]);
+
+  const startFocusTask = useCallback(async (task: Task) => {
+    if (isTempTask(task.id)) return;
+    setFocusTask(task);
+    if (task.status === "todo") {
+      await moveTask(task.id, "in_progress");
+    }
+  }, [isTempTask, moveTask]);
 
   // 2. Update Subtasks Optimistic Handler
   const updateTaskNotes = useCallback(async (taskId: string, notesJson: string) => {
@@ -338,16 +350,45 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
           </div>
         </div>
 
-        <button
-          onClick={() => {
-            setEditingTask(null);
-            setDefaultNewDeadline(null);
-            setIsDrawerOpen(true);
-          }}
-          className="bg-theme-accent hover:brightness-105 text-white font-bold text-xs px-3.5 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all active:scale-95"
-        >
-          <Plus size={14} strokeWidth={2.5} /> Thêm việc
-        </button>
+        <div className="flex items-center gap-2">
+          {viewMode === "kanban" && (
+            <div className="flex items-center bg-stone-100 p-0.5 rounded-full border border-stone-200 text-[11px] font-bold">
+              <button
+                type="button"
+                onClick={() => setKanbanScope("week")}
+                className={`px-2.5 py-1 rounded-full transition-all whitespace-nowrap ${
+                  kanbanScope === "week"
+                    ? "bg-white text-stone-800 shadow-2xs"
+                    : "text-stone-500 hover:text-stone-700"
+                }`}
+              >
+                Tuần + Quá hạn
+              </button>
+              <button
+                type="button"
+                onClick={() => setKanbanScope("all")}
+                className={`px-2.5 py-1 rounded-full transition-all whitespace-nowrap ${
+                  kanbanScope === "all"
+                    ? "bg-white text-stone-800 shadow-2xs"
+                    : "text-stone-500 hover:text-stone-700"
+                }`}
+              >
+                Tất cả
+              </button>
+            </div>
+          )}
+
+          <button
+            onClick={() => {
+              setEditingTask(null);
+              setDefaultNewDeadline(null);
+              setIsDrawerOpen(true);
+            }}
+            className="bg-theme-accent hover:brightness-105 text-white font-bold text-xs px-3.5 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all active:scale-95"
+          >
+            <Plus size={14} strokeWidth={2.5} /> Thêm việc
+          </button>
+        </div>
       </div>
 
       {viewMode !== "kanban" ? (
@@ -356,6 +397,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
           tasks={optimisticTasks}
           weekDates={calendarDates}
           currentDate={currentDate}
+          today={todayStr}
           onCreateForDate={(dateStr) => {
             setEditingTask(null);
             setDefaultNewDeadline(dateStr);
@@ -369,6 +411,8 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
           onToggleDone={(task) =>
             moveTask(task.id, task.status === "done" ? "todo" : "done")
           }
+          onStartFocus={startFocusTask}
+          onUpdateNotes={updateTaskNotes}
           onUpdateDeadline={(taskId, deadline) =>
             handleUpdateTask(taskId, { deadline })
           }
@@ -379,15 +423,16 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
         <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 flex-1 items-start">
             {columns.map((col) => {
-              // Week filter: keep tasks whose deadline falls in the selected week;
-              // tasks without a deadline always show. In the "done" column, put the
-              // most recently completed on top (updated_at bumps on status change).
+              // Week filter: keep tasks whose deadline falls in the selected week,
+              // unscheduled tasks, and incomplete overdue tasks (`due < todayStr`).
+              // In "all" scope, show every task regardless of deadline.
               const colTasks = optimisticTasks
                 .filter((t) => {
                   if (t.status !== col.id) return false;
-                  if (!t.deadline || !weekStart || !weekEnd) return true;
+                  if (kanbanScope === "all" || !t.deadline || !weekStart || !weekEnd) return true;
                   const due = t.deadline.slice(0, 10);
-                  return due >= weekStart && due <= weekEnd;
+                  const isOverdue = t.status !== "done" && due < todayStr;
+                  return isOverdue || (due >= weekStart && due <= weekEnd);
                 })
                 .sort((a, b) =>
                   col.id === "done" ? Date.parse(b.updatedAt) - Date.parse(a.updatedAt) : 0
@@ -402,6 +447,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
                   text={col.text}
                   icon={col.icon}
                   tasks={colTasks}
+                  today={todayStr}
                   onEdit={(task) => {
                     setEditingTask(task);
                     setDefaultNewDeadline(null);
@@ -461,12 +507,13 @@ interface ColumnProps {
   text: string;
   icon: string;
   tasks: Task[];
+  today: string;
   onEdit: (task: Task) => void;
   onMove: (taskId: string, newStatus: "todo" | "in_progress" | "done") => void;
   onUpdateNotes: (taskId: string, notesJson: string) => Promise<void>;
 }
 
-const Column: React.FC<ColumnProps> = ({ id, title, bg, border, text, icon, tasks, onEdit, onMove, onUpdateNotes }) => {
+const Column: React.FC<ColumnProps> = ({ id, title, bg, border, text, icon, tasks, today, onEdit, onMove, onUpdateNotes }) => {
   const { setNodeRef, isOver } = useDroppable({ id });
 
   return (
@@ -497,6 +544,7 @@ const Column: React.FC<ColumnProps> = ({ id, title, bg, border, text, icon, task
             <Card 
               key={task.id} 
               task={task} 
+              today={today}
               onEdit={onEdit} 
               onMove={onMove} 
               onUpdateNotes={onUpdateNotes} 
@@ -511,6 +559,7 @@ const Column: React.FC<ColumnProps> = ({ id, title, bg, border, text, icon, task
 // ── Card ─────────────────────────────────────────────────────────────────────
 interface CardProps {
   task: Task;
+  today: string;
   onEdit: (task: Task) => void;
   onMove: (taskId: string, newStatus: "todo" | "in_progress" | "done") => void;
   onUpdateNotes: (taskId: string, notesJson: string) => Promise<void>;
@@ -522,7 +571,7 @@ interface Subtask {
   completed: boolean;
 }
 
-const Card: React.FC<CardProps> = ({ task, onEdit, onMove, onUpdateNotes }) => {
+const Card: React.FC<CardProps> = ({ task, today, onEdit, onMove, onUpdateNotes }) => {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: task.id,
   });
@@ -711,11 +760,19 @@ const Card: React.FC<CardProps> = ({ task, onEdit, onMove, onUpdateNotes }) => {
               <Clock size={10} /> {task.focusDuration} phút
             </span>
           )}
-          {task.deadline && (
-            <span className="flex items-center gap-0.5">
-              <Calendar size={10} /> {task.deadline.split("T")[0]}
-            </span>
-          )}
+          {task.deadline && (() => {
+            const due = task.deadline.slice(0, 10);
+            const isOverdue = task.status !== "done" && due < today;
+            return (
+              <span
+                className={`flex items-center gap-0.5 ${
+                  isOverdue ? "text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded-md font-black" : ""
+                }`}
+              >
+                <Calendar size={10} /> {isOverdue ? `Quá hạn ${due}` : due}
+              </span>
+            );
+          })()}
         </div>
 
         {/* Action buttons layout — side-by-side fitting narrow columns */}

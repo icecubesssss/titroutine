@@ -40,6 +40,7 @@ export function HabitsPanel({
   onToggleMaximized,
   preferences,
   onUpdatePreferences,
+  onSelectTab,
 }: {
   scrollRef: RefObject<HTMLElement>;
   data: DashboardData;
@@ -65,6 +66,8 @@ export function HabitsPanel({
   preferences?: UserPreferences;
   /** Persist updated UI preferences */
   onUpdatePreferences?: (patch: Partial<UserPreferences>) => void;
+  /** Switch between habits and tasks tabs */
+  onSelectTab?: (tab: "habits" | "tasks") => void;
 }) {
   const t = useTranslations("Home");
   const locale = useLocale();
@@ -372,14 +375,57 @@ export function HabitsPanel({
           </div>
         </div>
       ) : activeTab === "habits" ? (
-        totalCount === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-gray-200 py-12 text-center text-gray-400">
-            <span className="text-4xl">🌱</span>
-            <p className="font-medium">{t("empty")}</p>
-          </div>
-        ) : (
-          <div className="space-y-8">
-            {[
+        (() => {
+          const allTasks = data.tasks || [];
+          const overdueTasksCount = allTasks.filter(
+            (task) => task.status !== "done" && task.deadline && task.deadline.slice(0, 10) < data.today
+          ).length;
+          const dueTodayTasksCount = allTasks.filter(
+            (task) => task.status !== "done" && task.deadline && task.deadline.slice(0, 10) === data.today
+          ).length;
+          const taskReminderBanner =
+            (overdueTasksCount > 0 || dueTodayTasksCount > 0) && onSelectTab ? (
+              <button
+                type="button"
+                onClick={() => onSelectTab("tasks")}
+                className={`mb-5 w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl border text-left transition-all hover:shadow-sm active:scale-[0.99] ${
+                  overdueTasksCount > 0
+                    ? "bg-red-50/90 border-red-200 text-red-800 hover:bg-red-50"
+                    : "bg-amber-50/90 border-amber-200 text-amber-900 hover:bg-amber-50"
+                }`}
+              >
+                <div className="flex items-center gap-2 min-w-0 text-xs font-bold">
+                  <span className="shrink-0">{overdueTasksCount > 0 ? "⚠️" : "📋"}</span>
+                  <span className="truncate">
+                    {overdueTasksCount > 0 && (
+                      <span className="font-black text-red-700">
+                        {overdueTasksCount} việc quá hạn
+                      </span>
+                    )}
+                    {overdueTasksCount > 0 && dueTodayTasksCount > 0 && " · "}
+                    {dueTodayTasksCount > 0 && (
+                      <span>{dueTodayTasksCount} việc hạn hôm nay</span>
+                    )}
+                  </span>
+                </div>
+                <span className="text-[11px] font-black shrink-0 underline underline-offset-2">
+                  Xem Công việc →
+                </span>
+              </button>
+            ) : null;
+
+          return totalCount === 0 ? (
+            <>
+              {taskReminderBanner}
+              <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-gray-200 py-12 text-center text-gray-400">
+                <span className="text-4xl">🌱</span>
+                <p className="font-medium">{t("empty")}</p>
+              </div>
+            </>
+          ) : (
+            <div className="space-y-8">
+              {taskReminderBanner}
+              {[
               { id: "morning", label: t("morning"), items: habits.filter(h => h.timeOfDay === "morning") },
               { id: "afternoon", label: t("afternoon"), items: habits.filter(h => h.timeOfDay === "afternoon") },
               { id: "evening", label: t("evening"), items: habits.filter(h => h.timeOfDay === "evening") },
@@ -629,8 +675,9 @@ export function HabitsPanel({
                 </div>
               );
             })}
-          </div>
-        )
+            </div>
+          );
+        })()
       ) : (
         <div className="space-y-6">
           <CarrotPlanting hasInProgress={(data.tasks || []).some((t) => t.status === "in_progress")} />
@@ -641,6 +688,7 @@ export function HabitsPanel({
             weekEnd={data.weekDates?.[6]}
             weekDates={data.weekDates}
             currentDate={data.currentDate}
+            today={data.today}
             defaultTaskView={effectivePreferences?.taskView ?? "kanban"}
             onTaskViewChange={(mode) => onUpdatePreferences?.({ taskView: mode })}
             onSelectDate={onSelectDate}

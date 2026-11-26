@@ -384,7 +384,7 @@ export async function incrementCounterHabitAction(input: {
     {
       habit_id: input.habitId,
       user_id: userId,
-      date: today,
+      date: targetDate,
       is_completed: willComplete,
       value: newValue,
     },
@@ -392,7 +392,7 @@ export async function incrementCounterHabitAction(input: {
   );
   if (logError) return { error: logError.message };
 
-  if (willComplete) {
+  if (willComplete && targetDate === today) {
     // Coins only — pet EXP now comes from feeding, not habits.
     const coins = Math.max(0, (profile?.coins ?? 0) + COINS_PER_HABIT);
 

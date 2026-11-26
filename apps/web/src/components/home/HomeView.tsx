@@ -75,6 +75,16 @@ export function HomeView({ data }: { data: DashboardData }) {
   const [unlockedItems, setUnlockedItems] = useState(data.inventory.unlockedItems ?? []);
   const [vacationMode, setVacationMode] = useState(data.profile.vacationMode ?? false);
   const [badges, setBadges] = useState(data.badges);
+
+  useEffect(() => {
+    setHabits(data.habits);
+    setCoins(data.profile.coins);
+    setFocusTokens(data.profile.focusTokens ?? 0);
+    setConsumables(data.inventory.consumables ?? {});
+    setUnlockedItems(data.inventory.unlockedItems ?? []);
+    setVacationMode(data.profile.vacationMode ?? false);
+    setBadges(data.badges);
+  }, [data]);
   const initialPreferences: UserPreferences = data.profile.preferences || {
     activeTab: "habits",
     calendarView: "week",
@@ -447,9 +457,11 @@ export function HomeView({ data }: { data: DashboardData }) {
   }, [completedCount, totalCount]);
 
   const commitToggle = (habit: HabitWithLog, value?: number) => {
-    if (inFlight.current.has(habit.id)) return; // ignore re-entrant taps
-    inFlight.current.add(habit.id);
-    setPendingIds((prev) => new Set(prev).add(habit.id));
+    const targetDate = data.currentDate;
+    const actionKey = `${habit.id}:${targetDate}`;
+    if (inFlight.current.has(actionKey)) return; // ignore re-entrant taps
+    inFlight.current.add(actionKey);
+    setPendingIds((prev) => new Set(prev).add(actionKey));
 
     const willComplete = !habit.isCompleted;
     const isNegative = habit.type === "negative";
@@ -459,26 +471,30 @@ export function HomeView({ data }: { data: DashboardData }) {
     setHabits((prev) =>
       prev.map((h) => (h.id === habit.id ? { ...h, isCompleted: willComplete, value: value ?? null } : h))
     );
-    setCoins((c) => Math.max(0, c + delta * 10));
+    if (targetDate === data.today) {
+      setCoins((c) => Math.max(0, c + delta * 10));
+    }
     
     if (willComplete && !isNegative) {
       playTing();
-      setCelebration({
-        isOpen: true,
-        type: "habit",
-        coinsAwarded: 10,
-      });
+      if (targetDate === data.today) {
+        setCelebration({
+          isOpen: true,
+          type: "habit",
+          coinsAwarded: 10,
+        });
+      }
     }
 
     startTransition(async () => {
       try {
-        await toggleHabitAction({ habitId: habit.id, value, date: data.currentDate });
+        await toggleHabitAction({ habitId: habit.id, value, date: targetDate });
         router.refresh();
       } finally {
-        inFlight.current.delete(habit.id);
+        inFlight.current.delete(actionKey);
         setPendingIds((prev) => {
           const next = new Set(prev);
-          next.delete(habit.id);
+          next.delete(actionKey);
           return next;
         });
       }
@@ -488,9 +504,11 @@ export function HomeView({ data }: { data: DashboardData }) {
   // Mark/unmark the habit as failed for the viewed day. No economy effect, so
   // the optimistic update is just the flag; rolled back if the server refuses.
   const commitFail = (habit: HabitWithLog) => {
-    if (inFlight.current.has(habit.id)) return;
-    inFlight.current.add(habit.id);
-    setPendingIds((prev) => new Set(prev).add(habit.id));
+    const targetDate = data.currentDate;
+    const actionKey = `${habit.id}:${targetDate}`;
+    if (inFlight.current.has(actionKey)) return;
+    inFlight.current.add(actionKey);
+    setPendingIds((prev) => new Set(prev).add(actionKey));
 
     const willFail = !habit.isFailed;
     setHabits((prev) => prev.map((h) => (h.id === habit.id ? { ...h, isFailed: willFail } : h)));
@@ -498,16 +516,16 @@ export function HomeView({ data }: { data: DashboardData }) {
 
     startTransition(async () => {
       try {
-        const res = await failHabitAction({ habitId: habit.id, date: data.currentDate });
+        const res = await failHabitAction({ habitId: habit.id, date: targetDate });
         if (res?.error) {
           setHabits((prev) => prev.map((h) => (h.id === habit.id ? { ...h, isFailed: !willFail } : h)));
         }
         router.refresh();
       } finally {
-        inFlight.current.delete(habit.id);
+        inFlight.current.delete(actionKey);
         setPendingIds((prev) => {
           const next = new Set(prev);
-          next.delete(habit.id);
+          next.delete(actionKey);
           return next;
         });
       }
@@ -515,14 +533,16 @@ export function HomeView({ data }: { data: DashboardData }) {
   };
 
   const handleIncrementCounter = (habit: HabitWithLog, amount: number) => {
-    if (pendingIds.has(habit.id)) return;
+    const targetDate = data.currentDate;
+    const actionKey = `${habit.id}:${targetDate}`;
+    if (pendingIds.has(actionKey) || inFlight.current.has(actionKey)) return;
     const currentVal = habit.value || 0;
     const target = habit.config.target_count || 1;
     if (currentVal + amount < 0) return;
     
     playSwoosh();
-    setPendingIds((prev) => new Set(prev).add(habit.id));
-    inFlight.current.add(habit.id);
+    setPendingIds((prev) => new Set(prev).add(actionKey));
+    inFlight.current.add(actionKey);
 
     startTransition(async () => {
       try {
@@ -530,7 +550,7 @@ export function HomeView({ data }: { data: DashboardData }) {
           habitId: habit.id, 
           incrementAmount: amount, 
           targetCount: target,
-          date: data.currentDate
+          date: targetDate
         });
         
         // If it completes, play celebration
@@ -541,10 +561,10 @@ export function HomeView({ data }: { data: DashboardData }) {
         
         router.refresh();
       } finally {
-        inFlight.current.delete(habit.id);
+        inFlight.current.delete(actionKey);
         setPendingIds((prev) => {
           const next = new Set(prev);
-          next.delete(habit.id);
+          next.delete(actionKey);
           return next;
         });
       }
@@ -937,7 +957,13 @@ export function HomeView({ data }: { data: DashboardData }) {
           isNavigating={isNavigating}
           completedCount={completedCount}
           totalCount={totalCount}
-          pendingIds={pendingIds}
+          pendingIds={
+            new Set(
+              Array.from(pendingIds)
+                .filter((k) => k.endsWith(`:${data.currentDate}`))
+                .map((k) => k.split(":")[0])
+            )
+          }
           onSelectDate={(dateStr) => startNavigation(() => router.push(`/${locale}?date=${dateStr}`))}
           onToday={() => startNavigation(() => router.push(`/${locale}`))}
           onRefresh={() => router.refresh()}
@@ -950,6 +976,7 @@ export function HomeView({ data }: { data: DashboardData }) {
           onToggleMaximized={togglePanelMaximized}
           preferences={preferences}
           onUpdatePreferences={handlePreferencesUpdate}
+          onSelectTab={selectTab}
         />
       </div>
       </div> {/* Close Main Workspace split panel */}

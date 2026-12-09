@@ -31,8 +31,6 @@ import {
   isRoomFullyClean,
 } from "@/lib/cleaning";
 import type { HabitType } from "@/lib/types";
-import { ADVENTURE_STORIES, getRandomStory } from "@/lib/adventure_stories";
-import { getFeedFeedback, getPlayFeedback, getCleanFeedback, getSleepFeedback } from "@/lib/game_interactions";
 import { getUserId, reconcileMemories, type ActionResult } from "./_shared";
 
 export async function getAiDiariesAction() {

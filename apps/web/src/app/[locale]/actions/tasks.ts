@@ -107,18 +107,8 @@ export async function updateTaskStatusAction(
   if (!task) return { error: "task_not_found" };
 
   const oldStatus = task.status;
-  
-  // If setting to in_progress, revert any existing in_progress task for this user back to todo
-  if (status === "in_progress") {
-    await supabase
-      .from("tasks")
-      .update({ status: "todo", updated_at: new Date().toISOString() })
-      .eq("user_id", userId)
-      .eq("status", "in_progress")
-      .neq("id", taskId);
-  }
 
-  // Update task status
+  // Update task status (multiple tasks may be in_progress concurrently)
   const { error: updateTaskErr } = await supabase
     .from("tasks")
     .update({ status, updated_at: new Date().toISOString() })

@@ -2,21 +2,50 @@
 // Zero external MP3 files, 100% offline-capable, zero copyright issues,
 // and safe to mix simultaneously with YouTube IFrame playback.
 
-export type AmbientChannelId = "rain" | "brown" | "fireplace" | "wind";
+export type AmbientChannelId =
+  | "rain"
+  | "brown"
+  | "fireplace"
+  | "wind"
+  | "ocean"
+  | "cafe"
+  | "night_forest"
+  | "train";
 
 export interface AmbientChannelMeta {
   id: AmbientChannelId;
   label: string;
   emoji: string;
   description: string;
+  /** Focus Token cost to unlock in the Shop (0 = free default). */
+  price: number;
+}
+
+export function ambientSoundShopKey(id: AmbientChannelId): string {
+  return `ambient_sound:${id}`;
+}
+
+export function isAmbientChannelUnlocked(
+  channel: AmbientChannelMeta,
+  unlockedItems: string[] = []
+): boolean {
+  if (channel.price <= 0) return true;
+  return unlockedItems.includes(ambientSoundShopKey(channel.id));
 }
 
 export const AMBIENT_CHANNELS: AmbientChannelMeta[] = [
-  { id: "rain", label: "Mưa rơi", emoji: "🌧️", description: "Tiếng mưa dịu đều ngoài hiên" },
-  { id: "brown", label: "Brown Noise", emoji: "🌊", description: "Âm trầm ấm giúp tập trung sâu" },
-  { id: "fireplace", label: "Lò sưởi", emoji: "🔥", description: "Tiếng lửa cháy lách tách ấm áp" },
-  { id: "wind", label: "Gió nhẹ", emoji: "🍃", description: "Gió thoảng qua tán cây yên tĩnh" },
+  { id: "rain", label: "Mưa rơi", emoji: "🌧️", description: "Tiếng mưa dịu đều ngoài hiên", price: 0 },
+  { id: "brown", label: "Brown Noise", emoji: "🌊", description: "Âm trầm ấm giúp tập trung sâu", price: 0 },
+  { id: "fireplace", label: "Lò sưởi", emoji: "🔥", description: "Tiếng lửa cháy lách tách ấm áp", price: 0 },
+  { id: "wind", label: "Gió nhẹ", emoji: "🍃", description: "Gió thoảng qua tán cây yên tĩnh", price: 0 },
+  // ── Unlockable Stage 2 Shop Sound Packs (Focus Tokens) ────────────────────
+  { id: "ocean", label: "Sóng biển", emoji: "🏖️", description: "Nhịp sóng vỗ bờ êm ái đều đặn", price: 40 },
+  { id: "cafe", label: "Quán cà phê", emoji: "☕", description: "Không gian rì rầm ấm cúng như tiệm quen", price: 60 },
+  { id: "night_forest", label: "Rừng đêm", emoji: "🦗", description: "Gió đêm mát lành hòa tiếng dế ngân", price: 80 },
+  { id: "train", label: "Tàu hỏa", emoji: "🚂", description: "Nhịp bánh tàu lăn đều trên đường ray", price: 100 },
 ];
+
+export const SHOP_AMBIENT_CHANNELS = AMBIENT_CHANNELS.filter((c) => c.price > 0);
 
 interface ChannelNodes {
   gain: GainNode;
@@ -206,6 +235,185 @@ export class AmbientAudioEngine {
       src.start();
       lfo.start();
       sources.push(src, lfo);
+    } else if (id === "ocean") {
+      // Rolling ocean waves: pink noise with slow LFO modulating lowpass cutoff + swell gain
+      const src = ctx.createBufferSource();
+      src.buffer = createNoiseBuffer(ctx, "pink", 6);
+      src.loop = true;
+
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 650;
+
+      const swellGain = ctx.createGain();
+      swellGain.gain.value = 0.65;
+
+      const lfo = ctx.createOscillator();
+      lfo.type = "sine";
+      lfo.frequency.value = 0.11; // ~9s per wave cycle
+
+      const lfoFreqGain = ctx.createGain();
+      lfoFreqGain.gain.value = 380;
+      lfo.connect(lfoFreqGain);
+      lfoFreqGain.connect(lp.frequency);
+
+      const lfoAmpGain = ctx.createGain();
+      lfoAmpGain.gain.value = 0.32;
+      lfo.connect(lfoAmpGain);
+      lfoAmpGain.connect(swellGain.gain);
+
+      src.connect(lp);
+      lp.connect(swellGain);
+      swellGain.connect(gain);
+      src.start();
+      lfo.start();
+      sources.push(src, lfo);
+    } else if (id === "cafe") {
+      // Cozy cafe murmur: warm mid-low pink noise bed + soft gentle porcelain clinks
+      const murmur = ctx.createBufferSource();
+      murmur.buffer = createNoiseBuffer(ctx, "pink", 6);
+      murmur.loop = true;
+
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = 520;
+      bp.Q.value = 0.7;
+
+      const lfo = ctx.createOscillator();
+      lfo.type = "sine";
+      lfo.frequency.value = 0.23;
+      const lfoGain = ctx.createGain();
+      lfoGain.gain.value = 95;
+      lfo.connect(lfoGain);
+      lfoGain.connect(bp.frequency);
+
+      murmur.connect(bp);
+      bp.connect(gain);
+      murmur.start();
+      lfo.start();
+      sources.push(murmur, lfo);
+
+      const scheduleClink = () => {
+        if (!this.ctx || !this.channels.has("cafe")) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.value = 2100 + Math.random() * 900;
+
+        const env = this.ctx.createGain();
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.exponentialRampToValueAtTime(0.035 + Math.random() * 0.025, now + 0.006);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+
+        osc.connect(env);
+        env.connect(gain);
+        osc.start(now);
+        osc.stop(now + 0.16);
+
+        const tid = window.setTimeout(scheduleClink, 1800 + Math.random() * 3200);
+        timers.push(tid);
+      };
+      const initClink = window.setTimeout(scheduleClink, 1200);
+      timers.push(initClink);
+    } else if (id === "night_forest") {
+      // Soft dark breeze + subtle rhythmic cricket chirps
+      const breeze = ctx.createBufferSource();
+      breeze.buffer = createNoiseBuffer(ctx, "brown", 6);
+      breeze.loop = true;
+
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 340;
+
+      const breezeGain = ctx.createGain();
+      breezeGain.gain.value = 0.55;
+
+      breeze.connect(lp);
+      lp.connect(breezeGain);
+      breezeGain.connect(gain);
+      breeze.start();
+      sources.push(breeze);
+
+      const scheduleChirp = () => {
+        if (!this.ctx || !this.channels.has("night_forest")) return;
+        const now = this.ctx.currentTime;
+        const pulses = 3 + Math.floor(Math.random() * 2);
+        const baseFreq = 4150 + Math.random() * 220;
+
+        for (let i = 0; i < pulses; i++) {
+          const osc = this.ctx.createOscillator();
+          osc.type = "sine";
+          osc.frequency.value = baseFreq;
+
+          const env = this.ctx.createGain();
+          const start = now + i * 0.055;
+          env.gain.setValueAtTime(0.0001, start);
+          env.gain.exponentialRampToValueAtTime(0.028, start + 0.01);
+          env.gain.exponentialRampToValueAtTime(0.0001, start + 0.045);
+
+          osc.connect(env);
+          env.connect(gain);
+          osc.start(start);
+          osc.stop(start + 0.05);
+        }
+
+        const tid = window.setTimeout(scheduleChirp, 900 + Math.random() * 1400);
+        timers.push(tid);
+      };
+      const initChirp = window.setTimeout(scheduleChirp, 500);
+      timers.push(initChirp);
+    } else if (id === "train") {
+      // Low cabin rumble + steady rhythmic "clack-clack" rail joints
+      const rumble = ctx.createBufferSource();
+      rumble.buffer = createNoiseBuffer(ctx, "brown", 6);
+      rumble.loop = true;
+
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 260;
+
+      const rumbleGain = ctx.createGain();
+      rumbleGain.gain.value = 0.8;
+
+      rumble.connect(lp);
+      lp.connect(rumbleGain);
+      rumbleGain.connect(gain);
+      rumble.start();
+      sources.push(rumble);
+
+      const scheduleClack = () => {
+        if (!this.ctx || !this.channels.has("train")) return;
+        const now = this.ctx.currentTime;
+        // Double thump: clack-clack
+        [0, 0.18].forEach((offset) => {
+          if (!this.ctx) return;
+          const buf = createNoiseBuffer(this.ctx, "brown", 0.08);
+          const burst = this.ctx.createBufferSource();
+          burst.buffer = buf;
+
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.value = 180;
+          bp.Q.value = 1.4;
+
+          const env = this.ctx.createGain();
+          const start = now + offset;
+          env.gain.setValueAtTime(0.001, start);
+          env.gain.exponentialRampToValueAtTime(0.45, start + 0.012);
+          env.gain.exponentialRampToValueAtTime(0.001, start + 0.075);
+
+          burst.connect(bp);
+          bp.connect(env);
+          env.connect(gain);
+          burst.start(start);
+          burst.stop(start + 0.08);
+        });
+
+        const tid = window.setTimeout(scheduleClack, 1050);
+        timers.push(tid);
+      };
+      const initClack = window.setTimeout(scheduleClack, 300);
+      timers.push(initClack);
     }
 
     const nodes: ChannelNodes = { gain, sources, timers };

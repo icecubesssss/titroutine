@@ -46,6 +46,7 @@ import { RoomBadge } from "@/components/home/RoomBadge";
 import { FeedbackChat } from "@/components/feedback/FeedbackChat";
 import { WhatsNewModal } from "@/components/home/WhatsNewModal";
 import { FloatingPomodoro } from "@/components/focus/FloatingPomodoro";
+import type { PomodoroThemeId } from "@/lib/pomodoroThemes";
 import { WHATS_NEW_VERSION } from "@/lib/announcements";
 
 
@@ -73,18 +74,19 @@ export function HomeView({ data }: { data: DashboardData }) {
   const [habits, setHabits] = useState(data.habits);
   const [coins, setCoins] = useState(data.profile.coins);
   const [focusTokens, setFocusTokens] = useState(data.profile.focusTokens ?? 0);
-  const [consumables, setConsumables] = useState(data.inventory.consumables ?? {});
+  const [streakFreezes, setStreakFreezes] = useState(data.profile.streakFreezes ?? 0);
   const [unlockedItems, setUnlockedItems] = useState(data.inventory.unlockedItems ?? []);
   const [vacationMode, setVacationMode] = useState(data.profile.vacationMode ?? false);
   const [badges, setBadges] = useState(data.badges);
   const [isPomodoroOpen, setIsPomodoroOpen] = useState(false);
   const [pomodoroTaskId, setPomodoroTaskId] = useState<string | null>(null);
+  const [pomodoroThemeOverride, setPomodoroThemeOverride] = useState<PomodoroThemeId | null>(null);
 
   useEffect(() => {
     setHabits(data.habits);
     setCoins(data.profile.coins);
     setFocusTokens(data.profile.focusTokens ?? 0);
-    setConsumables(data.inventory.consumables ?? {});
+    setStreakFreezes(data.profile.streakFreezes ?? 0);
     setUnlockedItems(data.inventory.unlockedItems ?? []);
     setVacationMode(data.profile.vacationMode ?? false);
     setBadges(data.badges);
@@ -721,7 +723,7 @@ export function HomeView({ data }: { data: DashboardData }) {
                       data.profile.streakFreezesPending > 0 ? "ring-2 ring-sky-400" : ""
                     }`}
                   >
-                    ❄️ {data.profile.streakFreezes}
+                    ❄️ {streakFreezes}
                   </button>
                   {isFreezeOpen && (
                     <div className="absolute left-0 top-full mt-2 z-50 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-sky-200 bg-white/95 backdrop-blur-md p-3 shadow-lg text-left font-normal">
@@ -739,7 +741,7 @@ export function HomeView({ data }: { data: DashboardData }) {
                         {tHome("freezeTooltip", { price: STREAK_FREEZE_COST })}
                       </p>
                       <p className="mt-2 text-xs font-bold text-stone-800">
-                        {tHome("freezeOwned", { count: data.profile.streakFreezes })}
+                        {tHome("freezeOwned", { count: streakFreezes })}
                       </p>
                       {data.profile.streakFreezesPending > 0 && (
                         <p className="mt-1 text-[11px] font-semibold text-sky-700 leading-snug">
@@ -1080,11 +1082,26 @@ export function HomeView({ data }: { data: DashboardData }) {
         onClose={() => setIsShopOpen(false)}
         coins={coins}
         focusTokens={focusTokens}
+        streakFreezes={streakFreezes}
         unlockedItems={unlockedItems}
-        equippedItems={data.inventory.equippedItems}
-        consumables={consumables}
         currentStreak={data.profile.currentStreak}
         ownedBadgeKeys={badges.map((b) => b.key)}
+        onBuyFocusUnlockOptimistic={(shopKey, price) => {
+          setFocusTokens((t) => Math.max(0, t - price));
+          setUnlockedItems((prev) => (prev.includes(shopKey) ? prev : [...prev, shopKey]));
+        }}
+        onBuyFocusUnlockRollback={(shopKey, price) => {
+          setFocusTokens((t) => t + price);
+          setUnlockedItems((prev) => prev.filter((id) => id !== shopKey));
+        }}
+        onBuyFreezeOptimistic={(price) => {
+          setCoins((c) => Math.max(0, c - price));
+          setStreakFreezes((f) => f + 1);
+        }}
+        onBuyFreezeRollback={(price) => {
+          setCoins((c) => c + price);
+          setStreakFreezes((f) => Math.max(0, f - 1));
+        }}
         onBuyBadgeOptimistic={(badgeKey, price) => {
           setCoins((c) => Math.max(0, c - price));
           setBadges((prev) => [...prev, { key: badgeKey, visible: true, x: 50, y: 40 }]);
@@ -1093,36 +1110,10 @@ export function HomeView({ data }: { data: DashboardData }) {
           setCoins((c) => c + price);
           setBadges((prev) => prev.filter((b) => b.key !== badgeKey));
         }}
-        onBuyItemOptimistic={(itemId, price) => {
-          setCoins((c) => Math.max(0, c - price));
-          setUnlockedItems((prev) => [...prev, itemId]);
+        onApplyPomodoroTheme={(themeId) => {
+          setPomodoroThemeOverride(themeId);
+          setIsPomodoroOpen(true);
         }}
-        onBuyItemRollback={(itemId, price) => {
-          setCoins((c) => c + price);
-          setUnlockedItems((prev) => prev.filter((id) => id !== itemId));
-        }}
-        onBuyConsumableOptimistic={(itemId, price) => {
-          setCoins((c) => Math.max(0, c - price));
-          setConsumables((prev) => ({
-            ...prev,
-            [itemId]: (prev[itemId] ?? 0) + 1,
-          }));
-        }}
-        onBuyConsumableRollback={(itemId, price) => {
-          setCoins((c) => c + price);
-          setConsumables((prev) => ({
-            ...prev,
-            [itemId]: Math.max(0, (prev[itemId] ?? 0) - 1),
-          }));
-        }}
-        onBuyFocusItemOptimistic={(itemId, price) => {
-          setFocusTokens((t) => Math.max(0, t - price));
-        }}
-        onBuyFocusItemRollback={(itemId, price) => {
-          setFocusTokens((t) => t + price);
-        }}
-        onEquipItem={() => Promise.resolve(null)}
-        onEquipped={() => {}}
       />
       
       <CelebrationModal
@@ -1181,11 +1172,14 @@ export function HomeView({ data }: { data: DashboardData }) {
         isOpen={isPomodoroOpen}
         inProgressTasks={(data.tasks || []).filter((t) => t.status === "in_progress")}
         activeTaskId={pomodoroTaskId}
+        unlockedItems={unlockedItems}
+        externalThemeId={pomodoroThemeOverride}
         onSelectTask={setPomodoroTaskId}
         onCompleteTask={async (taskId) => {
           await updateTaskStatusAction(taskId, "done");
           router.refresh();
         }}
+        onOpenShop={() => setIsShopOpen(true)}
         onClose={() => setIsPomodoroOpen(false)}
       />
 

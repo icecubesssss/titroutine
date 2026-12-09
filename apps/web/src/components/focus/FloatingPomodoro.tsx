@@ -16,11 +16,13 @@ import {
   CheckCircle2,
   Headphones,
   Link2,
+  Lock,
 } from "lucide-react";
 import type { Task } from "@/lib/types";
 import {
   AMBIENT_CHANNELS,
   AmbientAudioEngine,
+  isAmbientChannelUnlocked,
   type AmbientChannelId,
 } from "@/lib/ambientAudio";
 import {
@@ -32,6 +34,7 @@ import {
 import {
   POMODORO_THEMES,
   getPomodoroTheme,
+  isPomodoroThemeUnlocked,
   type PomodoroThemeId,
 } from "@/lib/pomodoroThemes";
 
@@ -59,17 +62,36 @@ export interface FloatingPomodoroProps {
   inProgressTasks: Task[];
   /** Currently focused task ID (optional — can also run standalone). */
   activeTaskId: string | null;
+  /** Unlocked item keys from `inventory.unlocked_items` (themes & ambient packs). */
+  unlockedItems?: string[];
+  /** Optional external theme selection (e.g. clicking "Apply" in ShopModal). */
+  externalThemeId?: PomodoroThemeId | null;
   onSelectTask: (taskId: string | null) => void;
   onCompleteTask?: (taskId: string) => void;
+  onOpenShop?: () => void;
   onClose: () => void;
 }
+
+const EMPTY_AMBIENT_VOLUMES: Record<AmbientChannelId, number> = {
+  rain: 0,
+  brown: 0,
+  fireplace: 0,
+  wind: 0,
+  ocean: 0,
+  cafe: 0,
+  night_forest: 0,
+  train: 0,
+};
 
 export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
   isOpen,
   inProgressTasks,
   activeTaskId,
+  unlockedItems = [],
+  externalThemeId = null,
   onSelectTask,
   onCompleteTask,
+  onOpenShop,
   onClose,
 }) => {
   const activeTask = useMemo(
@@ -100,10 +122,7 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
   const [showAudioPanel, setShowAudioPanel] = useState(true);
   const [isAmbientMuted, setIsAmbientMuted] = useState(false);
   const [ambientVolumes, setAmbientVolumes] = useState<Record<AmbientChannelId, number>>({
-    rain: 0,
-    brown: 0,
-    fireplace: 0,
-    wind: 0,
+    ...EMPTY_AMBIENT_VOLUMES,
   });
 
   // YouTube state (kept mounted even while minimized so playback never drops)
@@ -114,19 +133,41 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
 
   const engineRef = useRef<AmbientAudioEngine | null>(null);
 
-  // Restore saved theme on mount
+  // Restore saved theme on mount (only if unlocked)
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(THEME_STORAGE_KEY) as PomodoroThemeId | null;
-      if (saved && POMODORO_THEMES.some((t) => t.id === saved)) {
-        setThemeId(saved);
+      const matched = POMODORO_THEMES.find((t) => t.id === saved);
+      if (matched && isPomodoroThemeUnlocked(matched, unlockedItems)) {
+        setThemeId(matched.id);
       }
     } catch {
       // ignore storage errors
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Sync external theme override (e.g. "Apply" button inside ShopModal)
+  useEffect(() => {
+    if (!externalThemeId) return;
+    const matched = POMODORO_THEMES.find((t) => t.id === externalThemeId);
+    if (matched && isPomodoroThemeUnlocked(matched, unlockedItems)) {
+      setThemeId(matched.id);
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, matched.id);
+      } catch {
+        // ignore
+      }
+    }
+  }, [externalThemeId, unlockedItems]);
+
   const handleSelectTheme = (id: PomodoroThemeId) => {
+    const matched = POMODORO_THEMES.find((t) => t.id === id);
+    if (!matched) return;
+    if (!isPomodoroThemeUnlocked(matched, unlockedItems)) {
+      onOpenShop?.();
+      return;
+    }
     setThemeId(id);
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, id);
@@ -144,7 +185,7 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
       endTimeRef.current = null;
       setYtSource(null);
       setYtLabel("");
-      setAmbientVolumes({ rain: 0, brown: 0, fireplace: 0, wind: 0 });
+      setAmbientVolumes({ ...EMPTY_AMBIENT_VOLUMES });
     }
   }, [isOpen]);
 
@@ -408,20 +449,33 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
 
           <div className="flex items-center gap-1">
             {/* Theme swatches */}
-            <div className="flex items-center gap-1 mr-1">
-              {POMODORO_THEMES.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => handleSelectTheme(t.id)}
-                  className={`w-3.5 h-3.5 rounded-full transition-transform ${
-                    themeId === t.id ? "scale-125 ring-2 ring-offset-1 ring-current" : "opacity-60 hover:opacity-100"
-                  }`}
-                  style={{ backgroundColor: t.swatch }}
-                  title={`Theme ${t.name}`}
-                  aria-label={`Theme ${t.name}`}
-                />
-              ))}
+            <div className="flex items-center gap-1 mr-1 flex-wrap max-w-[120px] justify-end">
+              {POMODORO_THEMES.map((t) => {
+                const unlocked = isPomodoroThemeUnlocked(t, unlockedItems);
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => handleSelectTheme(t.id)}
+                    className={`relative w-3.5 h-3.5 rounded-full transition-transform flex items-center justify-center ${
+                      themeId === t.id
+                        ? "scale-125 ring-2 ring-offset-1 ring-current"
+                        : unlocked
+                        ? "opacity-75 hover:opacity-100"
+                        : "opacity-35 hover:opacity-75 ring-1 ring-dashed ring-current"
+                    }`}
+                    style={{ backgroundColor: t.swatch }}
+                    title={
+                      unlocked
+                        ? `Theme ${t.name}`
+                        : `${t.name} — Mở khóa trong Cửa hàng (${t.price} 🎯)`
+                    }
+                    aria-label={`Theme ${t.name}`}
+                  >
+                    {!unlocked && <Lock size={7} className="text-white drop-shadow" />}
+                  </button>
+                );
+              })}
             </div>
 
             <button
@@ -698,8 +752,41 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
 
           {/* Ambient Mixer (Moodist-style multi-layer sliders) */}
           {showAudioPanel && audioTab === "ambient" && (
-            <div className="mt-2.5 space-y-2">
+            <div className="mt-2.5 space-y-2 max-h-56 overflow-y-auto pr-0.5">
               {AMBIENT_CHANNELS.map((ch) => {
+                const unlocked = isAmbientChannelUnlocked(ch, unlockedItems);
+                if (!unlocked) {
+                  return (
+                    <div
+                      key={ch.id}
+                      className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl opacity-75 ${theme.surfaceBg}`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-sm w-6 h-6 rounded-lg flex items-center justify-center opacity-60">
+                          {ch.emoji}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-[11px] font-bold leading-tight truncate flex items-center gap-1">
+                            <span>{ch.label}</span>
+                            <Lock size={10} className={theme.textMuted} />
+                          </div>
+                          <div className={`text-[9px] truncate ${theme.textMuted}`}>
+                            {ch.description}
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onOpenShop?.()}
+                        className="px-2 py-1 rounded-lg bg-orange-500/15 hover:bg-orange-500/25 text-orange-600 text-[10px] font-black shrink-0 transition-colors"
+                        title="Mở Cửa hàng để mở khóa"
+                      >
+                        🎯 {ch.price}
+                      </button>
+                    </div>
+                  );
+                }
+
                 const vol = ambientVolumes[ch.id];
                 const isOn = vol > 0.01;
                 return (

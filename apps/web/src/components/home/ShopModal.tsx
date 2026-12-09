@@ -1,227 +1,145 @@
 "use client";
 
-import React, { useState, useTransition, useMemo, useEffect } from "react";
-import { X, ShoppingBag, CheckCircle, Package, Lock } from "lucide-react";
+import React, { useState, useTransition, useEffect, useRef } from "react";
+import { X, CheckCircle, Lock, Sparkles, Volume2, Square, Snowflake, Award } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import confetti from "canvas-confetti";
-import { SHOP_ITEMS } from "@/lib/items";
 import { BADGES } from "@/lib/badges";
-import { buyItemAction, buyConsumableAction, buyFocusItemAction, buyBadgeAction } from "@/app/[locale]/actions";
+import { STREAK_FREEZE_COST } from "@/lib/game";
+import {
+  SHOP_POMODORO_THEMES,
+  pomodoroThemeShopKey,
+  type PomodoroThemeId,
+} from "@/lib/pomodoroThemes";
+import {
+  SHOP_AMBIENT_CHANNELS,
+  AmbientAudioEngine,
+  ambientSoundShopKey,
+  type AmbientChannelId,
+} from "@/lib/ambientAudio";
+import {
+  buyBadgeAction,
+  buyFocusUnlockAction,
+  buyFreezeAction,
+} from "@/app/[locale]/actions";
 
-interface ShopModalProps {
+export interface ShopModalProps {
   isOpen: boolean;
   onClose: () => void;
   coins: number;
-  focusTokens?: number; // Add focusTokens
+  focusTokens?: number;
+  streakFreezes?: number;
   unlockedItems: string[];
-  equippedItems: Record<string, string>;
-  consumables?: Record<string, number>; // new prop containing count
   /** Current streak, gates which badges can be bought. */
   currentStreak?: number;
   /** Badge keys already purchased (see lib/badges.ts). */
   ownedBadgeKeys?: string[];
-  onEquipped?: (slot: string, itemId: string | null) => void;
-  // new optimistic callbacks
-  onBuyItemOptimistic?: (itemId: string, price: number) => void;
-  onBuyItemRollback?: (itemId: string, price: number) => void;
-  onBuyConsumableOptimistic?: (itemId: string, price: number) => void;
-  onBuyConsumableRollback?: (itemId: string, price: number) => void;
-  onBuyFocusItemOptimistic?: (itemId: string, price: number, affectionGain: number) => void;
-  onBuyFocusItemRollback?: (itemId: string, price: number, affectionGain: number) => void;
+  onBuyFocusUnlockOptimistic?: (shopKey: string, price: number) => void;
+  onBuyFocusUnlockRollback?: (shopKey: string, price: number) => void;
+  onBuyFreezeOptimistic?: (price: number) => void;
+  onBuyFreezeRollback?: (price: number) => void;
   onBuyBadgeOptimistic?: (badgeKey: string, price: number) => void;
   onBuyBadgeRollback?: (badgeKey: string, price: number) => void;
-  onEquipItem?: (slot: string, itemId: string | null) => Promise<string | null>;
+  onApplyPomodoroTheme?: (themeId: PomodoroThemeId) => void;
 }
-
-const FOCUS_ITEMS_CATALOGUE = [
-  { id: "matcha_tea", price: 50, name: "Trà Matcha Tĩnh Tâm 🍵", desc: "Trà ấm thanh tịnh (+15 Thân thiết)" },
-  { id: "magic_book", price: 120, name: "Sách Cổ Thần Kỳ 📖", desc: "Sách phép thuật cổ xưa (+40 Thân thiết)" },
-  { id: "focus_cushion", price: 80, name: "Đệm Ngồi Thiền Định 🧘", desc: "Đệm êm ái tăng sức dẻo dai (+25 Thân thiết)" },
-];
-
-const CONSUMABLES_CATALOGUE = [
-  { id: "carrot", price: 15, name: "Cà rốt tươi ngon 🥕", desc: "Đồ ăn lý tưởng (+15 No)" },
-  { id: "cake", price: 35, name: "Bánh kem ngọt 🍰", desc: "Bánh kem bơ thơm ngọt (+30 No)" },
-  { id: "feast", price: 60, name: "Đại tiệc thịnh soạn 🍲", desc: "Mâm cỗ đầy ắp (+60 No)" },
-  { id: "toy_ball", price: 25, name: "Bóng cao su ⚽", desc: "Chạy nhảy năng động (+6 Thân thiết)" },
-  { id: "toy_bear", price: 45, name: "Gấu bông ấm áp 🧸", desc: "Gấu mềm dễ thương (+10 Thân thiết)" },
-];
 
 export const ShopModal: React.FC<ShopModalProps> = ({
   isOpen,
   onClose,
   coins,
   focusTokens = 0,
+  streakFreezes = 0,
   unlockedItems,
-  equippedItems,
-  consumables = { carrot: 0, cake: 0, feast: 0, toy_ball: 0, toy_bear: 0 },
   currentStreak = 0,
   ownedBadgeKeys = [],
-  onEquipped,
-  onBuyItemOptimistic,
-  onBuyItemRollback,
-  onBuyConsumableOptimistic,
-  onBuyConsumableRollback,
-  onBuyFocusItemOptimistic,
-  onBuyFocusItemRollback,
+  onBuyFocusUnlockOptimistic,
+  onBuyFocusUnlockRollback,
+  onBuyFreezeOptimistic,
+  onBuyFreezeRollback,
   onBuyBadgeOptimistic,
   onBuyBadgeRollback,
-  onEquipItem,
+  onApplyPomodoroTheme,
 }) => {
   const t = useTranslations("Shop");
-  const [activeTab, setActiveTab] = useState<"shop" | "focus_shop" | "inventory">("shop");
+  const [activeTab, setActiveTab] = useState<"focus" | "habits">("focus");
   const [, startTransition] = useTransition();
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [appliedThemeId, setAppliedThemeId] = useState<PomodoroThemeId | null>(null);
+  const [previewingSound, setPreviewingSound] = useState<AmbientChannelId | null>(null);
+
+  const previewEngineRef = useRef<AmbientAudioEngine | null>(null);
+  const previewTimerRef = useRef<number | null>(null);
   const router = useRouter();
 
-  // 1. Quản lý trạng thái xem thử phòng (Room Preview)
-  const [previewWallpaper, setPreviewWallpaper] = useState<string | null>(equippedItems["wallpaper"] || null);
-  const [previewRug, setPreviewRug] = useState<string | null>(equippedItems["rug"] || null);
-  const [previewObject, setPreviewObject] = useState<string | null>(equippedItems["object"] || null);
-
-  const previewWallpaperItem = useMemo(() => SHOP_ITEMS.find(item => item.id === previewWallpaper), [previewWallpaper]);
-  const previewRugItem = useMemo(() => SHOP_ITEMS.find(item => item.id === previewRug), [previewRug]);
-  const previewObjectItem = useMemo(() => SHOP_ITEMS.find(item => item.id === previewObject), [previewObject]);
-
-  // Reset xem thử về trạng thái thực tế
-  const handleResetPreview = () => {
-    setPreviewWallpaper(equippedItems["wallpaper"] || null);
-    setPreviewRug(equippedItems["rug"] || null);
-    setPreviewObject(equippedItems["object"] || null);
+  const stopSoundPreview = () => {
+    if (previewTimerRef.current !== null) {
+      window.clearTimeout(previewTimerRef.current);
+      previewTimerRef.current = null;
+    }
+    if (previewEngineRef.current) {
+      previewEngineRef.current.dispose();
+      previewEngineRef.current = null;
+    }
+    setPreviewingSound(null);
   };
 
-  // Component luôn mounted (chỉ ẩn bằng return null), nên preview phải được
-  // đồng bộ lại với đồ đang trang bị thật mỗi lần mở shop — nếu không, lần mở
-  // sau sẽ hiển thị phòng thử đồ của phiên trước.
+  // Clean up preview audio whenever modal closes or unmounts
   useEffect(() => {
-    if (isOpen) {
-      setPreviewWallpaper(equippedItems["wallpaper"] || null);
-      setPreviewRug(equippedItems["rug"] || null);
-      setPreviewObject(equippedItems["object"] || null);
+    if (!isOpen) {
+      stopSoundPreview();
+      setError(null);
+      setAppliedThemeId(null);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => {
+      stopSoundPreview();
+    };
   }, [isOpen]);
-
-  // 2. Thuật toán xoay tua 4 món đồ nội thất ngẫu nhiên cố định theo ngày
-  const rotatedPermanentItems = useMemo(() => {
-    const todayStr = new Date().toISOString().split("T")[0] || "2026-07-04";
-    let hash = 0;
-    for (let i = 0; i < todayStr.length; i++) {
-      hash = todayStr.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    const shuffle = [...SHOP_ITEMS];
-    for (let i = shuffle.length - 1; i > 0; i--) {
-      const rand = Math.abs((hash + i) % (i + 1));
-      const temp = shuffle[i]!;
-      shuffle[i] = shuffle[rand]!;
-      shuffle[rand] = temp;
-    }
-    return shuffle.slice(0, 4);
-  }, []);
 
   if (!isOpen) return null;
 
-  const equippedFor = (slot: string): string | null => equippedItems[slot] ?? null;
-
-  // Xử lý mua đồ nội thất vĩnh viễn
-  const handleBuy = (itemId: string, price: number) => {
-    if (pendingId) return;
-    setError(null);
-    if (coins < price) {
-      setError(t("notEnough"));
+  const handleToggleSoundPreview = (channelId: AmbientChannelId) => {
+    if (previewingSound === channelId) {
+      stopSoundPreview();
       return;
     }
-    setPendingId(itemId);
-    onBuyItemOptimistic?.(itemId, price);
-    startTransition(async () => {
-      try {
-        const res = await buyItemAction(itemId, price);
-        if (res?.error) {
-          onBuyItemRollback?.(itemId, price);
-          setError(res.error === "not_enough_coins" ? t("notEnough") : t("buyFailed"));
-        } else {
-          confetti({
-            particleCount: 80,
-            spread: 60,
-            origin: { y: 0.8 },
-          });
-        }
-      } catch {
-        onBuyItemRollback?.(itemId, price);
-        setError(t("buyFailed"));
-      } finally {
-        setPendingId(null);
-        router.refresh();
-      }
-    });
+    stopSoundPreview();
+    const engine = new AmbientAudioEngine();
+    previewEngineRef.current = engine;
+    engine.setChannel(channelId, 0.7);
+    setPreviewingSound(channelId);
+    previewTimerRef.current = window.setTimeout(() => {
+      stopSoundPreview();
+    }, 3500);
   };
 
-  // Xử lý mua đồ ăn / đồ chơi tiêu dùng
-  const handleBuyConsumable = (itemId: string, price: number) => {
-    if (pendingId) return;
-    setError(null);
-    if (coins < price) {
-      setError(t("notEnough"));
-      return;
-    }
-    setPendingId(itemId);
-    onBuyConsumableOptimistic?.(itemId, price);
-    startTransition(async () => {
-      try {
-        const res = await buyConsumableAction(itemId, price);
-        if (res?.error) {
-          onBuyConsumableRollback?.(itemId, price);
-          setError(res.error === "not_enough_coins" ? t("notEnough") : t("buyFailed"));
-        } else {
-          confetti({
-            particleCount: 50,
-            spread: 40,
-            origin: { y: 0.8 },
-          });
-        }
-      } catch {
-        onBuyConsumableRollback?.(itemId, price);
-        setError(t("buyFailed"));
-      } finally {
-        setPendingId(null);
-        router.refresh();
-      }
-    });
-  };
-
-  const handleBuyFocusItem = (itemId: string, price: number) => {
+  const handleBuyFocusUnlock = (shopKey: string, price: number) => {
     if (pendingId) return;
     setError(null);
     if (focusTokens < price) {
-      setError("Không đủ Focus Tokens! Hãy tập trung hoàn thành công việc.");
+      setError(t("notEnoughTokens"));
       return;
     }
-    setPendingId(itemId);
-    let affectionGain = 0;
-    if (itemId === "matcha_tea") affectionGain = 15;
-    else if (itemId === "magic_book") affectionGain = 40;
-    else if (itemId === "focus_cushion") affectionGain = 25;
-
-    onBuyFocusItemOptimistic?.(itemId, price, affectionGain);
+    setPendingId(shopKey);
+    onBuyFocusUnlockOptimistic?.(shopKey, price);
     startTransition(async () => {
       try {
-        const res = await buyFocusItemAction(itemId, price);
+        const res = await buyFocusUnlockAction(shopKey);
         if (res?.error) {
-          onBuyFocusItemRollback?.(itemId, price, affectionGain);
-          setError(res.error === "not_enough_tokens" ? "Không đủ Focus Tokens!" : "Mua thất bại");
+          onBuyFocusUnlockRollback?.(shopKey, price);
+          setError(
+            res.error === "not_enough_tokens"
+              ? t("notEnoughTokens")
+              : t("buyFailed")
+          );
         } else {
-          confetti({
-            particleCount: 60,
-            spread: 50,
-            origin: { y: 0.8 },
-          });
+          confetti({ particleCount: 75, spread: 60, origin: { y: 0.75 } });
         }
       } catch {
-        onBuyFocusItemRollback?.(itemId, price, affectionGain);
-        setError("Mua thất bại");
+        onBuyFocusUnlockRollback?.(shopKey, price);
+        setError(t("buyFailed"));
       } finally {
         setPendingId(null);
         router.refresh();
@@ -229,7 +147,34 @@ export const ShopModal: React.FC<ShopModalProps> = ({
     });
   };
 
-  // Xử lý mua huy hiệu mốc streak
+  const handleBuyFreeze = () => {
+    if (pendingId) return;
+    setError(null);
+    if (coins < STREAK_FREEZE_COST) {
+      setError(t("notEnough"));
+      return;
+    }
+    setPendingId("streak_freeze");
+    onBuyFreezeOptimistic?.(STREAK_FREEZE_COST);
+    startTransition(async () => {
+      try {
+        const res = await buyFreezeAction();
+        if (res?.error) {
+          onBuyFreezeRollback?.(STREAK_FREEZE_COST);
+          setError(res.error === "not_enough_coins" ? t("notEnough") : t("buyFailed"));
+        } else {
+          confetti({ particleCount: 60, spread: 50, origin: { y: 0.75 } });
+        }
+      } catch {
+        onBuyFreezeRollback?.(STREAK_FREEZE_COST);
+        setError(t("buyFailed"));
+      } finally {
+        setPendingId(null);
+        router.refresh();
+      }
+    });
+  };
+
   const handleBuyBadge = (badgeKey: string, price: number) => {
     if (pendingId) return;
     setError(null);
@@ -258,51 +203,39 @@ export const ShopModal: React.FC<ShopModalProps> = ({
     });
   };
 
-  const handleEquip = async (slot: string, itemId: string) => {
-    setError(null);
-    if (onEquipItem) {
-      const err = await onEquipItem(slot, itemId);
-      if (err) {
-        setError(t("equipFailed"));
-      } else {
-        onEquipped?.(slot, itemId);
-      }
-    }
-  };
-
-  const handleUnequip = async (slot: string) => {
-    setError(null);
-    if (onEquipItem) {
-      const err = await onEquipItem(slot, null);
-      if (err) {
-        setError(t("equipFailed"));
-      } else {
-        onEquipped?.(slot, null);
-      }
-    }
-  };
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="w-full max-w-md bg-[#fdfaf6] rounded-3xl shadow-2xl overflow-hidden border-4 border-[#ebdcc5] flex flex-col max-h-[90vh]">
+      <div className="w-full max-w-lg bg-[#fdfaf6] rounded-3xl shadow-2xl overflow-hidden border-4 border-[#ebdcc5] flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="pt-6 pb-4 px-6 flex items-center justify-between border-b-2 border-[#ebdcc5] bg-white sticky top-0 z-10">
+        <div className="pt-5 pb-4 px-6 flex items-center justify-between border-b-2 border-[#ebdcc5] bg-white sticky top-0 z-10">
           <h2 className="text-xl font-black text-[#5c4033] flex items-center gap-2">
-            🛒 Cửa Hàng Cozy
+            🛒 {t("title")}
           </h2>
-          <div className="flex items-center gap-3">
-            <div className="bg-amber-100 text-amber-900 px-3 py-1 rounded-full font-black text-sm shadow-sm flex items-center gap-1">
-              <Image src="/assets/ui/icon_coin.png" alt="" width={16} height={16} className="h-4 w-4 object-contain" />
+          <div className="flex items-center gap-2">
+            <div
+              className="bg-amber-100 text-amber-900 px-3 py-1 rounded-full font-black text-xs shadow-sm flex items-center gap-1"
+              title="Xu (Habit Coins)"
+            >
+              <Image
+                src="/assets/ui/icon_coin.png"
+                alt=""
+                width={14}
+                height={14}
+                className="h-3.5 w-3.5 object-contain"
+              />
               <span>{coins}</span>
             </div>
-            <div className="bg-orange-100 text-orange-950 px-3 py-1 rounded-full font-black text-xs shadow-sm flex items-center gap-1" title="Focus Tokens">
+            <div
+              className="bg-orange-100 text-orange-950 px-3 py-1 rounded-full font-black text-xs shadow-sm flex items-center gap-1"
+              title="Focus Tokens"
+            >
               <span>🎯</span>
               <span>{focusTokens}</span>
             </div>
             <button
               type="button"
               onClick={onClose}
-              aria-label="Đóng"
+              aria-label={t("close")}
               className="p-1.5 rounded-full bg-stone-100 hover:bg-stone-200 transition-colors text-stone-500"
             >
               <X size={18} />
@@ -311,107 +244,288 @@ export const ShopModal: React.FC<ShopModalProps> = ({
         </div>
 
         {/* Tabs */}
-        <div className="flex px-6 pt-3 gap-4 border-b border-stone-100 bg-white shadow-sm overflow-x-auto">
+        <div className="flex px-6 pt-3 gap-5 border-b border-stone-100 bg-white shadow-sm overflow-x-auto">
           <button
             type="button"
-            onClick={() => setActiveTab("shop")}
+            onClick={() => setActiveTab("focus")}
             className={`pb-2.5 px-1 font-bold text-sm flex items-center gap-1.5 border-b-4 transition-colors shrink-0 ${
-              activeTab === "shop"
+              activeTab === "focus"
                 ? "border-orange-500 text-orange-600"
                 : "border-transparent text-stone-400 hover:text-stone-600"
             }`}
           >
-            <ShoppingBag size={15} /> Mua sắm
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("focus_shop")}
-            className={`pb-2.5 px-1 font-bold text-sm flex items-center gap-1.5 border-b-4 transition-colors shrink-0 ${
-              activeTab === "focus_shop"
-                ? "border-orange-500 text-orange-600"
-                : "border-transparent text-stone-400 hover:text-stone-600"
-            }`}
-          >
-            🎯 Đồ tập trung
+            <Sparkles size={15} /> {t("tabFocus")}
           </button>
           <button
             type="button"
             onClick={() => {
-              setActiveTab("inventory");
-              handleResetPreview();
+              stopSoundPreview();
+              setActiveTab("habits");
             }}
             className={`pb-2.5 px-1 font-bold text-sm flex items-center gap-1.5 border-b-4 transition-colors shrink-0 ${
-              activeTab === "inventory"
+              activeTab === "habits"
                 ? "border-orange-500 text-orange-600"
                 : "border-transparent text-stone-400 hover:text-stone-600"
             }`}
           >
-            <Package size={15} /> Kho đồ nội thất
+            <Award size={15} /> {t("tabHabits")}
           </button>
         </div>
 
         {/* Content */}
-        <div className="p-6 overflow-y-auto space-y-5 flex-1 bg-[#fdfaf6]">
+        <div className="p-5 overflow-y-auto space-y-6 flex-1 bg-[#fdfaf6]">
           {error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-500">
+            <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-600">
               {error}
             </div>
           )}
 
-          {/* 1. ROOM PREVIEW CONTAINER: Hiển thị khi ở tab Shop */}
-          {(activeTab === "shop" || activeTab === "focus_shop") && (
-            <div className="relative w-full h-36 bg-[#f0e6d2]/50 rounded-2xl overflow-hidden border-2 border-[#ebdcc5] shadow-inner flex items-center justify-center">
-              {/* Preview Wallpaper */}
-              {previewWallpaperItem ? (
-                <Image src={previewWallpaperItem.imageUrl} alt="" fill className="object-cover pointer-events-none" />
-              ) : (
-                <div className="absolute inset-0 bg-[#e3d3b7] opacity-80" />
-              )}
-              
-              {/* Preview Rug */}
-              {previewRugItem && (
-                <Image
-                  src={previewRugItem.imageUrl}
-                  alt=""
-                  width={140}
-                  height={70}
-                  className="absolute bottom-2 left-1/2 -translate-x-1/2 w-32 object-contain pointer-events-none drop-shadow-sm"
-                />
-              )}
-
-              {/* Preview Object */}
-              {previewObjectItem && (
-                <Image
-                  src={previewObjectItem.imageUrl}
-                  alt=""
-                  width={60}
-                  height={60}
-                  className="absolute bottom-2 left-4 w-12 h-12 object-contain pointer-events-none drop-shadow-sm"
-                />
-              )}
-
-              <div className="absolute bottom-2 right-2 text-[9px] bg-black/60 text-white rounded-full px-2 py-0.5 font-bold z-10">
-                🐰 Phòng Thử Đồ
+          {activeTab === "focus" && (
+            <div className="space-y-6">
+              {/* Focus Token Hint */}
+              <div className="rounded-2xl bg-orange-50/80 border border-orange-200/70 px-3.5 py-2.5 text-[11px] font-semibold text-orange-900/90 flex items-center gap-2">
+                <span className="text-base">🎯</span>
+                <span>{t("focusHint")}</span>
               </div>
 
-              {(previewWallpaper !== equippedItems["wallpaper"] ||
-                previewRug !== equippedItems["rug"] ||
-                previewObject !== equippedItems["object"]) && (
-                <button
-                  onClick={handleResetPreview}
-                  className="absolute top-2 right-2 text-[9px] bg-orange-500 hover:bg-orange-600 text-white rounded-full px-2 py-0.5 font-bold z-10 transition-colors"
-                >
-                  Đặt lại
-                </button>
-              )}
+              {/* Section 1: Pomodoro Themes */}
+              <div>
+                <h3 className="text-xs font-black text-[#8b7355] uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                  🎨 {t("pomodoroThemesTitle")}
+                </h3>
+                <div className="grid grid-cols-2 gap-3">
+                  {SHOP_POMODORO_THEMES.map((theme) => {
+                    const shopKey = pomodoroThemeShopKey(theme.id);
+                    const isOwned = unlockedItems.includes(shopKey);
+                    const canAfford = focusTokens >= theme.price;
+                    const isApplied = appliedThemeId === theme.id;
+
+                    return (
+                      <div
+                        key={theme.id}
+                        className={`bg-white rounded-2xl border-2 p-3 flex flex-col justify-between shadow-sm transition-all ${
+                          isOwned ? "border-emerald-300" : "border-[#ebdcc5]"
+                        }`}
+                      >
+                        {/* Live Mini-Preview of the Pomodoro theme */}
+                        <div
+                          className={`rounded-xl border-2 p-2.5 mb-2.5 flex items-center justify-between ${theme.cardBg} ${theme.cardBorder}`}
+                        >
+                          <div className="flex items-center gap-2">
+                            <svg width="32" height="32" viewBox="0 0 36 36" className="-rotate-90 shrink-0">
+                              <circle
+                                cx="18"
+                                cy="18"
+                                r="14"
+                                fill="none"
+                                stroke={theme.ringTrack}
+                                strokeWidth="4"
+                              />
+                              <circle
+                                cx="18"
+                                cy="18"
+                                r="14"
+                                fill="none"
+                                stroke={theme.ringFocus}
+                                strokeWidth="4"
+                                strokeLinecap="round"
+                                strokeDasharray="88"
+                                strokeDashoffset="24"
+                              />
+                            </svg>
+                            <span className={`text-xs font-black tabular-nums ${theme.textPrimary}`}>
+                              25:00
+                            </span>
+                          </div>
+                          <span
+                            className={`text-[9px] font-black px-2 py-0.5 rounded-full ${theme.accentBg} ${theme.accentText}`}
+                          >
+                            ▶
+                          </span>
+                        </div>
+
+                        <div className="flex-1">
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className="w-2.5 h-2.5 rounded-full shrink-0"
+                              style={{ backgroundColor: theme.swatch }}
+                            />
+                            <h4 className="font-bold text-[#5c4033] text-xs leading-tight">
+                              {theme.name}
+                            </h4>
+                          </div>
+                          <p className="text-[10px] text-[#8b7355] mt-1 leading-snug">
+                            {theme.description}
+                          </p>
+                        </div>
+
+                        <div className="mt-3">
+                          {isOwned ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                onApplyPomodoroTheme?.(theme.id);
+                                setAppliedThemeId(theme.id);
+                              }}
+                              className={`w-full py-1.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 transition-colors ${
+                                isApplied
+                                  ? "bg-emerald-500 text-white"
+                                  : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                              }`}
+                            >
+                              <CheckCircle size={12} />
+                              {isApplied ? t("applied") : t("applyTheme")}
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleBuyFocusUnlock(shopKey, theme.price)}
+                              disabled={!canAfford || pendingId === shopKey}
+                              className={`w-full py-1.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 transition-colors ${
+                                canAfford
+                                  ? "bg-orange-100 text-orange-800 hover:bg-orange-200"
+                                  : "bg-stone-100 text-stone-400 cursor-not-allowed"
+                              }`}
+                            >
+                              <span>🎯</span>
+                              <span>{theme.price}</span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Section 2: Ambient Sound Packs */}
+              <div>
+                <h3 className="text-xs font-black text-[#8b7355] uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                  🎧 {t("ambientSoundsTitle")}
+                </h3>
+                <div className="grid grid-cols-2 gap-3">
+                  {SHOP_AMBIENT_CHANNELS.map((ch) => {
+                    const shopKey = ambientSoundShopKey(ch.id);
+                    const isOwned = unlockedItems.includes(shopKey);
+                    const canAfford = focusTokens >= ch.price;
+                    const isPreviewing = previewingSound === ch.id;
+
+                    return (
+                      <div
+                        key={ch.id}
+                        className={`bg-white rounded-2xl border-2 p-3 flex flex-col justify-between shadow-sm transition-all ${
+                          isOwned ? "border-emerald-300" : "border-[#ebdcc5]"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-start gap-2 min-w-0">
+                            <span className="text-2xl select-none shrink-0">{ch.emoji}</span>
+                            <div className="min-w-0">
+                              <h4 className="font-bold text-[#5c4033] text-xs leading-tight">
+                                {ch.label}
+                              </h4>
+                              <p className="text-[10px] text-[#8b7355] mt-0.5 leading-snug">
+                                {ch.description}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="mt-3 flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleToggleSoundPreview(ch.id)}
+                            className={`px-2 py-1.5 rounded-xl text-[10px] font-bold flex items-center justify-center gap-1 transition-colors shrink-0 ${
+                              isPreviewing
+                                ? "bg-indigo-500 text-white"
+                                : "bg-stone-100 text-stone-600 hover:bg-stone-200"
+                            }`}
+                            title={isPreviewing ? t("stopPreview") : t("previewSound")}
+                          >
+                            {isPreviewing ? <Square size={10} /> : <Volume2 size={11} />}
+                            <span>{isPreviewing ? t("stopPreview") : t("previewSound")}</span>
+                          </button>
+
+                          {isOwned ? (
+                            <div className="flex-1 text-center py-1.5 bg-emerald-50 text-emerald-700 rounded-xl text-[10px] font-black flex items-center justify-center gap-1">
+                              <CheckCircle size={11} /> {t("ownedShort")}
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleBuyFocusUnlock(shopKey, ch.price)}
+                              disabled={!canAfford || pendingId === shopKey}
+                              className={`flex-1 py-1.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 transition-colors ${
+                                canAfford
+                                  ? "bg-orange-100 text-orange-800 hover:bg-orange-200"
+                                  : "bg-stone-100 text-stone-400 cursor-not-allowed"
+                              }`}
+                            >
+                              <span>🎯</span>
+                              <span>{ch.price}</span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           )}
 
-          {activeTab === "shop" && (
+          {activeTab === "habits" && (
             <div className="space-y-6">
-              {/* Huy hiệu mốc streak — mở khoá theo currentStreak, treo được trong phòng sau khi mua */}
+              {/* Section 1: Streak Freeze */}
               <div>
-                <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2.5 flex items-center gap-1">
+                <h3 className="text-xs font-black text-[#8b7355] uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                  <Snowflake size={14} className="text-sky-500" /> {t("freezeSectionTitle")}
+                </h3>
+                <div className="bg-gradient-to-r from-sky-50 to-white rounded-2xl border-2 border-sky-200 p-4 flex items-center justify-between gap-3 shadow-sm">
+                  <div className="flex items-start gap-3 min-w-0">
+                    <div className="w-11 h-11 rounded-2xl bg-sky-100 flex items-center justify-center text-2xl shrink-0">
+                      ❄️
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h4 className="font-black text-[#5c4033] text-sm">
+                          {t("freezeItemName")}
+                        </h4>
+                        <span className="text-[10px] font-black bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full">
+                          {t("freezeOwned", { count: streakFreezes })}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#8b7355] mt-1 leading-snug">
+                        {t("freezeItemDesc")}
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleBuyFreeze}
+                    disabled={coins < STREAK_FREEZE_COST || pendingId === "streak_freeze"}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center justify-center gap-1 shrink-0 transition-colors ${
+                      coins >= STREAK_FREEZE_COST
+                        ? "bg-sky-500 text-white hover:bg-sky-600 shadow-sm"
+                        : "bg-stone-100 text-stone-400 cursor-not-allowed"
+                    }`}
+                  >
+                    <Image
+                      src="/assets/ui/icon_coin.png"
+                      alt=""
+                      width={14}
+                      height={14}
+                      className="h-3.5 w-3.5 object-contain"
+                    />
+                    <span>{STREAK_FREEZE_COST}</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Section 2: Streak Milestone Badges */}
+              <div>
+                <h3 className="text-xs font-black text-[#8b7355] uppercase tracking-wider mb-3 flex items-center gap-1.5">
                   🎖️ {t("badgesTitle")}
                 </h3>
                 <div className="grid grid-cols-2 gap-3">
@@ -427,22 +541,24 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                             ? "border-emerald-300"
                             : isEligible
                             ? "border-orange-400 ring-2 ring-orange-200"
-                            : "border-[#ebdcc5] opacity-70"
+                            : "border-[#ebdcc5] opacity-75"
                         }`}
                       >
                         <div className="flex gap-2.5 items-start">
-                          <span className="text-3xl select-none pt-0.5 w-12 h-12 flex items-center justify-center">
+                          <span className="text-3xl select-none pt-0.5 w-11 h-11 flex items-center justify-center shrink-0">
                             {badge.emoji}
                           </span>
-                          <div className="flex-1">
-                            <h4 className="font-bold text-[#5c4033] text-[11px] leading-tight">
+                          <div className="flex-1 min-w-0">
+                            <h4 className="font-bold text-[#5c4033] text-xs leading-tight">
                               {t(`badge_${badge.key}_name`)}
                             </h4>
-                            <p className="text-[9px] text-[#8b7355] mt-0.5 leading-tight">
-                              {isEligible ? t(`badge_${badge.key}_desc`) : t("badgeLocked", { days: badge.requiredStreak })}
+                            <p className="text-[10px] text-[#8b7355] mt-0.5 leading-snug">
+                              {isEligible
+                                ? t(`badge_${badge.key}_desc`)
+                                : t("badgeLocked", { days: badge.requiredStreak })}
                             </p>
                             {isEligible && !isOwned && (
-                              <span className="inline-block mt-1 text-[8px] bg-orange-100 text-orange-700 px-1.5 py-0.5 rounded-full font-bold">
+                              <span className="inline-block mt-1 text-[9px] bg-orange-100 text-orange-700 px-1.5 py-0.5 rounded-full font-bold">
                                 ✨ {t("badgeNewHint")}
                               </span>
                             )}
@@ -450,25 +566,31 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                         </div>
                         <div className="mt-3">
                           {isOwned ? (
-                            <div className="w-full text-center py-1 bg-emerald-50 text-emerald-600 rounded-lg text-[9px] font-bold flex items-center justify-center gap-0.5">
-                              <CheckCircle size={10} /> Đã có
+                            <div className="w-full text-center py-1.5 bg-emerald-50 text-emerald-600 rounded-xl text-[10px] font-black flex items-center justify-center gap-1">
+                              <CheckCircle size={11} /> {t("ownedShort")}
                             </div>
                           ) : isEligible ? (
                             <button
                               type="button"
                               onClick={() => handleBuyBadge(badge.key, badge.price)}
                               disabled={!canAfford || pendingId === badge.key}
-                              className={`w-full py-1.5 rounded-xl text-[10px] font-black flex items-center justify-center gap-0.5 transition-colors ${
+                              className={`w-full py-1.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 transition-colors ${
                                 canAfford
                                   ? "bg-orange-100 text-orange-700 hover:bg-orange-200"
                                   : "bg-stone-100 text-stone-400 cursor-not-allowed"
                               }`}
                             >
-                              <Image src="/assets/ui/icon_coin.png" alt="" width={12} height={12} className="h-3 w-3 object-contain" />
+                              <Image
+                                src="/assets/ui/icon_coin.png"
+                                alt=""
+                                width={12}
+                                height={12}
+                                className="h-3 w-3 object-contain"
+                              />
                               {badge.price}
                             </button>
                           ) : (
-                            <div className="w-full text-center py-1 bg-stone-100 text-stone-400 rounded-lg text-[9px] font-bold flex items-center justify-center gap-1">
+                            <div className="w-full text-center py-1.5 bg-stone-100 text-stone-400 rounded-xl text-[10px] font-bold flex items-center justify-center gap-1">
                               <Lock size={10} /> {badge.requiredStreak} {t("days")}
                             </div>
                           )}
@@ -478,230 +600,6 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                   })}
                 </div>
               </div>
-
-              {/* Bánh kẹo & Đồ chơi */}
-              <div>
-                <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2.5 flex items-center gap-1">
-                  🍭 Quầy đồ ăn & đồ chơi tiêu dùng
-                </h3>
-                <div className="grid grid-cols-2 gap-3">
-                  {CONSUMABLES_CATALOGUE.map((item) => {
-                    const canAfford = coins >= item.price;
-                    const countInInv = consumables[item.id] ?? 0;
-                    return (
-                      <div
-                        key={item.id}
-                        className="bg-white rounded-2xl border-2 border-[#ebdcc5] p-3 flex flex-col justify-between shadow-sm"
-                      >
-                        <div className="flex gap-2.5 items-start">
-                          <span className="text-3xl select-none pt-0.5 w-12 h-12 flex items-center justify-center">
-                            {item.id === "carrot" ? (
-                              <Image src="/assets/ui/food/food_carrot.png" alt="Carrot" width={40} height={40} className="object-contain" />
-                            ) : item.id === "cake" ? (
-                              <Image src="/assets/ui/food/food_cake.png" alt="Cake" width={40} height={40} className="object-contain" />
-                            ) : item.id === "feast" ? (
-                              <Image src="/assets/ui/food/food_feast.png" alt="Feast" width={40} height={40} className="object-contain" />
-                            ) : item.id === "toy_ball" ? (
-                              "⚽"
-                            ) : (
-                              "🧸"
-                            )}
-                          </span>
-                          <div className="flex-1">
-                            <h4 className="font-bold text-[#5c4033] text-[11px] leading-tight">{item.name}</h4>
-                            <p className="text-[9px] text-[#8b7355] mt-0.5 leading-tight">{item.desc}</p>
-                            <span className="inline-block mt-1 text-[8px] bg-stone-100 text-stone-500 px-1 rounded font-bold">
-                              Trong kho: {countInInv}
-                            </span>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleBuyConsumable(item.id, item.price)}
-                          disabled={!canAfford || pendingId === item.id}
-                          className={`w-full mt-3 py-1.5 rounded-xl text-[10px] font-black flex items-center justify-center gap-0.5 transition-colors ${
-                            canAfford
-                              ? "bg-orange-100 text-orange-700 hover:bg-orange-200"
-                              : "bg-stone-100 text-stone-400 cursor-not-allowed"
-                          }`}
-                        >
-                          <Image src="/assets/ui/icon_coin.png" alt="" width={12} height={12} className="h-3 w-3 object-contain" />
-                          {item.price}
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Kệ nội thất xoay tua ngày */}
-              <div>
-                <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2.5 flex items-center justify-between">
-                  <span>🪵 Quầy nội thất xoay tua hôm nay</span>
-                  <span className="text-[9px] font-normal text-orange-500 italic">Làm mới sau 00:00</span>
-                </h3>
-                <div className="grid grid-cols-2 gap-3">
-                  {rotatedPermanentItems.map((item) => {
-                    const isOwned = unlockedItems.includes(item.id);
-                    const canAfford = coins >= item.price;
-
-                    return (
-                      <div
-                        key={item.id}
-                        onClick={() => {
-                          if (item.slot === "wallpaper") setPreviewWallpaper(item.id);
-                          if (item.slot === "rug") setPreviewRug(item.id);
-                          if (item.slot === "object") setPreviewObject(item.id);
-                        }}
-                        className={`bg-white rounded-2xl border-2 p-3 flex flex-col justify-between shadow-sm cursor-pointer transition-all hover:scale-[1.02] ${
-                          previewWallpaper === item.id || previewRug === item.id || previewObject === item.id
-                            ? "border-orange-400 ring-2 ring-orange-200"
-                            : "border-[#ebdcc5]"
-                        }`}
-                      >
-                        <div className="aspect-square bg-stone-50 rounded-xl mb-2 flex items-center justify-center border border-stone-100 relative overflow-hidden">
-                          {item.emoji ? (
-                            <span className="text-5xl select-none">{item.emoji}</span>
-                          ) : (
-                            <Image src={item.imageUrl} alt={t(`item_${item.id}_name`)} fill className="object-cover" />
-                          )}
-                        </div>
-                        <div className="flex-1">
-                          <h4 className="font-bold text-[#5c4033] text-[11px] leading-tight">{t(`item_${item.id}_name`)}</h4>
-                          <span className="text-[8px] text-gray-400 uppercase font-black tracking-wider block mt-0.5">
-                            {t(`slot_${item.slot}`)}
-                          </span>
-                        </div>
-                        <div className="mt-2.5">
-                          {isOwned ? (
-                            <div className="w-full text-center py-1 bg-stone-100 text-stone-500 rounded-lg text-[9px] font-bold flex items-center justify-center gap-0.5">
-                              <CheckCircle size={10} /> Đã có
-                            </div>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleBuy(item.id, item.price);
-                              }}
-                              disabled={!canAfford || pendingId === item.id}
-                              className={`w-full py-1 rounded-lg text-[9px] font-black flex items-center justify-center gap-0.5 transition-colors ${
-                                canAfford
-                                  ? "bg-amber-100 text-amber-700 hover:bg-amber-200"
-                                  : "bg-stone-100 text-stone-400 cursor-not-allowed"
-                              }`}
-                            >
-                              <Image src="/assets/ui/icon_coin.png" alt="" width={12} height={12} className="h-3 w-3 object-contain" />
-                              {item.price}
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeTab === "focus_shop" && (
-            <div className="space-y-6">
-              <div>
-                <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2.5 flex items-center gap-1">
-                  🎯 Quầy đồ tập trung (Focus Tokens)
-                </h3>
-                <div className="grid grid-cols-2 gap-3">
-                  {FOCUS_ITEMS_CATALOGUE.map((item) => {
-                    const canAfford = focusTokens >= item.price;
-                    return (
-                      <div
-                        key={item.id}
-                        className="bg-white rounded-2xl border-2 border-[#ebdcc5] p-3 flex flex-col justify-between shadow-sm"
-                      >
-                        <div className="flex gap-2.5 items-start">
-                          <span className="text-3xl select-none pt-0.5">
-                            {item.id === "matcha_tea" ? "🍵" : item.id === "magic_book" ? "📖" : "🧘"}
-                          </span>
-                          <div className="flex-1">
-                            <h4 className="font-bold text-[#5c4033] text-[11px] leading-tight">{item.name}</h4>
-                            <p className="text-[9px] text-[#8b7355] mt-0.5 leading-tight">{item.desc}</p>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleBuyFocusItem(item.id, item.price)}
-                          disabled={!canAfford || pendingId === item.id}
-                          className={`w-full mt-3 py-1.5 rounded-xl text-[10px] font-black flex items-center justify-center gap-1 transition-colors ${
-                            canAfford
-                              ? "bg-orange-100 text-orange-700 hover:bg-orange-200"
-                              : "bg-stone-100 text-stone-400 cursor-not-allowed"
-                          }`}
-                        >
-                          <span>🎯</span>
-                          {item.price} Tokens
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeTab === "inventory" && (
-            <div className="grid grid-cols-2 gap-4">
-              {unlockedItems.length === 0 ? (
-                <div className="col-span-2 py-12 text-center text-stone-400 font-medium flex flex-col items-center gap-2">
-                  <Package className="w-10 h-10 text-stone-300" />
-                  Bạn chưa sở hữu món nội thất nào.
-                </div>
-              ) : (
-                SHOP_ITEMS.filter((item) => unlockedItems.includes(item.id)).map((item) => {
-                  const isEquipped = equippedFor(item.slot) === item.id;
-
-                  return (
-                    <div
-                      key={item.id}
-                      className={`bg-white rounded-2xl border-2 p-3 flex flex-col shadow-sm transition-all ${
-                        isEquipped ? "border-amber-400 bg-amber-50/20" : "border-[#ebdcc5]"
-                      }`}
-                    >
-                      <div className="aspect-square bg-stone-50 rounded-xl mb-3 flex items-center justify-center border border-stone-100 relative overflow-hidden">
-                        {item.emoji ? (
-                          <span className="text-6xl select-none">{item.emoji}</span>
-                        ) : (
-                          <Image src={item.imageUrl} alt={t(`item_${item.id}_name`)} fill className="object-cover" />
-                        )}
-                      </div>
-                      <div className="flex-1">
-                        <h3 className="font-bold text-stone-700 text-sm">{t(`item_${item.id}_name`)}</h3>
-                        <p className="text-xs text-stone-400 uppercase font-bold mt-1">
-                          {t(`slot_${item.slot}`)}
-                        </p>
-                      </div>
-                      <div className="mt-3 flex gap-2">
-                        {isEquipped ? (
-                          <button
-                            type="button"
-                            onClick={() => handleUnequip(item.slot)}
-                            className="w-full py-1.5 rounded-lg text-xs font-bold border-2 border-stone-200 text-stone-500 hover:bg-stone-50 transition-colors"
-                          >
-                            Tháo
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => handleEquip(item.slot, item.id)}
-                            className="w-full py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-white hover:bg-amber-600 shadow-sm shadow-amber-200 transition-colors"
-                          >
-                            Dùng
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })
-              )}
             </div>
           )}
         </div>

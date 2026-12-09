@@ -11,7 +11,7 @@ import { MonthOverviewCalendar } from "@/components/home/MonthOverviewCalendar";
 import { weeklyTarget } from "@/lib/habit_schedule";
 import { CarrotPlanting } from "@/components/tasks/CarrotPlanting";
 import { TaskBoard } from "@/components/tasks/TaskBoard";
-import type { DashboardData, HabitWithLog, UserPreferences } from "@/lib/types";
+import type { DashboardData, HabitWithLog, Task, UserPreferences } from "@/lib/types";
 import { toggleHabitPrivacyAction } from "@/app/[locale]/actions";
 
 // Bottom half of the home screen (scrolls internally). Two tabs share the pane:
@@ -41,6 +41,7 @@ export function HabitsPanel({
   preferences,
   onUpdatePreferences,
   onSelectTab,
+  onOpenPomodoro,
 }: {
   scrollRef: RefObject<HTMLElement>;
   data: DashboardData;
@@ -68,6 +69,8 @@ export function HabitsPanel({
   onUpdatePreferences?: (patch: Partial<UserPreferences>) => void;
   /** Switch between habits and tasks tabs */
   onSelectTab?: (tab: "habits" | "tasks") => void;
+  /** Open the Floating Pomodoro & Music widget for a task */
+  onOpenPomodoro?: (task: Task) => void;
 }) {
   const t = useTranslations("Home");
   const locale = useLocale();
@@ -692,6 +695,7 @@ export function HabitsPanel({
             defaultTaskView={effectivePreferences?.taskView ?? "kanban"}
             onTaskViewChange={(mode) => onUpdatePreferences?.({ taskView: mode })}
             onSelectDate={onSelectDate}
+            onOpenPomodoro={onOpenPomodoro}
           />
         </div>
       )}

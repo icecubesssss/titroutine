@@ -2,7 +2,7 @@
 
 import React, { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import { DndContext, DragEndEvent, useSensor, useSensors, PointerSensor, TouchSensor, useDroppable, useDraggable } from "@dnd-kit/core";
-import { Plus, Play, CheckCircle2, User, Clock, Calendar, ArrowLeft, Edit2, X, CalendarDays, LayoutGrid } from "lucide-react";
+import { Plus, Play, CheckCircle2, User, Clock, Calendar, ArrowLeft, Edit2, X, CalendarDays, LayoutGrid, Headphones } from "lucide-react";
 import { format, parseISO, addDays } from "date-fns";
 import type { Task } from "@/lib/types";
 import { updateTaskStatusAction, updateTaskDetailsAction, createTaskAction, deleteTaskAction } from "@/app/[locale]/actions";
@@ -62,6 +62,7 @@ interface TaskBoardProps {
   defaultTaskView?: "kanban" | "calendar" | "week" | "month";
   onTaskViewChange?: (mode: TaskViewMode) => void;
   onSelectDate?: (dateStr: string) => void;
+  onOpenPomodoro?: (task: Task) => void;
 }
 
 export const TaskBoard: React.FC<TaskBoardProps> = ({
@@ -74,6 +75,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
   today,
   defaultTaskView = "kanban",
   onTaskViewChange,
+  onOpenPomodoro,
 }) => {
   const { playPop } = useSound();
   const isMobile = useIsMobile();
@@ -157,11 +159,18 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
 
   const startFocusTask = useCallback(async (task: Task) => {
     if (isTempTask(task.id)) return;
+    if (onOpenPomodoro) {
+      onOpenPomodoro(task);
+      if (task.status === "todo") {
+        await moveTask(task.id, "in_progress");
+      }
+      return;
+    }
     setFocusTask(task);
     if (task.status === "todo") {
       await moveTask(task.id, "in_progress");
     }
-  }, [isTempTask, moveTask]);
+  }, [isTempTask, moveTask, onOpenPomodoro]);
 
   // 2. Update Subtasks Optimistic Handler
   const updateTaskNotes = useCallback(async (taskId: string, notesJson: string) => {
@@ -455,6 +464,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
                   }}
                   onMove={moveTask}
                   onUpdateNotes={updateTaskNotes}
+                  onStartFocus={startFocusTask}
                 />
               );
             })}
@@ -511,9 +521,10 @@ interface ColumnProps {
   onEdit: (task: Task) => void;
   onMove: (taskId: string, newStatus: "todo" | "in_progress" | "done") => void;
   onUpdateNotes: (taskId: string, notesJson: string) => Promise<void>;
+  onStartFocus: (task: Task) => void;
 }
 
-const Column: React.FC<ColumnProps> = ({ id, title, bg, border, text, icon, tasks, today, onEdit, onMove, onUpdateNotes }) => {
+const Column: React.FC<ColumnProps> = ({ id, title, bg, border, text, icon, tasks, today, onEdit, onMove, onUpdateNotes, onStartFocus }) => {
   const { setNodeRef, isOver } = useDroppable({ id });
 
   return (
@@ -547,7 +558,8 @@ const Column: React.FC<ColumnProps> = ({ id, title, bg, border, text, icon, task
               today={today}
               onEdit={onEdit} 
               onMove={onMove} 
-              onUpdateNotes={onUpdateNotes} 
+              onUpdateNotes={onUpdateNotes}
+              onStartFocus={onStartFocus}
             />
           ))
         )}
@@ -563,6 +575,7 @@ interface CardProps {
   onEdit: (task: Task) => void;
   onMove: (taskId: string, newStatus: "todo" | "in_progress" | "done") => void;
   onUpdateNotes: (taskId: string, notesJson: string) => Promise<void>;
+  onStartFocus: (task: Task) => void;
 }
 
 interface Subtask {
@@ -571,7 +584,7 @@ interface Subtask {
   completed: boolean;
 }
 
-const Card: React.FC<CardProps> = ({ task, today, onEdit, onMove, onUpdateNotes }) => {
+const Card: React.FC<CardProps> = ({ task, today, onEdit, onMove, onUpdateNotes, onStartFocus }) => {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: task.id,
   });
@@ -802,19 +815,30 @@ const Card: React.FC<CardProps> = ({ task, today, onEdit, onMove, onUpdateNotes 
             )
           )}
           {task.status !== "done" && (
-            <button
-              type="button"
-              onClick={() => onMove(task.id, task.status === "todo" ? "in_progress" : "done")}
-              className={`flex-grow py-1.5 rounded-xl transition-all flex items-center justify-center gap-1.5 text-[10px] font-black uppercase tracking-wide active:scale-95 ${
-                task.status === "todo"
-                  ? "bg-orange-100 text-orange-700 hover:bg-orange-200 border border-orange-200"
-                  : "bg-emerald-100 text-emerald-700 hover:bg-emerald-200 border border-emerald-200 animate-bounce"
-              }`}
-              title={task.status === "todo" ? "Bắt đầu làm" : "Đánh dấu hoàn thành"}
-            >
-              {task.status === "todo" ? <Play size={12} /> : <CheckCircle2 size={12} />}
-              <span>{task.status === "todo" ? "Bắt đầu" : "Xong"}</span>
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => onStartFocus(task)}
+                className="p-1.5 hover:bg-orange-50 rounded-xl transition-all text-orange-500 hover:text-orange-600 flex items-center justify-center active:scale-95 border border-orange-200 shrink-0"
+                title="Mở Pomodoro & Nhạc nền cho task này"
+                aria-label="Mở Pomodoro & Nhạc nền"
+              >
+                <Headphones size={14} />
+              </button>
+              <button
+                type="button"
+                onClick={() => onMove(task.id, task.status === "todo" ? "in_progress" : "done")}
+                className={`flex-grow py-1.5 rounded-xl transition-all flex items-center justify-center gap-1.5 text-[10px] font-black uppercase tracking-wide active:scale-95 ${
+                  task.status === "todo"
+                    ? "bg-orange-100 text-orange-700 hover:bg-orange-200 border border-orange-200"
+                    : "bg-emerald-100 text-emerald-700 hover:bg-emerald-200 border border-emerald-200 animate-bounce"
+                }`}
+                title={task.status === "todo" ? "Bắt đầu làm" : "Đánh dấu hoàn thành"}
+              >
+                {task.status === "todo" ? <Play size={12} /> : <CheckCircle2 size={12} />}
+                <span>{task.status === "todo" ? "Bắt đầu" : "Xong"}</span>
+              </button>
+            </>
           )}
         </div>
       </div>

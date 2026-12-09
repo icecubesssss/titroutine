@@ -30,6 +30,7 @@ import {
   buyFreezeAction,
   acknowledgeWhatsNewAction,
   updateUserPreferencesAction,
+  updateTaskStatusAction,
 } from "@/app/[locale]/actions";
 import type { DashboardData, HabitWithLog, UserPreferences } from "@/lib/types";
 import { CharacterCompanion } from "@/components/pet/CharacterCompanion";
@@ -44,6 +45,7 @@ import { STREAK_FREEZE_COST } from "@/lib/game";
 import { RoomBadge } from "@/components/home/RoomBadge";
 import { FeedbackChat } from "@/components/feedback/FeedbackChat";
 import { WhatsNewModal } from "@/components/home/WhatsNewModal";
+import { FloatingPomodoro } from "@/components/focus/FloatingPomodoro";
 import { WHATS_NEW_VERSION } from "@/lib/announcements";
 
 
@@ -75,6 +77,8 @@ export function HomeView({ data }: { data: DashboardData }) {
   const [unlockedItems, setUnlockedItems] = useState(data.inventory.unlockedItems ?? []);
   const [vacationMode, setVacationMode] = useState(data.profile.vacationMode ?? false);
   const [badges, setBadges] = useState(data.badges);
+  const [isPomodoroOpen, setIsPomodoroOpen] = useState(false);
+  const [pomodoroTaskId, setPomodoroTaskId] = useState<string | null>(null);
 
   useEffect(() => {
     setHabits(data.habits);
@@ -977,6 +981,10 @@ export function HomeView({ data }: { data: DashboardData }) {
           preferences={preferences}
           onUpdatePreferences={handlePreferencesUpdate}
           onSelectTab={selectTab}
+          onOpenPomodoro={(task) => {
+            setPomodoroTaskId(task.id);
+            setIsPomodoroOpen(true);
+          }}
         />
       </div>
       </div> {/* Close Main Workspace split panel */}
@@ -1150,6 +1158,36 @@ export function HomeView({ data }: { data: DashboardData }) {
       />
 
       <WhatsNewModal isOpen={showWhatsNew} onClose={handleCloseWhatsNew} />
+
+      {/* Floating Pomodoro + Hybrid Audio (YouTube + Ambient Mixer) */}
+      {!isPomodoroOpen && (
+        <button
+          type="button"
+          onClick={() => {
+            playSwoosh();
+            setIsPomodoroOpen(true);
+          }}
+          className="fixed z-40 bottom-20 left-1/2 -translate-x-1/2 md:translate-x-0 md:bottom-6 md:left-24 flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#fdfaf6]/95 hover:bg-white border-2 border-[#ebdcc5] text-[#5c4033] text-xs font-black shadow-lg active:scale-95 transition-all"
+          title="Mở Pomodoro & Nhạc nền"
+        >
+          <span>🍅</span>
+          <span>Focus &amp; Nhạc</span>
+          {(data.tasks || []).some((t) => t.status === "in_progress") && (
+            <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
+          )}
+        </button>
+      )}
+      <FloatingPomodoro
+        isOpen={isPomodoroOpen}
+        inProgressTasks={(data.tasks || []).filter((t) => t.status === "in_progress")}
+        activeTaskId={pomodoroTaskId}
+        onSelectTask={setPomodoroTaskId}
+        onCompleteTask={async (taskId) => {
+          await updateTaskStatusAction(taskId, "done");
+          router.refresh();
+        }}
+        onClose={() => setIsPomodoroOpen(false)}
+      />
 
       {/* Feedback chat with the developer (admins see every thread here). */}
       <FeedbackChat userId={data.profile.id} />

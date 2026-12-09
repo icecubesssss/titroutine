@@ -1,0 +1,777 @@
+"use client";
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Play,
+  Pause,
+  RotateCcw,
+  SkipForward,
+  Minimize2,
+  Maximize2,
+  X,
+  Volume2,
+  VolumeX,
+  Music,
+  CloudRain,
+  CheckCircle2,
+  Headphones,
+  Link2,
+} from "lucide-react";
+import type { Task } from "@/lib/types";
+import {
+  AMBIENT_CHANNELS,
+  AmbientAudioEngine,
+  type AmbientChannelId,
+} from "@/lib/ambientAudio";
+import {
+  YOUTUBE_PRESETS,
+  buildYouTubeEmbedUrl,
+  parseYouTubeInput,
+  type ParsedYouTubeSource,
+} from "@/lib/youtube";
+import {
+  POMODORO_THEMES,
+  getPomodoroTheme,
+  type PomodoroThemeId,
+} from "@/lib/pomodoroThemes";
+
+type PomodoroMode = "focus" | "short_break" | "long_break";
+type AudioTab = "youtube" | "ambient";
+
+const THEME_STORAGE_KEY = "titroutine:pomodoroTheme";
+const DEFAULT_DURATIONS: Record<PomodoroMode, number> = {
+  focus: 25 * 60,
+  short_break: 5 * 60,
+  long_break: 15 * 60,
+};
+
+function formatClock(totalSeconds: number): string {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  const m = Math.floor(safe / 60);
+  const s = safe % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+export interface FloatingPomodoroProps {
+  /** Whether the floating Pomodoro widget is mounted/visible. */
+  isOpen: boolean;
+  /** All tasks currently in `in_progress` (supports 2+ parallel tasks). */
+  inProgressTasks: Task[];
+  /** Currently focused task ID (optional — can also run standalone). */
+  activeTaskId: string | null;
+  onSelectTask: (taskId: string | null) => void;
+  onCompleteTask?: (taskId: string) => void;
+  onClose: () => void;
+}
+
+export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
+  isOpen,
+  inProgressTasks,
+  activeTaskId,
+  onSelectTask,
+  onCompleteTask,
+  onClose,
+}) => {
+  const activeTask = useMemo(
+    () => inProgressTasks.find((t) => t.id === activeTaskId) ?? inProgressTasks[0] ?? null,
+    [inProgressTasks, activeTaskId]
+  );
+
+  const [isMinimized, setIsMinimized] = useState(false);
+  const [mode, setMode] = useState<PomodoroMode>("focus");
+  const [themeId, setThemeId] = useState<PomodoroThemeId>("cozy_cream");
+  const [sessionsDone, setSessionsDone] = useState(0);
+
+  // Duration for the current mode (uses task.focusDuration in focus mode when a task is linked)
+  const modeDuration = useMemo(() => {
+    if (mode === "focus" && activeTask?.focusDuration) {
+      return Math.max(1, activeTask.focusDuration) * 60;
+    }
+    return DEFAULT_DURATIONS[mode];
+  }, [mode, activeTask?.focusDuration]);
+
+  const [remaining, setRemaining] = useState(modeDuration);
+  const [isRunning, setIsRunning] = useState(false);
+  const endTimeRef = useRef<number | null>(null);
+  const lastTaskIdRef = useRef<string | null>(activeTask?.id ?? null);
+
+  // Hybrid Audio state
+  const [audioTab, setAudioTab] = useState<AudioTab>("youtube");
+  const [showAudioPanel, setShowAudioPanel] = useState(true);
+  const [isAmbientMuted, setIsAmbientMuted] = useState(false);
+  const [ambientVolumes, setAmbientVolumes] = useState<Record<AmbientChannelId, number>>({
+    rain: 0,
+    brown: 0,
+    fireplace: 0,
+    wind: 0,
+  });
+
+  // YouTube state (kept mounted even while minimized so playback never drops)
+  const [ytSource, setYtSource] = useState<ParsedYouTubeSource | null>(null);
+  const [ytLabel, setYtLabel] = useState<string>("");
+  const [ytInput, setYtInput] = useState("");
+  const [ytError, setYtError] = useState<string | null>(null);
+
+  const engineRef = useRef<AmbientAudioEngine | null>(null);
+
+  // Restore saved theme on mount
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY) as PomodoroThemeId | null;
+      if (saved && POMODORO_THEMES.some((t) => t.id === saved)) {
+        setThemeId(saved);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const handleSelectTheme = (id: PomodoroThemeId) => {
+    setThemeId(id);
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, id);
+    } catch {
+      // ignore
+    }
+  };
+
+  // Dispose ambient audio cleanly when closed or unmounted
+  useEffect(() => {
+    if (!isOpen) {
+      engineRef.current?.dispose();
+      engineRef.current = null;
+      setIsRunning(false);
+      endTimeRef.current = null;
+      setYtSource(null);
+      setYtLabel("");
+      setAmbientVolumes({ rain: 0, brown: 0, fireplace: 0, wind: 0 });
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    return () => {
+      engineRef.current?.dispose();
+      engineRef.current = null;
+    };
+  }, []);
+
+  // When switching to a different task while paused, sync the focus duration
+  useEffect(() => {
+    const nextId = activeTask?.id ?? null;
+    if (nextId !== lastTaskIdRef.current) {
+      lastTaskIdRef.current = nextId;
+      if (mode === "focus" && !isRunning) {
+        const nextDur = activeTask?.focusDuration ? activeTask.focusDuration * 60 : DEFAULT_DURATIONS.focus;
+        setRemaining(nextDur);
+      }
+    }
+  }, [activeTask, mode, isRunning]);
+
+  const ensureEngine = useCallback(() => {
+    if (!engineRef.current) {
+      engineRef.current = new AmbientAudioEngine();
+    }
+    return engineRef.current;
+  }, []);
+
+  const handleAmbientChange = (id: AmbientChannelId, volume: number) => {
+    const engine = ensureEngine();
+    engine.setMuted(isAmbientMuted);
+    engine.setChannel(id, volume);
+    setAmbientVolumes((prev) => ({ ...prev, [id]: volume }));
+  };
+
+  const toggleAmbientMute = () => {
+    const next = !isAmbientMuted;
+    setIsAmbientMuted(next);
+    engineRef.current?.setMuted(next);
+  };
+
+  const switchMode = useCallback(
+    (nextMode: PomodoroMode, autoStart = false) => {
+      const nextDur =
+        nextMode === "focus" && activeTask?.focusDuration
+          ? Math.max(1, activeTask.focusDuration) * 60
+          : DEFAULT_DURATIONS[nextMode];
+      setMode(nextMode);
+      setRemaining(nextDur);
+      if (autoStart) {
+        endTimeRef.current = Date.now() + nextDur * 1000;
+        setIsRunning(true);
+      } else {
+        endTimeRef.current = null;
+        setIsRunning(false);
+      }
+    },
+    [activeTask?.focusDuration]
+  );
+
+  // Wall-clock accurate countdown (never drifts when user switches tabs to work with AI)
+  useEffect(() => {
+    if (!isRunning) return;
+    if (!endTimeRef.current) {
+      endTimeRef.current = Date.now() + remaining * 1000;
+    }
+
+    const tick = () => {
+      if (!endTimeRef.current) return;
+      const left = Math.max(0, Math.ceil((endTimeRef.current - Date.now()) / 1000));
+      setRemaining(left);
+      if (left <= 0) {
+        setIsRunning(false);
+        endTimeRef.current = null;
+        ensureEngine().playChime();
+        if (mode === "focus") {
+          setSessionsDone((prev) => {
+            const next = prev + 1;
+            const nextMode: PomodoroMode = next % 4 === 0 ? "long_break" : "short_break";
+            setTimeout(() => switchMode(nextMode, false), 0);
+            return next;
+          });
+        } else {
+          setTimeout(() => switchMode("focus", false), 0);
+        }
+      }
+    };
+
+    tick();
+    const id = window.setInterval(tick, 500);
+    return () => window.clearInterval(id);
+  }, [isRunning, mode, ensureEngine, switchMode, remaining]);
+
+  const toggleRun = () => {
+    if (isRunning) {
+      endTimeRef.current = null;
+      setIsRunning(false);
+    } else {
+      const secs = remaining > 0 ? remaining : modeDuration;
+      setRemaining(secs);
+      endTimeRef.current = Date.now() + secs * 1000;
+      setIsRunning(true);
+    }
+  };
+
+  const resetTimer = () => {
+    endTimeRef.current = null;
+    setIsRunning(false);
+    setRemaining(modeDuration);
+  };
+
+  const skipInterval = () => {
+    if (mode === "focus") {
+      switchMode(sessionsDone > 0 && (sessionsDone + 1) % 4 === 0 ? "long_break" : "short_break", false);
+    } else {
+      switchMode("focus", false);
+    }
+  };
+
+  const handleApplyYouTubeUrl = (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsed = parseYouTubeInput(ytInput);
+    if (!parsed) {
+      setYtError("Link YouTube chưa hợp lệ (hỗ trợ watch, youtu.be, live, playlist).");
+      return;
+    }
+    setYtError(null);
+    setYtSource(parsed);
+    setYtLabel("Link YouTube của bạn");
+    setYtInput("");
+  };
+
+  const activeAmbientCount = Object.values(ambientVolumes).filter((v) => v > 0.01).length;
+  const hasAnyAudio = Boolean(ytSource) || (activeAmbientCount > 0 && !isAmbientMuted);
+  const theme = getPomodoroTheme(themeId);
+
+  if (!isOpen) return null;
+
+  const progress = modeDuration > 0 ? Math.min(1, Math.max(0, (modeDuration - remaining) / modeDuration)) : 0;
+  const ringColor = mode === "focus" ? theme.ringFocus : theme.ringBreak;
+
+  // SVG ring geometry
+  const radius = 56;
+  const circumference = 2 * Math.PI * radius;
+  const dashOffset = circumference * (1 - progress);
+
+  const miniRadius = 13;
+  const miniCircumference = 2 * Math.PI * miniRadius;
+  const miniDashOffset = miniCircumference * (1 - progress);
+
+  const ytEmbedUrl = ytSource ? buildYouTubeEmbedUrl(ytSource, true) : null;
+
+  return (
+    <div className="fixed z-40 bottom-20 left-1/2 -translate-x-1/2 md:translate-x-0 md:bottom-6 md:left-24 select-none">
+      {/* Minimized Floating Pill */}
+      {isMinimized && (
+        <div
+          className={`flex items-center gap-2.5 px-3 py-2 rounded-full border-2 shadow-xl backdrop-blur-md transition-all ${theme.pillBg} ${theme.pillBorder} ${theme.textPrimary}`}
+        >
+          <button
+            type="button"
+            onClick={() => setIsMinimized(false)}
+            className="relative w-8 h-8 flex items-center justify-center shrink-0"
+            title="Mở rộng Pomodoro"
+            aria-label="Mở rộng Pomodoro"
+          >
+            <svg className="w-8 h-8 -rotate-90" viewBox="0 0 32 32">
+              <circle cx="16" cy="16" r={miniRadius} fill="none" stroke={theme.ringTrack} strokeWidth="3" />
+              <circle
+                cx="16"
+                cy="16"
+                r={miniRadius}
+                fill="none"
+                stroke={ringColor}
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeDasharray={miniCircumference}
+                strokeDashoffset={miniDashOffset}
+              />
+            </svg>
+            <span className="absolute text-[9px] font-black">
+              {mode === "focus" ? "🍅" : "☕"}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsMinimized(false)}
+            className="text-left min-w-0 max-w-[140px]"
+          >
+            <div className="text-sm font-black tabular-nums leading-none">
+              {formatClock(remaining)}
+            </div>
+            <div className={`text-[10px] font-bold truncate mt-0.5 ${theme.textMuted}`}>
+              {activeTask ? activeTask.title : mode === "focus" ? "Focus tự do" : "Đang nghỉ"}
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleRun}
+            className={`w-7 h-7 rounded-full flex items-center justify-center transition-transform active:scale-95 ${theme.accentBg} ${theme.accentText}`}
+            title={isRunning ? "Tạm dừng" : "Chạy"}
+            aria-label={isRunning ? "Tạm dừng" : "Chạy"}
+          >
+            {isRunning ? <Pause size={13} /> : <Play size={13} className="ml-0.5" />}
+          </button>
+
+          {hasAnyAudio && (
+            <span
+              className="flex items-center gap-0.5 text-[10px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600"
+              title="Nhạc đang phát nền"
+            >
+              <Headphones size={11} />
+            </span>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setIsMinimized(false)}
+            className={`p-1 rounded-full hover:bg-black/5 ${theme.textMuted}`}
+            title="Mở rộng"
+            aria-label="Mở rộng"
+          >
+            <Maximize2 size={13} />
+          </button>
+        </div>
+      )}
+
+      {/* Expanded Floating Card */}
+      <div
+        className={`${
+          isMinimized ? "hidden" : "flex"
+        } flex-col w-[344px] max-w-[calc(100vw-1.5rem)] rounded-[28px] border-2 shadow-2xl overflow-hidden transition-colors ${theme.cardBg} ${theme.cardBorder} ${theme.textPrimary}`}
+      >
+        {/* Top bar: Mode selector + Theme dots + Window controls */}
+        <div className="flex items-center justify-between gap-2 px-4 pt-3.5 pb-2">
+          <div className={`flex items-center p-0.5 rounded-full text-[10px] font-black ${theme.surfaceBg}`}>
+            {(
+              [
+                { id: "focus", label: "Focus" },
+                { id: "short_break", label: "Nghỉ 5p" },
+                { id: "long_break", label: "Nghỉ 15p" },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => switchMode(tab.id, false)}
+                className={`px-2.5 py-1 rounded-full transition-all ${
+                  mode === tab.id
+                    ? `${theme.accentBg} ${theme.accentText} shadow-xs`
+                    : `${theme.textMuted} hover:opacity-80`
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-1">
+            {/* Theme swatches */}
+            <div className="flex items-center gap-1 mr-1">
+              {POMODORO_THEMES.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => handleSelectTheme(t.id)}
+                  className={`w-3.5 h-3.5 rounded-full transition-transform ${
+                    themeId === t.id ? "scale-125 ring-2 ring-offset-1 ring-current" : "opacity-60 hover:opacity-100"
+                  }`}
+                  style={{ backgroundColor: t.swatch }}
+                  title={`Theme ${t.name}`}
+                  aria-label={`Theme ${t.name}`}
+                />
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsMinimized(true)}
+              className={`p-1.5 rounded-full hover:bg-black/5 ${theme.textMuted}`}
+              title="Thu nhỏ thành thanh nổi (nhạc vẫn phát)"
+              aria-label="Thu nhỏ"
+            >
+              <Minimize2 size={14} />
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className={`p-1.5 rounded-full hover:bg-black/5 ${theme.textMuted}`}
+              title="Đóng Pomodoro & dừng nhạc"
+              aria-label="Đóng"
+            >
+              <X size={14} />
+            </button>
+          </div>
+        </div>
+
+        {/* Parallel Task Switcher (supports 2+ concurrent in_progress tasks) */}
+        <div className="px-4 pb-2">
+          {inProgressTasks.length > 0 ? (
+            <div className={`rounded-2xl p-2 ${theme.surfaceBg}`}>
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <span className={`text-[10px] font-black uppercase tracking-wider ${theme.textMuted}`}>
+                  Đang chạy song song ({inProgressTasks.length})
+                </span>
+                {activeTask && onCompleteTask && (
+                  <button
+                    type="button"
+                    onClick={() => onCompleteTask(activeTask.id)}
+                    className="flex items-center gap-1 text-[10px] font-black text-emerald-600 hover:text-emerald-700 px-1.5 py-0.5 rounded-lg hover:bg-emerald-500/10 transition-colors"
+                    title="Đánh dấu xong task đang chọn"
+                  >
+                    <CheckCircle2 size={11} /> Xong task này
+                  </button>
+                )}
+              </div>
+              <div className="flex gap-1.5 overflow-x-auto pb-0.5">
+                {inProgressTasks.map((t) => {
+                  const selected = activeTask?.id === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => onSelectTask(t.id)}
+                      className={`px-2.5 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap max-w-[160px] truncate transition-all ${
+                        selected
+                          ? `${theme.accentBg} ${theme.accentText} shadow-xs`
+                          : `bg-white/60 text-stone-700 hover:bg-white`
+                      }`}
+                      title={t.title}
+                    >
+                      {t.title}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <div className={`text-center text-[11px] font-semibold py-1.5 rounded-xl ${theme.surfaceBg} ${theme.textMuted}`}>
+              Chế độ Focus tự do · Chuyển tab làm với AI thoải mái
+            </div>
+          )}
+        </div>
+
+        {/* Pomotroid-style Circular Timer */}
+        <div className="flex flex-col items-center py-2 px-4">
+          <div className="relative w-36 h-36 flex items-center justify-center">
+            <svg className="w-36 h-36 -rotate-90" viewBox="0 0 132 132">
+              <circle cx="66" cy="66" r={radius} fill="none" stroke={theme.ringTrack} strokeWidth="7" />
+              <circle
+                cx="66"
+                cy="66"
+                r={radius}
+                fill="none"
+                stroke={ringColor}
+                strokeWidth="7"
+                strokeLinecap="round"
+                strokeDasharray={circumference}
+                strokeDashoffset={dashOffset}
+                className="transition-[stroke-dashoffset] duration-300"
+              />
+            </svg>
+            <div className="absolute inset-0 flex flex-col items-center justify-center">
+              <span className="text-3xl font-black tracking-tight tabular-nums">
+                {formatClock(remaining)}
+              </span>
+              <span className={`text-[10px] font-bold uppercase tracking-wider mt-0.5 ${theme.textMuted}`}>
+                {mode === "focus" ? "Tập trung" : mode === "short_break" ? "Nghỉ ngắn" : "Nghỉ dài"}
+              </span>
+            </div>
+          </div>
+
+          {/* Controls */}
+          <div className="flex items-center gap-3 mt-2">
+            <button
+              type="button"
+              onClick={resetTimer}
+              className={`p-2 rounded-full transition-colors hover:bg-black/5 ${theme.textMuted}`}
+              title="Đặt lại đồng hồ"
+              aria-label="Đặt lại đồng hồ"
+            >
+              <RotateCcw size={16} />
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleRun}
+              className={`px-6 py-2.5 rounded-full font-black text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-md active:scale-95 transition-all ${theme.accentBg} ${theme.accentText}`}
+            >
+              {isRunning ? <Pause size={15} /> : <Play size={15} />}
+              <span>{isRunning ? "Tạm dừng" : "Bắt đầu"}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={skipInterval}
+              className={`p-2 rounded-full transition-colors hover:bg-black/5 ${theme.textMuted}`}
+              title="Chuyển sang phiên tiếp theo"
+              aria-label="Chuyển sang phiên tiếp theo"
+            >
+              <SkipForward size={16} />
+            </button>
+          </div>
+
+          {/* Session dots */}
+          <div className="flex items-center gap-1.5 mt-2">
+            {[0, 1, 2, 3].map((idx) => (
+              <span
+                key={idx}
+                className="w-2 h-2 rounded-full transition-colors"
+                style={{
+                  backgroundColor: idx < sessionsDone % 4 ? ringColor : theme.ringTrack,
+                }}
+              />
+            ))}
+            <span className={`text-[10px] font-bold ml-1 ${theme.textMuted}`}>
+              {sessionsDone} phiên
+            </span>
+          </div>
+        </div>
+
+        {/* Hybrid Audio Section Header */}
+        <div className={`border-t px-4 py-2.5 ${theme.cardBorder}`}>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setAudioTab("youtube");
+                  setShowAudioPanel(true);
+                }}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-black flex items-center gap-1 transition-all ${
+                  showAudioPanel && audioTab === "youtube"
+                    ? `${theme.accentBg} ${theme.accentText}`
+                    : `${theme.surfaceBg} ${theme.textMuted}`
+                }`}
+              >
+                <Music size={12} /> YouTube
+                {ytSource && <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAudioTab("ambient");
+                  setShowAudioPanel(true);
+                }}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-black flex items-center gap-1 transition-all ${
+                  showAudioPanel && audioTab === "ambient"
+                    ? `${theme.accentBg} ${theme.accentText}`
+                    : `${theme.surfaceBg} ${theme.textMuted}`
+                }`}
+              >
+                <CloudRain size={12} /> Ambient
+                {activeAmbientCount > 0 && (
+                  <span className="text-[9px] px-1 rounded-full bg-black/15">
+                    {activeAmbientCount}
+                  </span>
+                )}
+              </button>
+            </div>
+
+            <div className="flex items-center gap-1">
+              {activeAmbientCount > 0 && (
+                <button
+                  type="button"
+                  onClick={toggleAmbientMute}
+                  className={`p-1 rounded-full hover:bg-black/5 ${theme.textMuted}`}
+                  title={isAmbientMuted ? "Bật tiếng Ambient" : "Tắt tiếng Ambient"}
+                >
+                  {isAmbientMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowAudioPanel((v) => !v)}
+                className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${theme.surfaceBg} ${theme.textMuted}`}
+              >
+                {showAudioPanel ? "Ẩn nhạc" : "Mở nhạc"}
+              </button>
+            </div>
+          </div>
+
+          {/* YouTube Controls (visible when audioTab === "youtube" & panel open) */}
+          {showAudioPanel && audioTab === "youtube" && (
+            <div className="mt-2.5 space-y-2">
+              <div className="flex flex-wrap gap-1.5">
+                {YOUTUBE_PRESETS.map((preset) => {
+                  const isActive = ytSource?.videoId === preset.videoId;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => {
+                        setYtError(null);
+                        if (isActive) {
+                          setYtSource(null);
+                          setYtLabel("");
+                        } else {
+                          setYtSource({ videoId: preset.videoId, playlistId: preset.playlistId });
+                          setYtLabel(preset.label);
+                        }
+                      }}
+                      className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all ${
+                        isActive
+                          ? `${theme.accentBg} ${theme.accentText}`
+                          : `${theme.surfaceBg} ${theme.textPrimary} hover:opacity-85`
+                      }`}
+                    >
+                      {preset.emoji} {preset.label}
+                    </button>
+                  );
+                })}
+                {ytSource && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setYtSource(null);
+                      setYtLabel("");
+                    }}
+                    className="px-2 py-1 rounded-xl text-[11px] font-bold bg-red-500/15 text-red-600 hover:bg-red-500/25"
+                  >
+                    Dừng YT
+                  </button>
+                )}
+              </div>
+
+              <form onSubmit={handleApplyYouTubeUrl} className="flex items-center gap-1.5">
+                <div className={`flex-1 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl ${theme.surfaceBg}`}>
+                  <Link2 size={12} className={theme.textMuted} />
+                  <input
+                    type="text"
+                    value={ytInput}
+                    onChange={(e) => setYtInput(e.target.value)}
+                    placeholder="Dán link YouTube hoặc playlist..."
+                    className="w-full bg-transparent text-[11px] font-semibold focus:outline-none placeholder:opacity-60"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className={`px-3 py-1.5 rounded-xl text-[11px] font-black shrink-0 ${theme.accentBg} ${theme.accentText}`}
+                >
+                  Phát
+                </button>
+              </form>
+              {ytError && <p className="text-[10px] font-bold text-red-500">{ytError}</p>}
+            </div>
+          )}
+
+          {/* Ambient Mixer (Moodist-style multi-layer sliders) */}
+          {showAudioPanel && audioTab === "ambient" && (
+            <div className="mt-2.5 space-y-2">
+              {AMBIENT_CHANNELS.map((ch) => {
+                const vol = ambientVolumes[ch.id];
+                const isOn = vol > 0.01;
+                return (
+                  <div
+                    key={ch.id}
+                    className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl ${theme.surfaceBg}`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handleAmbientChange(ch.id, isOn ? 0 : 0.6)}
+                      className={`text-sm w-6 h-6 rounded-lg flex items-center justify-center transition-transform active:scale-95 ${
+                        isOn ? "bg-emerald-500/20 scale-105" : "opacity-60"
+                      }`}
+                      title={ch.description}
+                    >
+                      {ch.emoji}
+                    </button>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between text-[11px] font-bold leading-tight">
+                        <span>{ch.label}</span>
+                        <span className={`text-[10px] tabular-nums ${theme.textMuted}`}>
+                          {Math.round(vol * 100)}%
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={0}
+                        max={1}
+                        step={0.05}
+                        value={vol}
+                        onChange={(e) => handleAmbientChange(ch.id, parseFloat(e.target.value))}
+                        aria-label={`Âm lượng ${ch.label}`}
+                        className="w-full h-1.5 accent-orange-500 cursor-pointer mt-1"
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+              <p className={`text-[10px] font-medium ${theme.textMuted}`}>
+                Có thể trộn nhiều tiếng nền cùng lúc với nhạc YouTube.
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Persistent YouTube IFrame container — stays mounted even while minimized or on Ambient tab
+          so background music NEVER stops when you collapse the Pomodoro or switch tasks. */}
+      {ytEmbedUrl && (
+        <div
+          className={
+            !isMinimized && showAudioPanel && audioTab === "youtube"
+              ? `mt-2 w-[344px] max-w-[calc(100vw-1.5rem)] rounded-2xl overflow-hidden border-2 shadow-lg ${theme.cardBorder} ${theme.cardBg}`
+              : "w-px h-px overflow-hidden opacity-0 pointer-events-none fixed -bottom-10 -left-10"
+          }
+        >
+          {!isMinimized && showAudioPanel && audioTab === "youtube" && (
+            <div className={`px-3 py-1 text-[10px] font-bold flex items-center justify-between ${theme.surfaceBg} ${theme.textMuted}`}>
+              <span className="truncate">▶ {ytLabel || "YouTube"}</span>
+              <span>Chạy nền khi thu nhỏ</span>
+            </div>
+          )}
+          <iframe
+            key={ytEmbedUrl}
+            src={ytEmbedUrl}
+            title="YouTube Focus Player"
+            className="w-full h-[140px]"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          />
+        </div>
+      )}
+    </div>
+  );
+};

@@ -8,6 +8,10 @@ export type MealType =
   | "snack"
   | "exercise"
   | "other";
+export type Gender = "male" | "female";
+export type ActivityLevel = "sedentary" | "light" | "moderate" | "active";
+export type GoalMode = "lose" | "maintain" | "gain";
+export type WeighInFrequency = "weekly" | "biweekly" | "monthly";
 
 export interface HealthGoal {
   dailyCalorieTarget: number;
@@ -17,12 +21,18 @@ export interface HealthGoal {
   proteinTargetG: number | null;
   carbsTargetG: number | null;
   fatTargetG: number | null;
+  age: number | null;
+  gender: Gender | null;
+  activityLevel: ActivityLevel;
+  goalMode: GoalMode;
+  weighInFrequency: WeighInFrequency;
 }
 
 export interface WeightLog {
   id: string;
   date: string; // YYYY-MM-DD
   weightKg: number;
+  waistCm: number | null;
   note: string | null;
   coinsAwarded: number;
   createdAt: string;
@@ -73,6 +83,11 @@ export const DEFAULT_HEALTH_GOAL: HealthGoal = {
   proteinTargetG: null,
   carbsTargetG: null,
   fatTargetG: null,
+  age: null,
+  gender: null,
+  activityLevel: "light",
+  goalMode: "maintain",
+  weighInFrequency: "weekly",
 };
 
 export const QUICK_FOOD_PRESETS: QuickCaloriePreset[] = [
@@ -116,6 +131,9 @@ export function shiftDateString(iso: string, deltaDays: number): string {
   return new Date(ms).toISOString().slice(0, 10);
 }
 
+/**
+ * BMI using WHO Asia-Pacific cutoffs (<18.5 underweight, 18.5-22.9 normal, 23-24.9 overweight, >=25 obese).
+ */
 export function computeBmi(
   weightKg: number | null,
   heightCm: number | null
@@ -126,12 +144,142 @@ export function computeBmi(
   const category =
     value < 18.5
       ? "underweight"
-      : value < 25
+      : value < 23
       ? "normal"
-      : value < 30
+      : value < 25
       ? "overweight"
       : "obese";
   return { value, category };
+}
+
+const ACTIVITY_MULTIPLIERS: Record<ActivityLevel, number> = {
+  sedentary: 1.2,
+  light: 1.375,
+  moderate: 1.55,
+  active: 1.725,
+};
+
+/**
+ * BMR (Mifflin-St Jeor) & TDEE + calorie/macro recommendations.
+ */
+export function computeBmrTdee(
+  weightKg: number | null,
+  heightCm: number | null,
+  age: number | null,
+  gender: Gender | null,
+  activityLevel: ActivityLevel,
+  goalMode: GoalMode
+): {
+  bmr: number;
+  tdee: number;
+  recommendedCalories: number;
+  recommendedMacros: { proteinG: number; carbsG: number; fatG: number };
+} | null {
+  if (!weightKg || !heightCm || !age || !gender) return null;
+  if (heightCm < 80 || weightKg < 20 || age < 10 || age > 120) return null;
+
+  const base = 10 * weightKg + 6.25 * heightCm - 5 * age;
+  const bmr = Math.round(gender === "male" ? base + 5 : base - 161);
+  const mult = ACTIVITY_MULTIPLIERS[activityLevel] ?? 1.375;
+  const tdee = Math.round(bmr * mult);
+
+  const recommendedCalories =
+    goalMode === "lose"
+      ? Math.max(1200, tdee - 400)
+      : goalMode === "gain"
+      ? tdee + 300
+      : tdee;
+
+  const proteinG = Math.round(weightKg * 1.6);
+  const fatG = Math.round((recommendedCalories * 0.25) / 9);
+  const carbsG = Math.max(
+    0,
+    Math.round((recommendedCalories - proteinG * 4 - fatG * 9) / 4)
+  );
+
+  return {
+    bmr,
+    tdee,
+    recommendedCalories,
+    recommendedMacros: { proteinG, carbsG, fatG },
+  };
+}
+
+/**
+ * Waist-to-Height Ratio (WHtR): < 0.5 healthy, 0.5-0.59 attention, >= 0.6 high risk.
+ */
+export function computeWhtr(
+  waistCm: number | null,
+  heightCm: number | null
+): { ratio: number; status: "healthy" | "attention" | "high" } | null {
+  if (!waistCm || !heightCm || heightCm < 80 || waistCm < 30) return null;
+  const ratio = Math.round((waistCm / heightCm) * 100) / 100;
+  const status = ratio < 0.5 ? "healthy" : ratio < 0.6 ? "attention" : "high";
+  return { ratio, status };
+}
+
+const WEIGH_IN_INTERVAL_DAYS: Record<WeighInFrequency, number> = {
+  weekly: 7,
+  biweekly: 14,
+  monthly: 30,
+};
+
+/**
+ * Computes when the next periodic weigh-in is due based on latest weight log & frequency.
+ */
+export function computeWeighInSchedule(
+  latestWeightDate: string | null,
+  frequency: WeighInFrequency,
+  today: string
+): {
+  isDue: boolean;
+  daysSinceLast: number | null;
+  daysUntilNext: number;
+  nextDueDate: string;
+  intervalDays: number;
+} {
+  const intervalDays = WEIGH_IN_INTERVAL_DAYS[frequency] ?? 7;
+  if (!latestWeightDate) {
+    return {
+      isDue: true,
+      daysSinceLast: null,
+      daysUntilNext: 0,
+      nextDueDate: today,
+      intervalDays,
+    };
+  }
+  const diffMs = Date.parse(`${today}T00:00:00Z`) - Date.parse(`${latestWeightDate}T00:00:00Z`);
+  const daysSinceLast = Math.max(0, Math.round(diffMs / 86_400_000));
+  const nextDueDate = shiftDateString(latestWeightDate, intervalDays);
+  const daysUntilNext = Math.max(0, intervalDays - daysSinceLast);
+  return {
+    isDue: daysSinceLast >= intervalDays,
+    daysSinceLast,
+    daysUntilNext,
+    nextDueDate,
+    intervalDays,
+  };
+}
+
+/**
+ * Recommended healthy weight range (WHO Asia-Pacific BMI 18.5 - 22.9) for a given height.
+ */
+export function computeHealthyWeightRange(
+  heightCm: number | null
+): { minKg: number; maxKg: number } | null {
+  if (!heightCm || heightCm < 80) return null;
+  const hM = heightCm / 100;
+  const minKg = Math.round(18.5 * hM * hM * 10) / 10;
+  const maxKg = Math.round(22.9 * hM * hM * 10) / 10;
+  return { minKg, maxKg };
+}
+
+/**
+ * Estimated daily water intake (~35 ml per kg of body weight).
+ */
+export function computeDailyWaterLiters(weightKg: number | null): number | null {
+  if (!weightKg || weightKg < 20) return null;
+  return Math.round((weightKg * 0.035) * 10) / 10;
 }
 
 /**
@@ -257,6 +405,23 @@ export function computeHealthStats(
   }
 
   const bmi = computeBmi(latestWeight?.weightKg ?? null, goal.heightCm);
+  const healthyWeightRange = computeHealthyWeightRange(goal.heightCm);
+  const dailyWaterLiters = computeDailyWaterLiters(latestWeight?.weightKg ?? null);
+  const latestWaistLog = sortedWeightsDesc.find((w) => w.waistCm !== null) ?? null;
+  const whtr = computeWhtr(latestWaistLog?.waistCm ?? null, goal.heightCm);
+  const bmrTdee = computeBmrTdee(
+    latestWeight?.weightKg ?? null,
+    goal.heightCm,
+    goal.age,
+    goal.gender,
+    goal.activityLevel,
+    goal.goalMode
+  );
+  const weighInSchedule = computeWeighInSchedule(
+    latestWeight?.date ?? null,
+    goal.weighInFrequency,
+    today
+  );
 
   return {
     healthStreak,
@@ -268,5 +433,11 @@ export function computeHealthStats(
     avg7DayWeight,
     weightGoalProgressPct,
     bmi,
+    healthyWeightRange,
+    dailyWaterLiters,
+    latestWaistCm: latestWaistLog?.waistCm ?? null,
+    whtr,
+    bmrTdee,
+    weighInSchedule,
   };
 }

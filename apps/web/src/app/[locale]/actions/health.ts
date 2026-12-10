@@ -9,7 +9,14 @@ import {
   evaluateFreezeMilestones,
 } from "@/lib/game";
 import { ENERGY_PER_HABIT } from "@/lib/cleaning";
-import type { CalorieEntryType, MealType } from "@/lib/health";
+import type {
+  ActivityLevel,
+  CalorieEntryType,
+  Gender,
+  GoalMode,
+  MealType,
+  WeighInFrequency,
+} from "@/lib/health";
 import { getUserId, reconcileMemories, type ActionResult } from "./_shared";
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -130,6 +137,19 @@ async function grantDailyHealthRewardIfEligible(
   return { coinsAwarded, newStreak };
 }
 
+const VALID_ACTIVITY_LEVELS: ActivityLevel[] = [
+  "sedentary",
+  "light",
+  "moderate",
+  "active",
+];
+const VALID_GOAL_MODES: GoalMode[] = ["lose", "maintain", "gain"];
+const VALID_WEIGH_IN_FREQUENCIES: WeighInFrequency[] = [
+  "weekly",
+  "biweekly",
+  "monthly",
+];
+
 export async function saveHealthGoalAction(input: {
   dailyCalorieTarget: number;
   targetWeightKg?: number | null;
@@ -138,6 +158,11 @@ export async function saveHealthGoalAction(input: {
   proteinTargetG?: number | null;
   carbsTargetG?: number | null;
   fatTargetG?: number | null;
+  age?: number | null;
+  gender?: Gender | null;
+  activityLevel?: ActivityLevel;
+  goalMode?: GoalMode;
+  weighInFrequency?: WeighInFrequency;
 }): Promise<ActionResult> {
   const { supabase, userId } = await getUserId();
   if (!userId) return { error: "unauthorized" };
@@ -146,6 +171,22 @@ export async function saveHealthGoalAction(input: {
     800,
     Math.min(8000, Math.round(Number(input.dailyCalorieTarget) || 2000))
   );
+
+  const activityLevel: ActivityLevel =
+    input.activityLevel && VALID_ACTIVITY_LEVELS.includes(input.activityLevel)
+      ? input.activityLevel
+      : "light";
+  const goalMode: GoalMode =
+    input.goalMode && VALID_GOAL_MODES.includes(input.goalMode)
+      ? input.goalMode
+      : "maintain";
+  const weighInFrequency: WeighInFrequency =
+    input.weighInFrequency &&
+    VALID_WEIGH_IN_FREQUENCIES.includes(input.weighInFrequency)
+      ? input.weighInFrequency
+      : "weekly";
+  const gender: Gender | null =
+    input.gender === "male" || input.gender === "female" ? input.gender : null;
 
   const payload = {
     user_id: userId,
@@ -156,6 +197,11 @@ export async function saveHealthGoalAction(input: {
     protein_target_g: clampNullableNumber(input.proteinTargetG, 0, 500, 0),
     carbs_target_g: clampNullableNumber(input.carbsTargetG, 0, 1000, 0),
     fat_target_g: clampNullableNumber(input.fatTargetG, 0, 300, 0),
+    age: clampNullableNumber(input.age, 10, 120, 0),
+    gender,
+    activity_level: activityLevel,
+    goal_mode: goalMode,
+    weigh_in_frequency: weighInFrequency,
     updated_at: new Date().toISOString(),
   };
 
@@ -169,6 +215,118 @@ export async function saveHealthGoalAction(input: {
   return {};
 }
 
+export async function saveHeightAction(
+  heightCm: number
+): Promise<ActionResult> {
+  const { supabase, userId } = await getUserId();
+  if (!userId) return { error: "unauthorized" };
+
+  const clamped = clampNullableNumber(heightCm, 80, 250, 1);
+  if (clamped === null) {
+    return { error: "Chiều cao phải nằm trong khoảng 80–250 cm." };
+  }
+
+  const { data: existing } = await supabase
+    .from("health_goals")
+    .select("user_id")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (existing) {
+    const { error } = await supabase
+      .from("health_goals")
+      .update({
+        height_cm: clamped,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("user_id", userId);
+    if (error) return { error: error.message };
+  } else {
+    const { error } = await supabase.from("health_goals").insert({
+      user_id: userId,
+      height_cm: clamped,
+      updated_at: new Date().toISOString(),
+    });
+    if (error) return { error: error.message };
+  }
+
+  revalidatePath("/", "layout");
+  return {};
+}
+
+export async function saveBodyProfileAction(input: {
+  heightCm?: number | null;
+  age?: number | null;
+  gender?: Gender | null;
+  activityLevel?: ActivityLevel;
+  goalMode?: GoalMode;
+  weighInFrequency?: WeighInFrequency;
+  dailyCalorieTarget?: number;
+}): Promise<ActionResult> {
+  const { supabase, userId } = await getUserId();
+  if (!userId) return { error: "unauthorized" };
+
+  const patch: Record<string, unknown> = {
+    updated_at: new Date().toISOString(),
+  };
+
+  if (input.heightCm !== undefined) {
+    const h = clampNullableNumber(input.heightCm, 80, 250, 1);
+    if (input.heightCm !== null && h === null) {
+      return { error: "Chiều cao phải nằm trong khoảng 80–250 cm." };
+    }
+    patch.height_cm = h;
+  }
+  if (input.age !== undefined) {
+    patch.age = clampNullableNumber(input.age, 10, 120, 0);
+  }
+  if (input.gender !== undefined) {
+    patch.gender =
+      input.gender === "male" || input.gender === "female" ? input.gender : null;
+  }
+  if (input.activityLevel && VALID_ACTIVITY_LEVELS.includes(input.activityLevel)) {
+    patch.activity_level = input.activityLevel;
+  }
+  if (input.goalMode && VALID_GOAL_MODES.includes(input.goalMode)) {
+    patch.goal_mode = input.goalMode;
+  }
+  if (
+    input.weighInFrequency &&
+    VALID_WEIGH_IN_FREQUENCIES.includes(input.weighInFrequency)
+  ) {
+    patch.weigh_in_frequency = input.weighInFrequency;
+  }
+  if (input.dailyCalorieTarget !== undefined) {
+    patch.daily_calorie_target = Math.max(
+      800,
+      Math.min(8000, Math.round(Number(input.dailyCalorieTarget) || 2000))
+    );
+  }
+
+  const { data: existing } = await supabase
+    .from("health_goals")
+    .select("user_id")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (existing) {
+    const { error } = await supabase
+      .from("health_goals")
+      .update(patch)
+      .eq("user_id", userId);
+    if (error) return { error: error.message };
+  } else {
+    const { error } = await supabase.from("health_goals").insert({
+      user_id: userId,
+      ...patch,
+    });
+    if (error) return { error: error.message };
+  }
+
+  revalidatePath("/", "layout");
+  return {};
+}
+
 export interface LogWeightResult extends ActionResult {
   coinsAwarded?: number;
   logId?: string;
@@ -176,6 +334,7 @@ export interface LogWeightResult extends ActionResult {
 
 export async function logWeightAction(input: {
   weightKg: number;
+  waistCm?: number | null;
   date?: string;
   note?: string | null;
 }): Promise<LogWeightResult> {
@@ -195,6 +354,7 @@ export async function logWeightAction(input: {
   const today = todayInTimezone(profile?.timezone || "Asia/Ho_Chi_Minh");
   const date = sanitizeDate(input.date, today);
   const note = input.note ? input.note.trim().slice(0, 200) : null;
+  const waistCm = clampNullableNumber(input.waistCm, 30, 250, 1);
 
   // Check if a weight log already exists for this date so we preserve its coins_awarded
   const { data: existing } = await supabase
@@ -225,6 +385,7 @@ export async function logWeightAction(input: {
         user_id: userId,
         date,
         weight_kg: weightKg,
+        waist_cm: waistCm,
         note,
         coins_awarded: storedCoins,
       },

@@ -1,23 +1,28 @@
 "use client";
 
-import React, { useEffect, useMemo, useState, useTransition } from "react";
+import React, { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
 import confetti from "canvas-confetti";
 import {
   ArrowLeft,
+  CalendarClock,
   ChevronLeft,
   ChevronRight,
   CheckCircle2,
   Flame,
   Plus,
+  Pencil,
+  Ruler,
   Scale,
   Settings2,
+  Sparkles,
   Trash2,
   TrendingDown,
   TrendingUp,
   Utensils,
   Activity,
+  Droplets,
   X,
 } from "lucide-react";
 import { DesktopSidebar } from "@/components/home/DesktopSidebar";
@@ -27,14 +32,19 @@ import { CalorieBarChart } from "@/components/health/CalorieBarChart";
 import {
   QUICK_EXERCISE_PRESETS,
   QUICK_FOOD_PRESETS,
+  computeBmrTdee,
   computeHealthStats,
   shiftDateString,
+  type ActivityLevel,
   type CalorieEntryType,
   type CalorieLog,
+  type Gender,
+  type GoalMode,
   type HealthGoal,
   type HealthPageData,
   type MealType,
   type QuickCaloriePreset,
+  type WeighInFrequency,
   type WeightLog,
 } from "@/lib/health";
 import {
@@ -42,7 +52,9 @@ import {
   deleteCalorieLogAction,
   deleteWeightLogAction,
   logWeightAction,
+  saveBodyProfileAction,
   saveHealthGoalAction,
+  saveHeightAction,
 } from "@/app/[locale]/actions";
 
 const MEAL_META: Record<
@@ -88,6 +100,31 @@ const BMI_META = {
   obese: { label: "Béo phì", className: "bg-rose-50 text-rose-700 border-rose-200" },
 };
 
+const WHTR_META = {
+  healthy: { label: "Tốt (< 0.5)", className: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+  attention: { label: "Cần chú ý", className: "bg-amber-50 text-amber-800 border-amber-200" },
+  high: { label: "Nguy cơ cao", className: "bg-rose-50 text-rose-700 border-rose-200" },
+};
+
+const ACTIVITY_LABELS: Record<ActivityLevel, string> = {
+  sedentary: "Ít vận động (ngồi nhiều)",
+  light: "Nhẹ nhàng (1–3 buổi/tuần)",
+  moderate: "Vừa phải (3–5 buổi/tuần)",
+  active: "Năng động (6–7 buổi/tuần)",
+};
+
+const GOAL_MODE_LABELS: Record<GoalMode, string> = {
+  lose: "Giảm cân (-400 kcal)",
+  maintain: "Giữ cân",
+  gain: "Tăng cân (+300 kcal)",
+};
+
+const FREQUENCY_LABELS: Record<WeighInFrequency, string> = {
+  weekly: "1 lần / tuần",
+  biweekly: "2 lần / tháng",
+  monthly: "1 lần / tháng",
+};
+
 function formatDisplayDate(iso: string, today: string): string {
   const [y, m, d] = iso.split("-");
   if (iso === today) return `Hôm nay · ${d}/${m}/${y}`;
@@ -130,14 +167,20 @@ export function HealthView({ data }: { data: HealthPageData }) {
       ? String(weightLogs[0].weightKg)
       : ""
   );
+  const [waistInput, setWaistInput] = useState<string>(
+    selectedDayWeight?.waistCm ? String(selectedDayWeight.waistCm) : ""
+  );
   const [weightNote, setWeightNote] = useState<string>(selectedDayWeight?.note ?? "");
+  const weightInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (selectedDayWeight) {
       setWeightInput(String(selectedDayWeight.weightKg));
+      setWaistInput(selectedDayWeight.waistCm ? String(selectedDayWeight.waistCm) : "");
       setWeightNote(selectedDayWeight.note ?? "");
     } else if (weightLogs[0]) {
       setWeightInput(String(weightLogs[0].weightKg));
+      setWaistInput("");
       setWeightNote("");
     }
   }, [selectedDate, selectedDayWeight, weightLogs]);
@@ -154,6 +197,49 @@ export function HealthView({ data }: { data: HealthPageData }) {
 
   // Goal modal state
   const [isGoalModalOpen, setIsGoalModalOpen] = useState(false);
+
+  // Initial body profile setup (height once + current weight + optional age/gender/schedule)
+  const needsInitialSetup = goal.heightCm === null || weightLogs.length === 0;
+  const [setupHeightInput, setSetupHeightInput] = useState(
+    goal.heightCm !== null ? String(goal.heightCm) : ""
+  );
+  const [setupWeightInput, setSetupWeightInput] = useState(
+    weightLogs[0] ? String(weightLogs[0].weightKg) : ""
+  );
+  const [setupAgeInput, setSetupAgeInput] = useState(
+    goal.age !== null ? String(goal.age) : ""
+  );
+  const [setupGender, setSetupGender] = useState<Gender | "">(
+    goal.gender ?? ""
+  );
+  const [setupActivity, setSetupActivity] = useState<ActivityLevel>(
+    goal.activityLevel
+  );
+  const [setupGoalMode, setSetupGoalMode] = useState<GoalMode>(goal.goalMode);
+  const [setupFrequency, setSetupFrequency] = useState<WeighInFrequency>(
+    goal.weighInFrequency
+  );
+
+  // Inline height edit state
+  const [isEditingHeight, setIsEditingHeight] = useState(false);
+  const [inlineHeightInput, setInlineHeightInput] = useState(
+    goal.heightCm !== null ? String(goal.heightCm) : ""
+  );
+
+  useEffect(() => {
+    if (goal.heightCm !== null) {
+      setSetupHeightInput(String(goal.heightCm));
+      setInlineHeightInput(String(goal.heightCm));
+    }
+    if (goal.age !== null) setSetupAgeInput(String(goal.age));
+    if (goal.gender) setSetupGender(goal.gender);
+    setSetupActivity(goal.activityLevel);
+    setSetupGoalMode(goal.goalMode);
+    setSetupFrequency(goal.weighInFrequency);
+    if (weightLogs[0]) {
+      setSetupWeightInput(String(weightLogs[0].weightKg));
+    }
+  }, [goal, weightLogs]);
   const [goalCalTarget, setGoalCalTarget] = useState(String(goal.dailyCalorieTarget));
   const [goalTargetWeight, setGoalTargetWeight] = useState(
     goal.targetWeightKg !== null ? String(goal.targetWeightKg) : ""
@@ -173,6 +259,15 @@ export function HealthView({ data }: { data: HealthPageData }) {
   const [goalFat, setGoalFat] = useState(
     goal.fatTargetG !== null ? String(goal.fatTargetG) : ""
   );
+  const [goalAge, setGoalAge] = useState(
+    goal.age !== null ? String(goal.age) : ""
+  );
+  const [goalGender, setGoalGender] = useState<Gender | "">(goal.gender ?? "");
+  const [goalActivity, setGoalActivity] = useState<ActivityLevel>(goal.activityLevel);
+  const [goalMode, setGoalMode] = useState<GoalMode>(goal.goalMode);
+  const [goalFrequency, setGoalFrequency] = useState<WeighInFrequency>(
+    goal.weighInFrequency
+  );
 
   const openGoalModal = () => {
     setGoalCalTarget(String(goal.dailyCalorieTarget));
@@ -182,6 +277,11 @@ export function HealthView({ data }: { data: HealthPageData }) {
     setGoalProtein(goal.proteinTargetG !== null ? String(goal.proteinTargetG) : "");
     setGoalCarbs(goal.carbsTargetG !== null ? String(goal.carbsTargetG) : "");
     setGoalFat(goal.fatTargetG !== null ? String(goal.fatTargetG) : "");
+    setGoalAge(goal.age !== null ? String(goal.age) : "");
+    setGoalGender(goal.gender ?? "");
+    setGoalActivity(goal.activityLevel);
+    setGoalMode(goal.goalMode);
+    setGoalFrequency(goal.weighInFrequency);
     setIsGoalModalOpen(true);
   };
 
@@ -242,9 +342,16 @@ export function HealthView({ data }: { data: HealthPageData }) {
       return;
     }
 
+    const parsedWaist = waistInput ? Number(waistInput.replace(",", ".")) : null;
+    if (parsedWaist !== null && (!Number.isFinite(parsedWaist) || parsedWaist < 30 || parsedWaist > 250)) {
+      setErrorMsg("Vòng eo phải nằm trong khoảng 30–250 cm.");
+      return;
+    }
+
     startTransition(async () => {
       const res = await logWeightAction({
         weightKg: parsed,
+        waistCm: parsedWaist,
         date: selectedDate,
         note: weightNote.trim() || null,
       });
@@ -257,6 +364,7 @@ export function HealthView({ data }: { data: HealthPageData }) {
         id: res.logId ?? `temp-${Date.now()}`,
         date: selectedDate,
         weightKg: Math.round(parsed * 100) / 100,
+        waistCm: parsedWaist !== null ? Math.round(parsedWaist * 10) / 10 : null,
         note: weightNote.trim() || null,
         coinsAwarded: res.coinsAwarded ?? 0,
         createdAt: new Date().toISOString(),
@@ -375,6 +483,173 @@ export function HealthView({ data }: { data: HealthPageData }) {
     });
   };
 
+  const handleSaveInitialSetup = (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsedHeight =
+      goal.heightCm !== null
+        ? goal.heightCm
+        : Number(setupHeightInput.replace(",", "."));
+    const parsedWeight = Number(setupWeightInput.replace(",", "."));
+
+    if (!Number.isFinite(parsedHeight) || parsedHeight < 80 || parsedHeight > 250) {
+      setErrorMsg("Vui lòng nhập chiều cao hợp lệ (80–250 cm).");
+      return;
+    }
+    if (!Number.isFinite(parsedWeight) || parsedWeight < 20 || parsedWeight > 350) {
+      setErrorMsg("Vui lòng nhập cân nặng hiện tại hợp lệ (20–350 kg).");
+      return;
+    }
+
+    const parsedAge = setupAgeInput ? Math.round(Number(setupAgeInput)) : null;
+    if (parsedAge !== null && (!Number.isFinite(parsedAge) || parsedAge < 10 || parsedAge > 120)) {
+      setErrorMsg("Tuổi phải nằm trong khoảng 10–120.");
+      return;
+    }
+    const parsedGender: Gender | null =
+      setupGender === "male" || setupGender === "female" ? setupGender : null;
+
+    startTransition(async () => {
+      let earnedCoins = 0;
+      const computedTdee = computeBmrTdee(
+        parsedWeight,
+        parsedHeight,
+        parsedAge,
+        parsedGender,
+        setupActivity,
+        setupGoalMode
+      );
+
+      const profileRes = await saveBodyProfileAction({
+        heightCm: Math.round(parsedHeight * 10) / 10,
+        age: parsedAge,
+        gender: parsedGender,
+        activityLevel: setupActivity,
+        goalMode: setupGoalMode,
+        weighInFrequency: setupFrequency,
+        ...(computedTdee ? { dailyCalorieTarget: computedTdee.recommendedCalories } : {}),
+      });
+      if (profileRes.error) {
+        setErrorMsg(profileRes.error);
+        return;
+      }
+
+      setGoal((prev) => ({
+        ...prev,
+        heightCm: Math.round(parsedHeight * 10) / 10,
+        age: parsedAge,
+        gender: parsedGender,
+        activityLevel: setupActivity,
+        goalMode: setupGoalMode,
+        weighInFrequency: setupFrequency,
+        ...(computedTdee ? { dailyCalorieTarget: computedTdee.recommendedCalories } : {}),
+      }));
+
+      const shouldLogWeight =
+        weightLogs.length === 0 ||
+        (weightLogs[0] && Math.abs(weightLogs[0].weightKg - parsedWeight) >= 0.01);
+
+      if (shouldLogWeight) {
+        const wRes = await logWeightAction({
+          weightKg: parsedWeight,
+          date: data.today,
+        });
+        if (wRes.error) {
+          setErrorMsg(wRes.error);
+          return;
+        }
+        earnedCoins = wRes.coinsAwarded ?? 0;
+        const optimisticEntry: WeightLog = {
+          id: wRes.logId ?? `temp-${Date.now()}`,
+          date: data.today,
+          weightKg: Math.round(parsedWeight * 100) / 100,
+          waistCm: null,
+          note: null,
+          coinsAwarded: earnedCoins,
+          createdAt: new Date().toISOString(),
+        };
+        setWeightLogs((prev) => {
+          const filtered = prev.filter((w) => w.date !== data.today);
+          return [optimisticEntry, ...filtered].sort((a, b) =>
+            b.date.localeCompare(a.date)
+          );
+        });
+      }
+
+      showSuccessToast(
+        "Đã lưu thông số cơ thể! Chiều cao của bạn đã được lưu tự động.",
+        earnedCoins
+      );
+      router.refresh();
+    });
+  };
+
+  const handleSaveInlineHeight = (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsed = Number(inlineHeightInput.replace(",", "."));
+    if (!Number.isFinite(parsed) || parsed < 80 || parsed > 250) {
+      setErrorMsg("Chiều cao phải nằm trong khoảng 80–250 cm.");
+      return;
+    }
+    startTransition(async () => {
+      const res = await saveHeightAction(parsed);
+      if (res.error) {
+        setErrorMsg(res.error);
+        return;
+      }
+      const rounded = Math.round(parsed * 10) / 10;
+      setGoal((prev) => ({ ...prev, heightCm: rounded }));
+      setIsEditingHeight(false);
+      showSuccessToast(`Đã cập nhật chiều cao ${rounded} cm`);
+      router.refresh();
+    });
+  };
+
+  const handleApplyRecommendedCalories = () => {
+    if (!stats.bmrTdee) return;
+    const rec = stats.bmrTdee.recommendedCalories;
+    startTransition(async () => {
+      const res = await saveBodyProfileAction({ dailyCalorieTarget: rec });
+      if (res.error) {
+        setErrorMsg(res.error);
+        return;
+      }
+      setGoal((prev) => ({ ...prev, dailyCalorieTarget: rec }));
+      showSuccessToast(`Đã áp dụng mục tiêu ${rec.toLocaleString()} kcal/ngày theo TDEE`);
+      router.refresh();
+    });
+  };
+
+  const handleChangeFrequency = (freq: WeighInFrequency) => {
+    setGoal((prev) => ({ ...prev, weighInFrequency: freq }));
+    startTransition(async () => {
+      const res = await saveBodyProfileAction({ weighInFrequency: freq });
+      if (res.error) {
+        setErrorMsg(res.error);
+        return;
+      }
+      showSuccessToast(`Đã đặt lịch nhắc đo: ${FREQUENCY_LABELS[freq]}`);
+      router.refresh();
+    });
+  };
+
+  const handleAutoFillTdeeInModal = () => {
+    const w = stats.latestWeight?.weightKg ?? (goalStartWeight ? Number(goalStartWeight) : null);
+    const h = goalHeightCm ? Number(goalHeightCm.replace(",", ".")) : goal.heightCm;
+    const a = goalAge ? Math.round(Number(goalAge)) : null;
+    const g: Gender | null =
+      goalGender === "male" || goalGender === "female" ? goalGender : null;
+
+    const computed = computeBmrTdee(w, h, a, g, goalActivity, goalMode);
+    if (!computed) {
+      setErrorMsg("Vui lòng nhập đủ Chiều cao, Cân nặng, Tuổi và Giới tính để tính TDEE.");
+      return;
+    }
+    setGoalCalTarget(String(computed.recommendedCalories));
+    setGoalProtein(String(computed.recommendedMacros.proteinG));
+    setGoalCarbs(String(computed.recommendedMacros.carbsG));
+    setGoalFat(String(computed.recommendedMacros.fatG));
+  };
+
   const handleSaveGoal = (e: React.FormEvent) => {
     e.preventDefault();
     const nextGoal: HealthGoal = {
@@ -388,6 +663,11 @@ export function HealthView({ data }: { data: HealthPageData }) {
       proteinTargetG: goalProtein ? Math.round(Number(goalProtein)) : null,
       carbsTargetG: goalCarbs ? Math.round(Number(goalCarbs)) : null,
       fatTargetG: goalFat ? Math.round(Number(goalFat)) : null,
+      age: goalAge ? Math.round(Number(goalAge)) : null,
+      gender: goalGender === "male" || goalGender === "female" ? goalGender : null,
+      activityLevel: goalActivity,
+      goalMode,
+      weighInFrequency: goalFrequency,
     };
 
     startTransition(async () => {
@@ -547,6 +827,191 @@ export function HealthView({ data }: { data: HealthPageData }) {
                 className="text-rose-700/60 hover:text-rose-900 text-xs font-black"
               >
                 ✕
+              </button>
+            </div>
+          )}
+
+          {/* Initial Body Profile Setup (shown until height + at least 1 weight log exist) */}
+          {needsInitialSetup && (
+            <section className="rounded-[28px] bg-gradient-to-br from-emerald-50 via-[#fbf7ef] to-amber-50 border-2 border-emerald-300/80 p-5 md:p-6 shadow-sm space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-base font-black text-emerald-950 flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-emerald-600" />
+                    <span>Thiết lập chỉ số cơ thể</span>
+                  </h2>
+                  <p className="text-xs font-semibold text-emerald-900/70 mt-1">
+                    {goal.heightCm === null
+                      ? "Nhập chiều cao (chỉ cần nhập 1 lần, tự động lưu và có thể sửa lại bất cứ lúc nào) cùng cân nặng hiện tại để tính BMI và khoảng cân nặng lý tưởng."
+                      : "Chiều cao đã được lưu. Hãy nhập cân nặng hiện tại của bạn để bắt đầu theo dõi!"}
+                  </p>
+                </div>
+              </div>
+
+              <form onSubmit={handleSaveInitialSetup} className="space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                  {goal.heightCm === null ? (
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-black text-stone-700 flex items-center gap-1">
+                        <Ruler className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>Chiều cao (cm) *</span>
+                      </label>
+                      <input
+                        type="number"
+                        step="0.5"
+                        min="80"
+                        max="250"
+                        required
+                        value={setupHeightInput}
+                        onChange={(e) => setSetupHeightInput(e.target.value)}
+                        placeholder="vd: 170"
+                        className="w-full rounded-xl border border-emerald-300 bg-white px-3.5 py-2.5 text-sm font-black text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                      />
+                    </div>
+                  ) : (
+                    <div className="rounded-xl bg-white/80 border border-emerald-200 px-3.5 py-2.5 flex items-center justify-between">
+                      <div>
+                        <div className="text-[10px] font-bold text-stone-500">
+                          Chiều cao đã lưu
+                        </div>
+                        <div className="text-sm font-black text-emerald-900">
+                          {goal.heightCm} cm
+                        </div>
+                      </div>
+                      <Ruler className="w-4 h-4 text-emerald-600" />
+                    </div>
+                  )}
+
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-black text-stone-700 flex items-center gap-1">
+                      <Scale className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>Cân nặng hiện tại (kg) *</span>
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min="20"
+                      max="350"
+                      required
+                      value={setupWeightInput}
+                      onChange={(e) => setSetupWeightInput(e.target.value)}
+                      placeholder="vd: 62.5"
+                      className="w-full rounded-xl border border-emerald-300 bg-white px-3.5 py-2.5 text-sm font-black text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-black text-stone-700 flex items-center gap-1">
+                      <CalendarClock className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>Lịch nhắc đo cân nặng</span>
+                    </label>
+                    <select
+                      value={setupFrequency}
+                      onChange={(e) =>
+                        setSetupFrequency(e.target.value as WeighInFrequency)
+                      }
+                      className="w-full rounded-xl border border-emerald-300 bg-white px-3 py-2.5 text-xs font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                    >
+                      <option value="weekly">1 lần / tuần (Khuyên dùng)</option>
+                      <option value="biweekly">2 lần / tháng</option>
+                      <option value="monthly">1 lần / tháng</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Optional 1-time BMR/TDEE fields */}
+                <div className="pt-2 border-t border-emerald-200/70">
+                  <div className="text-[11px] font-bold text-emerald-900/75 mb-2">
+                    Tuỳ chọn (nhập 1 lần để tự tính BMR, TDEE &amp; gợi ý Calo):
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <input
+                      type="number"
+                      min="10"
+                      max="120"
+                      value={setupAgeInput}
+                      onChange={(e) => setSetupAgeInput(e.target.value)}
+                      placeholder="Tuổi (vd: 26)"
+                      className="rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs font-bold text-stone-800"
+                    />
+                    <select
+                      value={setupGender}
+                      onChange={(e) =>
+                        setSetupGender(e.target.value as Gender | "")
+                      }
+                      className="rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs font-bold text-stone-800"
+                    >
+                      <option value="">Giới tính...</option>
+                      <option value="male">Nam</option>
+                      <option value="female">Nữ</option>
+                    </select>
+                    <select
+                      value={setupActivity}
+                      onChange={(e) =>
+                        setSetupActivity(e.target.value as ActivityLevel)
+                      }
+                      className="rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs font-bold text-stone-800"
+                    >
+                      {Object.entries(ACTIVITY_LABELS).map(([k, label]) => (
+                        <option key={k} value={k}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      value={setupGoalMode}
+                      onChange={(e) =>
+                        setSetupGoalMode(e.target.value as GoalMode)
+                      }
+                      className="rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs font-bold text-stone-800"
+                    >
+                      {Object.entries(GOAL_MODE_LABELS).map(([k, label]) => (
+                        <option key={k} value={k}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={isPending}
+                    className="w-full sm:w-auto py-2.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-xs active:scale-[0.99] transition-all disabled:opacity-50"
+                  >
+                    Lưu &amp; Bắt đầu
+                  </button>
+                </div>
+              </form>
+            </section>
+          )}
+
+          {/* Periodic Weigh-in Reminder Banner */}
+          {!needsInitialSetup && stats.weighInSchedule.isDue && (
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-amber-50 border border-amber-300/80 text-amber-950 shadow-xs">
+              <div className="flex items-center gap-2.5">
+                <CalendarClock className="w-4 h-4 text-amber-700 shrink-0" />
+                <div className="text-xs font-bold">
+                  <span>
+                    Đến lịch đo định kỳ ({FREQUENCY_LABELS[goal.weighInFrequency]}) rồi!
+                  </span>
+                  {stats.weighInSchedule.daysSinceLast !== null && (
+                    <span className="text-amber-800/75 font-semibold ml-1">
+                      (Lần đo trước cách đây {stats.weighInSchedule.daysSinceLast} ngày)
+                    </span>
+                  )}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedDate(data.today);
+                  weightInputRef.current?.focus();
+                }}
+                className="px-3.5 py-1.5 rounded-xl bg-amber-800 hover:bg-amber-900 text-white text-xs font-black active:scale-95 transition-all"
+              >
+                Đo ngay
               </button>
             </div>
           )}
@@ -733,21 +1198,73 @@ export function HealthView({ data }: { data: HealthPageData }) {
                   </div>
                 </div>
 
-                {/* BMI Badge */}
-                {stats.bmi && (
-                  <div
-                    className={`px-2.5 py-1 rounded-xl border text-right ${
-                      BMI_META[stats.bmi.category].className
-                    }`}
-                  >
-                    <div className="text-[10px] font-bold uppercase opacity-75">
-                      BMI
+                {/* BMI (Chuẩn Châu Á) + Editable Height */}
+                <div className="flex flex-col items-end gap-1.5">
+                  {stats.bmi && (
+                    <div
+                      className={`px-2.5 py-1 rounded-xl border text-right ${
+                        BMI_META[stats.bmi.category].className
+                      }`}
+                    >
+                      <div className="text-[10px] font-bold uppercase opacity-75">
+                        BMI (Châu Á)
+                      </div>
+                      <div className="text-xs font-black">
+                        {stats.bmi.value} · {BMI_META[stats.bmi.category].label}
+                      </div>
                     </div>
-                    <div className="text-xs font-black">
-                      {stats.bmi.value} · {BMI_META[stats.bmi.category].label}
-                    </div>
-                  </div>
-                )}
+                  )}
+
+                  {goal.heightCm !== null && !isEditingHeight && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setInlineHeightInput(String(goal.heightCm));
+                        setIsEditingHeight(true);
+                      }}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-stone-100 hover:bg-stone-200/80 border border-stone-200 text-[11px] font-bold text-stone-600 transition-colors"
+                      title="Chỉnh sửa chiều cao"
+                    >
+                      <Ruler className="w-3 h-3 text-stone-500" />
+                      <span>{goal.heightCm} cm</span>
+                      <Pencil className="w-2.5 h-2.5 text-stone-400" />
+                    </button>
+                  )}
+
+                  {isEditingHeight && (
+                    <form
+                      onSubmit={handleSaveInlineHeight}
+                      className="flex items-center gap-1"
+                    >
+                      <input
+                        type="number"
+                        step="0.5"
+                        min="80"
+                        max="250"
+                        required
+                        autoFocus
+                        value={inlineHeightInput}
+                        onChange={(e) => setInlineHeightInput(e.target.value)}
+                        className="w-16 rounded-lg border border-emerald-400 bg-white px-2 py-0.5 text-xs font-black text-stone-800 focus:outline-none"
+                      />
+                      <span className="text-[10px] font-bold text-stone-500">cm</span>
+                      <button
+                        type="submit"
+                        disabled={isPending}
+                        className="px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[10px] font-black hover:bg-emerald-700 disabled:opacity-50"
+                      >
+                        Lưu
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setIsEditingHeight(false)}
+                        className="px-1.5 py-0.5 rounded-lg bg-stone-100 text-stone-600 text-[10px] font-bold hover:bg-stone-200"
+                      >
+                        ✕
+                      </button>
+                    </form>
+                  )}
+                </div>
               </div>
 
               {/* Mini Stats: 7-day avg + Target */}
@@ -779,6 +1296,110 @@ export function HealthView({ data }: { data: HealthPageData }) {
                 </div>
               </div>
 
+              {/* Derived Body Insights (Healthy Range, Water, WHtR, BMR/TDEE) */}
+              {(stats.healthyWeightRange || stats.dailyWaterLiters || stats.whtr) && (
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {stats.healthyWeightRange && (
+                    <div className="rounded-2xl bg-emerald-50/70 border border-emerald-200/70 px-3 py-2">
+                      <div className="text-[10px] font-bold text-emerald-800/80">
+                        Cân nặng lý tưởng
+                      </div>
+                      <div className="text-xs font-black text-emerald-950 mt-0.5">
+                        {stats.healthyWeightRange.minKg} – {stats.healthyWeightRange.maxKg} kg
+                      </div>
+                    </div>
+                  )}
+                  {stats.dailyWaterLiters && (
+                    <div className="rounded-2xl bg-sky-50/70 border border-sky-200/70 px-3 py-2">
+                      <div className="text-[10px] font-bold text-sky-800/80 flex items-center gap-1">
+                        <Droplets className="w-3 h-3" />
+                        <span>Nước / ngày</span>
+                      </div>
+                      <div className="text-xs font-black text-sky-950 mt-0.5">
+                        ~{stats.dailyWaterLiters} lít
+                      </div>
+                    </div>
+                  )}
+                  {stats.whtr && (
+                    <div
+                      className={`rounded-2xl border px-3 py-2 ${
+                        WHTR_META[stats.whtr.status].className
+                      }`}
+                    >
+                      <div className="text-[10px] font-bold opacity-80">
+                        WHtR (Eo/Cao)
+                      </div>
+                      <div className="text-xs font-black mt-0.5">
+                        {stats.whtr.ratio} · {WHTR_META[stats.whtr.status].label}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* BMR / TDEE Card or Prompt */}
+              {stats.bmrTdee ? (
+                <div className="rounded-2xl bg-amber-50/70 border border-amber-200/80 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs">
+                    <span className="font-black text-amber-950">
+                      BMR {stats.bmrTdee.bmr.toLocaleString()}
+                    </span>
+                    <span className="text-amber-900/60 mx-1.5">·</span>
+                    <span className="font-black text-amber-950">
+                      TDEE {stats.bmrTdee.tdee.toLocaleString()} kcal
+                    </span>
+                    <div className="text-[11px] font-semibold text-amber-900/75 mt-0.5">
+                      Gợi ý ({GOAL_MODE_LABELS[goal.goalMode]}):{" "}
+                      <strong className="text-amber-950">
+                        {stats.bmrTdee.recommendedCalories.toLocaleString()} kcal/ngày
+                      </strong>
+                    </div>
+                  </div>
+                  {goal.dailyCalorieTarget !== stats.bmrTdee.recommendedCalories && (
+                    <button
+                      type="button"
+                      disabled={isPending}
+                      onClick={handleApplyRecommendedCalories}
+                      className="px-2.5 py-1 rounded-xl bg-amber-800 hover:bg-amber-900 text-white text-[11px] font-black transition-colors disabled:opacity-50"
+                    >
+                      Áp dụng
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={openGoalModal}
+                  className="w-full text-left rounded-2xl bg-stone-50 hover:bg-amber-50/70 border border-dashed border-stone-300 px-3.5 py-2 text-[11px] font-bold text-stone-600 transition-colors"
+                >
+                  ✨ Thêm tuổi &amp; giới tính để tự tính BMR, TDEE và gợi ý Calo chuẩn
+                </button>
+              )}
+
+              {/* Periodic Weigh-in Schedule Strip */}
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-stone-50 rounded-xl px-3 py-2 border border-stone-200/70">
+                <div className="flex items-center gap-1.5 font-bold text-stone-600">
+                  <CalendarClock className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>
+                    {stats.weighInSchedule.isDue
+                      ? "Đã đến lịch đo định kỳ"
+                      : `Lần đo tới: còn ${stats.weighInSchedule.daysUntilNext} ngày (${stats.weighInSchedule.nextDueDate.split("-").reverse().join("/")})`}
+                  </span>
+                </div>
+                <select
+                  value={goal.weighInFrequency}
+                  onChange={(e) =>
+                    handleChangeFrequency(e.target.value as WeighInFrequency)
+                  }
+                  aria-label="Tần suất nhắc đo"
+                  className="rounded-lg border border-stone-200 bg-white px-2 py-0.5 text-[11px] font-bold text-stone-700"
+                >
+                  <option value="weekly">1 lần / tuần</option>
+                  <option value="biweekly">2 lần / tháng</option>
+                  <option value="monthly">1 lần / tháng</option>
+                </select>
+              </div>
+
               {/* Quick Weigh-in Form */}
               <form
                 onSubmit={handleLogWeight}
@@ -786,12 +1407,13 @@ export function HealthView({ data }: { data: HealthPageData }) {
               >
                 <div className="text-[11px] font-black text-stone-600">
                   {selectedDayWeight
-                    ? `Cập nhật cân nặng (${formatDisplayDate(selectedDate, data.today)})`
-                    : `Ghi nhận cân nặng (${formatDisplayDate(selectedDate, data.today)})`}
+                    ? `Cập nhật chỉ số (${formatDisplayDate(selectedDate, data.today)})`
+                    : `Ghi nhận chỉ số (${formatDisplayDate(selectedDate, data.today)})`}
                 </div>
                 <div className="flex flex-wrap sm:flex-nowrap gap-2">
-                  <div className="relative w-28 shrink-0">
+                  <div className="relative w-26 shrink-0">
                     <input
+                      ref={weightInputRef}
                       type="number"
                       step="0.1"
                       min="20"
@@ -806,13 +1428,29 @@ export function HealthView({ data }: { data: HealthPageData }) {
                       kg
                     </span>
                   </div>
+                  <div className="relative w-24 shrink-0">
+                    <input
+                      type="number"
+                      step="0.5"
+                      min="30"
+                      max="250"
+                      value={waistInput}
+                      onChange={(e) => setWaistInput(e.target.value)}
+                      placeholder="Eo"
+                      title="Vòng eo (cm, tuỳ chọn)"
+                      className="w-full rounded-xl border border-stone-300 bg-white px-2.5 py-2 pr-7 text-xs font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                    />
+                    <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-stone-400">
+                      cm
+                    </span>
+                  </div>
                   <input
                     type="text"
                     value={weightNote}
                     onChange={(e) => setWeightNote(e.target.value)}
-                    placeholder="Ghi chú (vd: sau khi thức dậy)"
+                    placeholder="Ghi chú"
                     maxLength={200}
-                    className="flex-1 min-w-[140px] rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                    className="flex-1 min-w-[100px] rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 focus:outline-none focus:ring-2 focus:ring-emerald-400"
                   />
                   <button
                     type="submit"
@@ -1259,9 +1897,18 @@ export function HealthView({ data }: { data: HealthPageData }) {
 
             <form onSubmit={handleSaveGoal} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-black text-stone-700">
-                  Mục tiêu Calories / ngày (kcal)
-                </label>
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-xs font-black text-stone-700">
+                    Mục tiêu Calories / ngày (kcal)
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleAutoFillTdeeInModal}
+                    className="text-[11px] font-black text-emerald-700 hover:underline"
+                  >
+                    ✨ Tính tự động theo TDEE
+                  </button>
+                </div>
                 <input
                   type="number"
                   required
@@ -1283,6 +1930,84 @@ export function HealthView({ data }: { data: HealthPageData }) {
                     </button>
                   ))}
                 </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-amber-200/70">
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-stone-600">
+                    Tuổi
+                  </label>
+                  <input
+                    type="number"
+                    min="10"
+                    max="120"
+                    value={goalAge}
+                    onChange={(e) => setGoalAge(e.target.value)}
+                    placeholder="26"
+                    className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-stone-600">
+                    Giới tính
+                  </label>
+                  <select
+                    value={goalGender}
+                    onChange={(e) => setGoalGender(e.target.value as Gender | "")}
+                    className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold"
+                  >
+                    <option value="">Chọn...</option>
+                    <option value="male">Nam</option>
+                    <option value="female">Nữ</option>
+                  </select>
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-stone-600">
+                    Mức vận động
+                  </label>
+                  <select
+                    value={goalActivity}
+                    onChange={(e) => setGoalActivity(e.target.value as ActivityLevel)}
+                    className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold"
+                  >
+                    {Object.entries(ACTIVITY_LABELS).map(([k, label]) => (
+                      <option key={k} value={k}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-stone-600">
+                    Chế độ mục tiêu
+                  </label>
+                  <select
+                    value={goalMode}
+                    onChange={(e) => setGoalMode(e.target.value as GoalMode)}
+                    className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold"
+                  >
+                    {Object.entries(GOAL_MODE_LABELS).map(([k, label]) => (
+                      <option key={k} value={k}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[11px] font-bold text-stone-600">
+                  Lịch nhắc đo cân nặng định kỳ
+                </label>
+                <select
+                  value={goalFrequency}
+                  onChange={(e) => setGoalFrequency(e.target.value as WeighInFrequency)}
+                  className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold"
+                >
+                  <option value="weekly">1 lần / tuần</option>
+                  <option value="biweekly">2 lần / tháng</option>
+                  <option value="monthly">1 lần / tháng</option>
+                </select>
               </div>
 
               <div className="grid grid-cols-3 gap-2.5">

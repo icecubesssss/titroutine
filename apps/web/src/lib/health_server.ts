@@ -5,10 +5,14 @@ import {
   DEFAULT_HEALTH_GOAL,
   computeHealthStats,
   shiftDateString,
+  type ActivityLevel,
   type CalorieLog,
+  type Gender,
+  type GoalMode,
   type HealthGoal,
   type HealthPageData,
   type MealType,
+  type WeighInFrequency,
   type WeightLog,
 } from "@/lib/health";
 
@@ -34,13 +38,13 @@ export async function getHealthData(): Promise<HealthPageData | null> {
       supabase
         .from("health_goals")
         .select(
-          "daily_calorie_target, target_weight_kg, start_weight_kg, height_cm, protein_target_g, carbs_target_g, fat_target_g"
+          "daily_calorie_target, target_weight_kg, start_weight_kg, height_cm, protein_target_g, carbs_target_g, fat_target_g, age, gender, activity_level, goal_mode, weigh_in_frequency"
         )
         .eq("user_id", user.id)
         .maybeSingle(),
       supabase
         .from("weight_logs")
-        .select("id, date, weight_kg, note, coins_awarded, created_at")
+        .select("id, date, weight_kg, waist_cm, note, coins_awarded, created_at")
         .eq("user_id", user.id)
         .order("date", { ascending: false })
         .limit(90),
@@ -71,6 +75,16 @@ export async function getHealthData(): Promise<HealthPageData | null> {
           goalRow.carbs_target_g !== null ? Number(goalRow.carbs_target_g) : null,
         fatTargetG:
           goalRow.fat_target_g !== null ? Number(goalRow.fat_target_g) : null,
+        age: goalRow.age !== null && goalRow.age !== undefined ? Number(goalRow.age) : null,
+        gender:
+          goalRow.gender === "male" || goalRow.gender === "female"
+            ? (goalRow.gender as Gender)
+            : null,
+        activityLevel:
+          (goalRow.activity_level as ActivityLevel) || "light",
+        goalMode: (goalRow.goal_mode as GoalMode) || "maintain",
+        weighInFrequency:
+          (goalRow.weigh_in_frequency as WeighInFrequency) || "weekly",
       }
     : DEFAULT_HEALTH_GOAL;
 
@@ -78,6 +92,7 @@ export async function getHealthData(): Promise<HealthPageData | null> {
     id: row.id as string,
     date: row.date as string,
     weightKg: Number(row.weight_kg),
+    waistCm: row.waist_cm !== null && row.waist_cm !== undefined ? Number(row.waist_cm) : null,
     note: (row.note as string | null) ?? null,
     coinsAwarded: Number(row.coins_awarded) || 0,
     createdAt: row.created_at as string,

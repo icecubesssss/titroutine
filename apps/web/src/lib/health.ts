@@ -48,7 +48,24 @@ export interface CalorieLog {
   proteinG: number | null;
   carbsG: number | null;
   fatG: number | null;
+  sodiumMg: number | null;
+  sugarG: number | null;
   coinsAwarded: number;
+  createdAt: string;
+}
+
+export interface SavedFood {
+  id: string;
+  name: string;
+  emoji: string;
+  mealType: MealType;
+  calories: number;
+  proteinG: number | null;
+  carbsG: number | null;
+  fatG: number | null;
+  sodiumMg: number | null;
+  sugarG: number | null;
+  useCount: number;
   createdAt: string;
 }
 
@@ -60,6 +77,8 @@ export interface DailyCalorieSummary {
   proteinG: number;
   carbsG: number;
   fatG: number;
+  sodiumMg: number;
+  sugarG: number;
   entryCount: number;
 }
 
@@ -73,7 +92,14 @@ export interface QuickCaloriePreset {
   proteinG?: number;
   carbsG?: number;
   fatG?: number;
+  sodiumMg?: number;
+  sugarG?: number;
 }
+
+/** WHO daily recommendations for adults (sodium < 2000mg, free sugars ideal < 25g, max < 50g). */
+export const WHO_SODIUM_LIMIT_MG = 2000;
+export const WHO_SUGAR_IDEAL_G = 25;
+export const WHO_SUGAR_MAX_G = 50;
 
 export const DEFAULT_HEALTH_GOAL: HealthGoal = {
   dailyCalorieTarget: 2000,
@@ -91,16 +117,45 @@ export const DEFAULT_HEALTH_GOAL: HealthGoal = {
 };
 
 export const QUICK_FOOD_PRESETS: QuickCaloriePreset[] = [
-  { id: "pho_bo", emoji: "🍜", name: "Phở bò", calories: 450, entryType: "intake", mealType: "breakfast", proteinG: 26, carbsG: 58, fatG: 12 },
-  { id: "banh_mi", emoji: "🥖", name: "Bánh mì thịt", calories: 400, entryType: "intake", mealType: "breakfast", proteinG: 18, carbsG: 48, fatG: 15 },
-  { id: "com_tam", emoji: "🍛", name: "Cơm tấm sườn", calories: 650, entryType: "intake", mealType: "lunch", proteinG: 32, carbsG: 78, fatG: 22 },
-  { id: "com_van_phong", emoji: "🍱", name: "Cơm trưa văn phòng", calories: 580, entryType: "intake", mealType: "lunch", proteinG: 28, carbsG: 72, fatG: 18 },
-  { id: "uc_ga", emoji: "🍗", name: "Ức gà áp chảo (150g)", calories: 250, entryType: "intake", mealType: "dinner", proteinG: 46, carbsG: 0, fatG: 5 },
-  { id: "salad", emoji: "🥗", name: "Salad rau trộn", calories: 160, entryType: "intake", mealType: "dinner", proteinG: 6, carbsG: 14, fatG: 9 },
-  { id: "trung_luoc", emoji: "🥚", name: "2 trứng luộc", calories: 155, entryType: "intake", mealType: "snack", proteinG: 13, carbsG: 1, fatG: 11 },
-  { id: "cafe_sua", emoji: "🧋", name: "Cà phê sữa đá", calories: 180, entryType: "intake", mealType: "snack", proteinG: 4, carbsG: 26, fatG: 6 },
-  { id: "sua_chua", emoji: "🥛", name: "Sữa chua ít đường", calories: 100, entryType: "intake", mealType: "snack", proteinG: 5, carbsG: 14, fatG: 3 },
-  { id: "chuoi", emoji: "🍌", name: "Chuối (1 quả)", calories: 105, entryType: "intake", mealType: "snack", proteinG: 1, carbsG: 27, fatG: 0 },
+  // Bữa sáng & món nước
+  { id: "pho_bo", emoji: "🍜", name: "Phở bò tái chín", calories: 450, entryType: "intake", mealType: "breakfast", proteinG: 26, carbsG: 58, fatG: 12, sodiumMg: 1450, sugarG: 4 },
+  { id: "pho_ga", emoji: "🍜", name: "Phở gà ta", calories: 410, entryType: "intake", mealType: "breakfast", proteinG: 28, carbsG: 54, fatG: 9, sodiumMg: 1300, sugarG: 3 },
+  { id: "bun_bo_hue", emoji: "🍲", name: "Bún bò Huế", calories: 520, entryType: "intake", mealType: "breakfast", proteinG: 27, carbsG: 62, fatG: 18, sodiumMg: 1650, sugarG: 5 },
+  { id: "bun_rieu", emoji: "🦀", name: "Bún riêu cua", calories: 430, entryType: "intake", mealType: "breakfast", proteinG: 22, carbsG: 56, fatG: 12, sodiumMg: 1380, sugarG: 4 },
+  { id: "bun_cha", emoji: "🥢", name: "Bún chả Hà Nội", calories: 550, entryType: "intake", mealType: "lunch", proteinG: 26, carbsG: 64, fatG: 20, sodiumMg: 1350, sugarG: 14 },
+  { id: "bun_thit_nuong", emoji: "🥗", name: "Bún thịt nướng", calories: 490, entryType: "intake", mealType: "lunch", proteinG: 24, carbsG: 60, fatG: 16, sodiumMg: 1100, sugarG: 11 },
+  { id: "hu_tieu", emoji: "🍜", name: "Hủ tiếu Nam Vang", calories: 440, entryType: "intake", mealType: "breakfast", proteinG: 22, carbsG: 58, fatG: 12, sodiumMg: 1420, sugarG: 5 },
+  { id: "mien_ga", emoji: "🍲", name: "Miến gà", calories: 360, entryType: "intake", mealType: "breakfast", proteinG: 24, carbsG: 46, fatG: 8, sodiumMg: 1150, sugarG: 2 },
+  { id: "banh_mi", emoji: "🥖", name: "Bánh mì thịt chả", calories: 420, entryType: "intake", mealType: "breakfast", proteinG: 18, carbsG: 48, fatG: 16, sodiumMg: 890, sugarG: 5 },
+  { id: "banh_mi_trung", emoji: "🍳", name: "Bánh mì 2 trứng ốp la", calories: 380, entryType: "intake", mealType: "breakfast", proteinG: 17, carbsG: 44, fatG: 14, sodiumMg: 680, sugarG: 4 },
+  { id: "xoi_xeo", emoji: "🍙", name: "Xôi xéo chả (1 gói)", calories: 480, entryType: "intake", mealType: "breakfast", proteinG: 14, carbsG: 72, fatG: 14, sodiumMg: 540, sugarG: 3 },
+  { id: "banh_cuon", emoji: "🥟", name: "Bánh cuốn chả lụa", calories: 390, entryType: "intake", mealType: "breakfast", proteinG: 16, carbsG: 52, fatG: 12, sodiumMg: 920, sugarG: 5 },
+  { id: "chao_thit", emoji: "🥣", name: "Cháo thịt bằm", calories: 280, entryType: "intake", mealType: "breakfast", proteinG: 14, carbsG: 40, fatG: 6, sodiumMg: 780, sugarG: 1 },
+  // Cơm & bữa chính
+  { id: "com_tam", emoji: "🍛", name: "Cơm tấm sườn bì chả", calories: 680, entryType: "intake", mealType: "lunch", proteinG: 34, carbsG: 78, fatG: 24, sodiumMg: 1180, sugarG: 10 },
+  { id: "com_tam_suon", emoji: "🍖", name: "Cơm tấm sườn nướng", calories: 560, entryType: "intake", mealType: "lunch", proteinG: 29, carbsG: 72, fatG: 16, sodiumMg: 960, sugarG: 9 },
+  { id: "com_van_phong", emoji: "🍱", name: "Cơm trưa văn phòng", calories: 580, entryType: "intake", mealType: "lunch", proteinG: 28, carbsG: 72, fatG: 18, sodiumMg: 1050, sugarG: 5 },
+  { id: "com_ga_xoi_mo", emoji: "🍗", name: "Cơm gà xối mỡ", calories: 670, entryType: "intake", mealType: "lunch", proteinG: 30, carbsG: 74, fatG: 27, sodiumMg: 1120, sugarG: 6 },
+  { id: "com_rang_dua_bo", emoji: "🥘", name: "Cơm rang dưa bò", calories: 620, entryType: "intake", mealType: "lunch", proteinG: 26, carbsG: 75, fatG: 22, sodiumMg: 1250, sugarG: 4 },
+  { id: "com_trang_1_chen", emoji: "🍚", name: "Cơm trắng (1 chén vừa)", calories: 200, entryType: "intake", mealType: "lunch", proteinG: 4, carbsG: 44, fatG: 0.5, sodiumMg: 5, sugarG: 0 },
+  { id: "thit_kho_trung", emoji: "🥚", name: "Thịt kho trứng (1 phần)", calories: 340, entryType: "intake", mealType: "dinner", proteinG: 22, carbsG: 8, fatG: 24, sodiumMg: 920, sugarG: 8 },
+  { id: "ca_kho_to", emoji: "🐟", name: "Cá kho tộ (1 khúc)", calories: 260, entryType: "intake", mealType: "dinner", proteinG: 24, carbsG: 7, fatG: 14, sodiumMg: 880, sugarG: 6 },
+  { id: "canh_chua_ca", emoji: "🍲", name: "Canh chua cá lóc (1 tô)", calories: 190, entryType: "intake", mealType: "dinner", proteinG: 18, carbsG: 14, fatG: 6, sodiumMg: 780, sugarG: 6 },
+  { id: "rau_muong_xao", emoji: "🥬", name: "Rau muống xào tỏi", calories: 120, entryType: "intake", mealType: "dinner", proteinG: 3, carbsG: 7, fatG: 9, sodiumMg: 460, sugarG: 1 },
+  { id: "uc_ga", emoji: "🍗", name: "Ức gà áp chảo (150g)", calories: 250, entryType: "intake", mealType: "dinner", proteinG: 46, carbsG: 0, fatG: 5, sodiumMg: 320, sugarG: 0 },
+  { id: "salad", emoji: "🥗", name: "Salad rau trộn dầu giấm", calories: 160, entryType: "intake", mealType: "dinner", proteinG: 6, carbsG: 14, fatG: 9, sodiumMg: 290, sugarG: 4 },
+  { id: "goi_cuon", emoji: "🌯", name: "Gỏi cuốn tôm thịt (2 cuốn)", calories: 210, entryType: "intake", mealType: "snack", proteinG: 13, carbsG: 26, fatG: 5, sodiumMg: 520, sugarG: 5 },
+  // Ăn nhẹ & Đồ uống
+  { id: "trung_luoc", emoji: "🥚", name: "2 trứng gà luộc", calories: 155, entryType: "intake", mealType: "snack", proteinG: 13, carbsG: 1, fatG: 11, sodiumMg: 140, sugarG: 0.5 },
+  { id: "khoai_lang", emoji: "🍠", name: "Khoai lang luộc (150g)", calories: 135, entryType: "intake", mealType: "snack", proteinG: 2, carbsG: 31, fatG: 0, sodiumMg: 45, sugarG: 6 },
+  { id: "cafe_sua", emoji: "🧋", name: "Cà phê sữa đá", calories: 180, entryType: "intake", mealType: "snack", proteinG: 4, carbsG: 26, fatG: 6, sodiumMg: 55, sugarG: 22 },
+  { id: "cafe_den", emoji: "☕", name: "Cà phê đen không đường", calories: 10, entryType: "intake", mealType: "snack", proteinG: 0, carbsG: 2, fatG: 0, sodiumMg: 5, sugarG: 0 },
+  { id: "tra_sua", emoji: "🧋", name: "Trà sữa trân châu (size M)", calories: 380, entryType: "intake", mealType: "snack", proteinG: 4, carbsG: 66, fatG: 11, sodiumMg: 95, sugarG: 38 },
+  { id: "tra_dao", emoji: "🍑", name: "Trà đào cam sả", calories: 150, entryType: "intake", mealType: "snack", proteinG: 0, carbsG: 36, fatG: 0, sodiumMg: 20, sugarG: 30 },
+  { id: "sua_dau_nanh", emoji: "🥛", name: "Sữa đậu nành ít đường (250ml)", calories: 125, entryType: "intake", mealType: "snack", proteinG: 7, carbsG: 13, fatG: 4.5, sodiumMg: 80, sugarG: 8 },
+  { id: "sua_chua", emoji: "🥛", name: "Sữa chua ít đường (1 hộp)", calories: 100, entryType: "intake", mealType: "snack", proteinG: 5, carbsG: 14, fatG: 3, sodiumMg: 55, sugarG: 11 },
+  { id: "chuoi", emoji: "🍌", name: "Chuối (1 quả vừa)", calories: 105, entryType: "intake", mealType: "snack", proteinG: 1, carbsG: 27, fatG: 0, sodiumMg: 1, sugarG: 14 },
+  { id: "tao", emoji: "🍎", name: "Táo (1 quả vừa)", calories: 95, entryType: "intake", mealType: "snack", proteinG: 0.5, carbsG: 25, fatG: 0, sodiumMg: 2, sugarG: 19 },
 ];
 
 export const QUICK_EXERCISE_PRESETS: QuickCaloriePreset[] = [
@@ -123,6 +178,7 @@ export interface HealthPageData {
   goal: HealthGoal;
   weightLogs: WeightLog[];
   calorieLogs: CalorieLog[];
+  savedFoods: SavedFood[];
   healthStreak: number;
 }
 
@@ -314,6 +370,8 @@ export function computeHealthStats(
       proteinG: 0,
       carbsG: 0,
       fatG: 0,
+      sodiumMg: 0,
+      sugarG: 0,
       entryCount: 0,
     };
     if (log.entryType === "burn") {
@@ -323,6 +381,8 @@ export function computeHealthStats(
       cur.proteinG += log.proteinG ?? 0;
       cur.carbsG += log.carbsG ?? 0;
       cur.fatG += log.fatG ?? 0;
+      cur.sodiumMg += log.sodiumMg ?? 0;
+      cur.sugarG += log.sugarG ?? 0;
     }
     cur.net = cur.intake - cur.burn;
     cur.entryCount += 1;
@@ -338,6 +398,8 @@ export function computeHealthStats(
       proteinG: 0,
       carbsG: 0,
       fatG: 0,
+      sodiumMg: 0,
+      sugarG: 0,
       entryCount: 0,
     };
 
@@ -354,6 +416,8 @@ export function computeHealthStats(
         proteinG: 0,
         carbsG: 0,
         fatG: 0,
+        sodiumMg: 0,
+        sugarG: 0,
         entryCount: 0,
       }
     );

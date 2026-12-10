@@ -424,6 +424,7 @@ export async function deleteWeightLogAction(
 export interface AddCalorieLogResult extends ActionResult {
   coinsAwarded?: number;
   logId?: string;
+  savedFoodId?: string;
 }
 
 export async function addCalorieLogAction(input: {
@@ -435,6 +436,11 @@ export async function addCalorieLogAction(input: {
   proteinG?: number | null;
   carbsG?: number | null;
   fatG?: number | null;
+  sodiumMg?: number | null;
+  sugarG?: number | null;
+  saveFood?: boolean;
+  emoji?: string;
+  savedFoodId?: string;
 }): Promise<AddCalorieLogResult> {
   const { supabase, userId } = await getUserId();
   if (!userId) return { error: "unauthorized" };
@@ -471,6 +477,27 @@ export async function addCalorieLogAction(input: {
     date
   );
 
+  const proteinG =
+    entryType === "intake"
+      ? clampNullableNumber(input.proteinG, 0, 500, 1)
+      : null;
+  const carbsG =
+    entryType === "intake"
+      ? clampNullableNumber(input.carbsG, 0, 1000, 1)
+      : null;
+  const fatG =
+    entryType === "intake"
+      ? clampNullableNumber(input.fatG, 0, 300, 1)
+      : null;
+  const sodiumMg =
+    entryType === "intake"
+      ? clampNullableNumber(input.sodiumMg, 0, 50000, 0)
+      : null;
+  const sugarG =
+    entryType === "intake"
+      ? clampNullableNumber(input.sugarG, 0, 1000, 1)
+      : null;
+
   const { data: inserted, error } = await supabase
     .from("calorie_logs")
     .insert({
@@ -480,18 +507,11 @@ export async function addCalorieLogAction(input: {
       meal_type: mealType,
       name,
       calories,
-      protein_g:
-        entryType === "intake"
-          ? clampNullableNumber(input.proteinG, 0, 500, 1)
-          : null,
-      carbs_g:
-        entryType === "intake"
-          ? clampNullableNumber(input.carbsG, 0, 1000, 1)
-          : null,
-      fat_g:
-        entryType === "intake"
-          ? clampNullableNumber(input.fatG, 0, 300, 1)
-          : null,
+      protein_g: proteinG,
+      carbs_g: carbsG,
+      fat_g: fatG,
+      sodium_mg: sodiumMg,
+      sugar_g: sugarG,
       coins_awarded: reward.coinsAwarded,
     })
     .select("id")
@@ -499,11 +519,67 @@ export async function addCalorieLogAction(input: {
 
   if (error) return { error: error.message };
 
+  let savedFoodId: string | undefined;
+  if (entryType === "intake" && input.saveFood) {
+    const savedMealType = mealType === "exercise" ? "other" : mealType;
+    const emoji = (input.emoji || "🍽️").trim().slice(0, 8) || "🍽️";
+    const { data: savedRow } = await supabase
+      .from("saved_foods")
+      .insert({
+        user_id: userId,
+        name,
+        emoji,
+        meal_type: savedMealType,
+        calories,
+        protein_g: proteinG,
+        carbs_g: carbsG,
+        fat_g: fatG,
+        sodium_mg: sodiumMg,
+        sugar_g: sugarG,
+      })
+      .select("id")
+      .single();
+    savedFoodId = savedRow?.id as string | undefined;
+  } else if (entryType === "intake" && input.savedFoodId) {
+    const { data: existing } = await supabase
+      .from("saved_foods")
+      .select("use_count")
+      .eq("id", input.savedFoodId)
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (existing) {
+      await supabase
+        .from("saved_foods")
+        .update({ use_count: (Number(existing.use_count) || 0) + 1 })
+        .eq("id", input.savedFoodId)
+        .eq("user_id", userId);
+    }
+  }
+
   revalidatePath("/", "layout");
   return {
     coinsAwarded: reward.coinsAwarded,
     logId: inserted?.id as string | undefined,
+    savedFoodId,
   };
+}
+
+export async function deleteSavedFoodAction(
+  savedFoodId: string
+): Promise<ActionResult> {
+  const { supabase, userId } = await getUserId();
+  if (!userId) return { error: "unauthorized" };
+
+  const { error } = await supabase
+    .from("saved_foods")
+    .delete()
+    .eq("id", savedFoodId)
+    .eq("user_id", userId);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/", "layout");
+  return {};
 }
 
 export async function deleteCalorieLogAction(

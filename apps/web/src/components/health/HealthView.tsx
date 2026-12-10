@@ -6,15 +6,20 @@ import { useLocale } from "next-intl";
 import confetti from "canvas-confetti";
 import {
   ArrowLeft,
+  Bookmark,
   CalendarClock,
+  Camera,
   ChevronLeft,
   ChevronRight,
   CheckCircle2,
   Flame,
+  ImagePlus,
+  Loader2,
   Plus,
   Pencil,
   Ruler,
   Scale,
+  Search,
   Settings2,
   Sparkles,
   Trash2,
@@ -32,6 +37,9 @@ import { CalorieBarChart } from "@/components/health/CalorieBarChart";
 import {
   QUICK_EXERCISE_PRESETS,
   QUICK_FOOD_PRESETS,
+  WHO_SODIUM_LIMIT_MG,
+  WHO_SUGAR_IDEAL_G,
+  WHO_SUGAR_MAX_G,
   computeBmrTdee,
   computeHealthStats,
   shiftDateString,
@@ -44,12 +52,14 @@ import {
   type HealthPageData,
   type MealType,
   type QuickCaloriePreset,
+  type SavedFood,
   type WeighInFrequency,
   type WeightLog,
 } from "@/lib/health";
 import {
   addCalorieLogAction,
   deleteCalorieLogAction,
+  deleteSavedFoodAction,
   deleteWeightLogAction,
   logWeightAction,
   saveBodyProfileAction,
@@ -132,6 +142,39 @@ function formatDisplayDate(iso: string, today: string): string {
   return `${d}/${m}/${y}`;
 }
 
+function compressImageForAi(
+  file: File
+): Promise<{ base64: string; mimeType: string; previewUrl: string }> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Không đọc được file ảnh."));
+    reader.onload = () => {
+      const dataUrl = String(reader.result || "");
+      const img = new Image();
+      img.onerror = () => reject(new Error("File không phải ảnh hợp lệ."));
+      img.onload = () => {
+        const maxDim = 1024;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve({ base64: dataUrl, mimeType: file.type || "image/jpeg", previewUrl: dataUrl });
+          return;
+        }
+        ctx.drawImage(img, 0, 0, w, h);
+        const compressed = canvas.toDataURL("image/jpeg", 0.82);
+        resolve({ base64: compressed, mimeType: "image/jpeg", previewUrl: compressed });
+      };
+      img.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 export function HealthView({ data }: { data: HealthPageData }) {
   const locale = useLocale();
   const router = useRouter();
@@ -142,12 +185,14 @@ export function HealthView({ data }: { data: HealthPageData }) {
   const [goal, setGoal] = useState<HealthGoal>(data.goal);
   const [weightLogs, setWeightLogs] = useState<WeightLog[]>(data.weightLogs);
   const [calorieLogs, setCalorieLogs] = useState<CalorieLog[]>(data.calorieLogs);
+  const [savedFoods, setSavedFoods] = useState<SavedFood[]>(data.savedFoods);
 
   useEffect(() => {
     setCoins(data.profile.coins);
     setGoal(data.goal);
     setWeightLogs(data.weightLogs);
     setCalorieLogs(data.calorieLogs);
+    setSavedFoods(data.savedFoods);
   }, [data]);
 
   const [selectedDate, setSelectedDate] = useState(data.today);
@@ -189,11 +234,29 @@ export function HealthView({ data }: { data: HealthPageData }) {
   const [entryType, setEntryType] = useState<CalorieEntryType>("intake");
   const [mealType, setMealType] = useState<MealType>("lunch");
   const [foodName, setFoodName] = useState("");
+  const [foodEmoji, setFoodEmoji] = useState("🍽️");
   const [caloriesInput, setCaloriesInput] = useState("");
   const [showMacrosInput, setShowMacrosInput] = useState(false);
   const [proteinInput, setProteinInput] = useState("");
   const [carbsInput, setCarbsInput] = useState("");
   const [fatInput, setFatInput] = useState("");
+  const [sodiumInput, setSodiumInput] = useState("");
+  const [sugarInput, setSugarInput] = useState("");
+  const [saveFoodChecked, setSaveFoodChecked] = useState(false);
+
+  // AI food analyzer state
+  const [aiDescription, setAiDescription] = useState("");
+  const [aiPreviewUrl, setAiPreviewUrl] = useState<string | null>(null);
+  const [aiNote, setAiNote] = useState<string | null>(null);
+  const [isAnalyzingAi, setIsAnalyzingAi] = useState(false);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const galleryInputRef = useRef<HTMLInputElement>(null);
+
+  // Quick presets & saved foods browser
+  const [presetTab, setPresetTab] = useState<"saved" | "vn">(
+    data.savedFoods.length > 0 ? "saved" : "vn"
+  );
+  const [presetSearch, setPresetSearch] = useState("");
 
   // Goal modal state
   const [isGoalModalOpen, setIsGoalModalOpen] = useState(false);
@@ -400,6 +463,11 @@ export function HealthView({ data }: { data: HealthPageData }) {
     proteinG?: number | null;
     carbsG?: number | null;
     fatG?: number | null;
+    sodiumMg?: number | null;
+    sugarG?: number | null;
+    saveFood?: boolean;
+    emoji?: string;
+    savedFoodId?: string;
   }) => {
     startTransition(async () => {
       const res = await addCalorieLogAction({
@@ -421,16 +489,127 @@ export function HealthView({ data }: { data: HealthPageData }) {
         proteinG: payload.proteinG ?? null,
         carbsG: payload.carbsG ?? null,
         fatG: payload.fatG ?? null,
+        sodiumMg: payload.sodiumMg ?? null,
+        sugarG: payload.sugarG ?? null,
         coinsAwarded: res.coinsAwarded ?? 0,
         createdAt: new Date().toISOString(),
       };
       setCalorieLogs((prev) => [optimistic, ...prev]);
+
+      if (payload.saveFood && res.savedFoodId) {
+        const newSaved: SavedFood = {
+          id: res.savedFoodId,
+          name: payload.name,
+          emoji: payload.emoji || "🍽️",
+          mealType: payload.mealType === "exercise" ? "other" : payload.mealType,
+          calories: Math.round(payload.calories),
+          proteinG: payload.proteinG ?? null,
+          carbsG: payload.carbsG ?? null,
+          fatG: payload.fatG ?? null,
+          sodiumMg: payload.sodiumMg ?? null,
+          sugarG: payload.sugarG ?? null,
+          useCount: 1,
+          createdAt: new Date().toISOString(),
+        };
+        setSavedFoods((prev) => [newSaved, ...prev]);
+        setPresetTab("saved");
+      }
+
       showSuccessToast(
         `${payload.entryType === "burn" ? "🔥 Đã ghi đốt" : "🍽️ Đã thêm"} ${payload.name} (${payload.calories} kcal)`,
         res.coinsAwarded
       );
       router.refresh();
     });
+  };
+
+  const runAiFoodAnalysis = async (opts?: {
+    imageBase64?: string;
+    mimeType?: string;
+    previewUrl?: string;
+  }) => {
+    const desc = aiDescription.trim();
+    if (!opts?.imageBase64 && !desc) {
+      setErrorMsg("Vui lòng chụp/chọn ảnh hoặc nhập mô tả món ăn trước.");
+      return;
+    }
+
+    setErrorMsg(null);
+    setIsAnalyzingAi(true);
+    if (opts?.previewUrl) setAiPreviewUrl(opts.previewUrl);
+
+    try {
+      const res = await fetch("/api/health/analyze-food", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          imageBase64: opts?.imageBase64,
+          mimeType: opts?.mimeType,
+          description: desc || undefined,
+        }),
+      });
+      const json = (await res.json()) as {
+        error?: string;
+        data?: {
+          name: string;
+          emoji: string;
+          mealType: MealType;
+          calories: number;
+          proteinG: number;
+          carbsG: number;
+          fatG: number;
+          sodiumMg: number;
+          sugarG: number;
+          note: string;
+        };
+      };
+
+      if (!res.ok || !json.data) {
+        setErrorMsg(json.error || "Không thể phân tích món ăn.");
+        return;
+      }
+
+      const d = json.data;
+      setEntryType("intake");
+      setFoodName(d.name);
+      setFoodEmoji(d.emoji || "🍽️");
+      setMealType(d.mealType);
+      setCaloriesInput(String(d.calories));
+      setProteinInput(String(d.proteinG));
+      setCarbsInput(String(d.carbsG));
+      setFatInput(String(d.fatG));
+      setSodiumInput(String(d.sodiumMg));
+      setSugarInput(String(d.sugarG));
+      setShowMacrosInput(true);
+      setSaveFoodChecked(true);
+      setAiNote(d.note);
+      setToast("✨ AI đã ước lượng xong! Kiểm tra lại rồi bấm Thêm vào nhật ký.");
+      setTimeout(() => setToast(null), 4000);
+    } catch {
+      setErrorMsg("Lỗi kết nối khi phân tích ảnh món ăn.");
+    } finally {
+      setIsAnalyzingAi(false);
+    }
+  };
+
+  const handleAiImageChange = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const compressed = await compressImageForAi(file);
+      await runAiFoodAnalysis({
+        imageBase64: compressed.base64,
+        mimeType: compressed.mimeType,
+        previewUrl: compressed.previewUrl,
+      });
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Không thể xử lý ảnh."
+      );
+    }
   };
 
   const handleAddCustomCalorie = (e: React.FormEvent) => {
@@ -450,16 +629,27 @@ export function HealthView({ data }: { data: HealthPageData }) {
       calories: kcal,
       entryType,
       mealType: entryType === "burn" ? "exercise" : mealType,
-      proteinG: proteinInput ? Number(proteinInput) : null,
-      carbsG: carbsInput ? Number(carbsInput) : null,
-      fatG: fatInput ? Number(fatInput) : null,
+      proteinG: proteinInput !== "" ? Number(proteinInput) : null,
+      carbsG: carbsInput !== "" ? Number(carbsInput) : null,
+      fatG: fatInput !== "" ? Number(fatInput) : null,
+      sodiumMg: sodiumInput !== "" ? Number(sodiumInput) : null,
+      sugarG: sugarInput !== "" ? Number(sugarInput) : null,
+      saveFood: entryType === "intake" && saveFoodChecked,
+      emoji: foodEmoji,
     });
 
     setFoodName("");
+    setFoodEmoji("🍽️");
     setCaloriesInput("");
     setProteinInput("");
     setCarbsInput("");
     setFatInput("");
+    setSodiumInput("");
+    setSugarInput("");
+    setSaveFoodChecked(false);
+    setAiDescription("");
+    setAiPreviewUrl(null);
+    setAiNote(null);
   };
 
   const handleQuickPreset = (preset: QuickCaloriePreset) => {
@@ -471,6 +661,32 @@ export function HealthView({ data }: { data: HealthPageData }) {
       proteinG: preset.proteinG ?? null,
       carbsG: preset.carbsG ?? null,
       fatG: preset.fatG ?? null,
+      sodiumMg: preset.sodiumMg ?? null,
+      sugarG: preset.sugarG ?? null,
+    });
+  };
+
+  const handleSavedFoodClick = (item: SavedFood) => {
+    submitCalorieEntry({
+      name: item.name,
+      calories: item.calories,
+      entryType: "intake",
+      mealType: item.mealType,
+      proteinG: item.proteinG,
+      carbsG: item.carbsG,
+      fatG: item.fatG,
+      sodiumMg: item.sodiumMg,
+      sugarG: item.sugarG,
+      savedFoodId: item.id,
+    });
+  };
+
+  const handleDeleteSavedFood = (id: string) => {
+    setSavedFoods((prev) => prev.filter((s) => s.id !== id));
+    startTransition(async () => {
+      const res = await deleteSavedFoodAction(id);
+      if (res.error) setErrorMsg(res.error);
+      router.refresh();
     });
   };
 
@@ -1161,6 +1377,111 @@ export function HealthView({ data }: { data: HealthPageData }) {
                   })}
                 </div>
               )}
+
+              {/* WHO Sodium & Sugar Strip (tích nước / sức khỏe) */}
+              {(stats.selectedDayCalories.sodiumMg > 0 ||
+                stats.selectedDayCalories.sugarG > 0) && (
+                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-amber-200/60">
+                  {(() => {
+                    const na = Math.round(stats.selectedDayCalories.sodiumMg);
+                    const naPct = Math.min(
+                      100,
+                      Math.round((na / WHO_SODIUM_LIMIT_MG) * 100)
+                    );
+                    const naOver = na > WHO_SODIUM_LIMIT_MG;
+                    return (
+                      <div
+                        className={`rounded-xl px-2.5 py-2 border ${
+                          naOver
+                            ? "bg-rose-50/80 border-rose-200"
+                            : "bg-white/70 border-amber-200/50"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-[10px] font-bold text-stone-500">
+                            🧂 Natri (Muối)
+                          </span>
+                          {naOver && (
+                            <span className="text-[9px] font-black text-rose-600">
+                              Dễ tích nước
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-xs font-black text-stone-800 mt-0.5">
+                          {na.toLocaleString()}mg
+                          <span className="text-[10px] font-semibold text-stone-400">
+                            {" "}
+                            / {WHO_SODIUM_LIMIT_MG.toLocaleString()}mg
+                          </span>
+                        </div>
+                        <div className="mt-1.5 h-1.5 rounded-full bg-stone-200/80 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${
+                              naOver ? "bg-rose-500" : "bg-sky-500"
+                            }`}
+                            style={{ width: `${naPct}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })()}
+                  {(() => {
+                    const sg =
+                      Math.round(stats.selectedDayCalories.sugarG * 10) / 10;
+                    const sgPct = Math.min(
+                      100,
+                      Math.round((sg / WHO_SUGAR_MAX_G) * 100)
+                    );
+                    const sgHigh = sg > WHO_SUGAR_MAX_G;
+                    const sgMid = !sgHigh && sg > WHO_SUGAR_IDEAL_G;
+                    return (
+                      <div
+                        className={`rounded-xl px-2.5 py-2 border ${
+                          sgHigh
+                            ? "bg-rose-50/80 border-rose-200"
+                            : sgMid
+                            ? "bg-amber-50/90 border-amber-300"
+                            : "bg-white/70 border-amber-200/50"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-[10px] font-bold text-stone-500">
+                            🍬 Đường
+                          </span>
+                          {(sgHigh || sgMid) && (
+                            <span
+                              className={`text-[9px] font-black ${
+                                sgHigh ? "text-rose-600" : "text-amber-700"
+                              }`}
+                            >
+                              {sgHigh ? "Vượt 50g" : "Trên 25g"}
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-xs font-black text-stone-800 mt-0.5">
+                          {sg}g
+                          <span className="text-[10px] font-semibold text-stone-400">
+                            {" "}
+                            / {WHO_SUGAR_IDEAL_G}g WHO
+                          </span>
+                        </div>
+                        <div className="mt-1.5 h-1.5 rounded-full bg-stone-200/80 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${
+                              sgHigh
+                                ? "bg-rose-500"
+                                : sgMid
+                                ? "bg-amber-500"
+                                : "bg-emerald-500"
+                            }`}
+                            style={{ width: `${sgPct}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
             </section>
 
             {/* 2. Weight Snapshot & Quick Check-in Card */}
@@ -1529,6 +1850,118 @@ export function HealthView({ data }: { data: HealthPageData }) {
                   </button>
                 </div>
 
+                {/* AI Food Analyzer (Photo or Description, intake only) */}
+                {entryType === "intake" && (
+                  <div className="rounded-2xl bg-gradient-to-br from-amber-50/90 to-orange-50/60 border border-amber-200/80 p-3.5 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-black text-amber-900 flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+                        <span>Phân tích món ăn bằng AI (Gemini)</span>
+                      </span>
+                      {aiPreviewUrl && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAiPreviewUrl(null);
+                            setAiNote(null);
+                          }}
+                          className="text-[10px] font-bold text-stone-500 hover:text-stone-700"
+                        >
+                          Xóa ảnh
+                        </button>
+                      )}
+                    </div>
+
+                    <input
+                      ref={cameraInputRef}
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      onChange={handleAiImageChange}
+                      className="hidden"
+                    />
+                    <input
+                      ref={galleryInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleAiImageChange}
+                      className="hidden"
+                    />
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        disabled={isAnalyzingAi}
+                        onClick={() => cameraInputRef.current?.click()}
+                        className="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-white hover:bg-amber-100/70 border border-amber-300/80 text-xs font-black text-amber-900 shadow-2xs active:scale-[0.99] transition-all disabled:opacity-50"
+                      >
+                        <Camera className="w-3.5 h-3.5 text-amber-700" />
+                        <span>Chụp ảnh món</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isAnalyzingAi}
+                        onClick={() => galleryInputRef.current?.click()}
+                        className="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-white hover:bg-amber-100/70 border border-amber-300/80 text-xs font-black text-amber-900 shadow-2xs active:scale-[0.99] transition-all disabled:opacity-50"
+                      >
+                        <ImagePlus className="w-3.5 h-3.5 text-amber-700" />
+                        <span>Chọn từ thư viện</span>
+                      </button>
+                    </div>
+
+                    <div className="flex gap-1.5">
+                      <input
+                        type="text"
+                        value={aiDescription}
+                        onChange={(e) => setAiDescription(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            void runAiFoodAnalysis();
+                          }
+                        }}
+                        placeholder="Hoặc mô tả món (vd: 1 tô bún bò ít bún)..."
+                        maxLength={200}
+                        className="flex-1 min-w-0 rounded-xl border border-amber-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-400"
+                      />
+                      <button
+                        type="button"
+                        disabled={isAnalyzingAi || !aiDescription.trim()}
+                        onClick={() => void runAiFoodAnalysis()}
+                        className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-black shrink-0 disabled:opacity-40 transition-colors"
+                      >
+                        {isAnalyzingAi ? "..." : "Tính AI"}
+                      </button>
+                    </div>
+
+                    {isAnalyzingAi && (
+                      <div className="flex items-center gap-2 text-[11px] font-bold text-amber-800">
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Đang nhận diện món, calo, muối & đường...</span>
+                      </div>
+                    )}
+
+                    {(aiPreviewUrl || aiNote) && !isAnalyzingAi && (
+                      <div className="flex items-start gap-2.5 rounded-xl bg-white/80 border border-amber-200/70 p-2">
+                        {aiPreviewUrl && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={aiPreviewUrl}
+                            alt="Món ăn vừa chọn"
+                            className="w-12 h-12 rounded-lg object-cover shrink-0 border border-stone-200"
+                          />
+                        )}
+                        <div className="text-[11px] text-stone-600 leading-snug">
+                          <span className="font-bold text-amber-900">
+                            Ước lượng AI:{" "}
+                          </span>
+                          {aiNote || "Kiểm tra lại số liệu bên dưới rồi bấm lưu."}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 {/* Custom Form */}
                 <form onSubmit={handleAddCustomCalorie} className="space-y-3">
                   <div className="space-y-2">
@@ -1588,43 +2021,77 @@ export function HealthView({ data }: { data: HealthPageData }) {
                         className="text-[11px] font-bold text-amber-800 hover:underline"
                       >
                         {showMacrosInput
-                          ? "▾ Ẩn chỉ số Đạm / Tinh bột / Béo"
-                          : "▸ Thêm Đạm / Tinh bột / Chất béo (tuỳ chọn)"}
+                          ? "▾ Ẩn chỉ số Đạm / Tinh bột / Béo / Muối / Đường"
+                          : "▸ Thêm Đạm / Carb / Béo / Muối / Đường (tuỳ chọn)"}
                       </button>
                       {showMacrosInput && (
-                        <div className="grid grid-cols-3 gap-2 mt-2">
-                          <input
-                            type="number"
-                            min="0"
-                            max="500"
-                            step="0.5"
-                            value={proteinInput}
-                            onChange={(e) => setProteinInput(e.target.value)}
-                            placeholder="Đạm (g)"
-                            className="rounded-xl border border-stone-300 px-2.5 py-1.5 text-xs font-bold"
-                          />
-                          <input
-                            type="number"
-                            min="0"
-                            max="1000"
-                            step="0.5"
-                            value={carbsInput}
-                            onChange={(e) => setCarbsInput(e.target.value)}
-                            placeholder="Carb (g)"
-                            className="rounded-xl border border-stone-300 px-2.5 py-1.5 text-xs font-bold"
-                          />
-                          <input
-                            type="number"
-                            min="0"
-                            max="300"
-                            step="0.5"
-                            value={fatInput}
-                            onChange={(e) => setFatInput(e.target.value)}
-                            placeholder="Béo (g)"
-                            className="rounded-xl border border-stone-300 px-2.5 py-1.5 text-xs font-bold"
-                          />
+                        <div className="space-y-2 mt-2">
+                          <div className="grid grid-cols-3 gap-2">
+                            <input
+                              type="number"
+                              min="0"
+                              max="500"
+                              step="0.5"
+                              value={proteinInput}
+                              onChange={(e) => setProteinInput(e.target.value)}
+                              placeholder="Đạm (g)"
+                              className="rounded-xl border border-stone-300 px-2.5 py-1.5 text-xs font-bold"
+                            />
+                            <input
+                              type="number"
+                              min="0"
+                              max="1000"
+                              step="0.5"
+                              value={carbsInput}
+                              onChange={(e) => setCarbsInput(e.target.value)}
+                              placeholder="Carb (g)"
+                              className="rounded-xl border border-stone-300 px-2.5 py-1.5 text-xs font-bold"
+                            />
+                            <input
+                              type="number"
+                              min="0"
+                              max="300"
+                              step="0.5"
+                              value={fatInput}
+                              onChange={(e) => setFatInput(e.target.value)}
+                              placeholder="Béo (g)"
+                              className="rounded-xl border border-stone-300 px-2.5 py-1.5 text-xs font-bold"
+                            />
+                          </div>
+                          <div className="grid grid-cols-2 gap-2">
+                            <input
+                              type="number"
+                              min="0"
+                              max="50000"
+                              step="10"
+                              value={sodiumInput}
+                              onChange={(e) => setSodiumInput(e.target.value)}
+                              placeholder="Natri / Muối (mg)"
+                              className="rounded-xl border border-stone-300 px-2.5 py-1.5 text-xs font-bold"
+                            />
+                            <input
+                              type="number"
+                              min="0"
+                              max="1000"
+                              step="0.5"
+                              value={sugarInput}
+                              onChange={(e) => setSugarInput(e.target.value)}
+                              placeholder="Đường (g)"
+                              className="rounded-xl border border-stone-300 px-2.5 py-1.5 text-xs font-bold"
+                            />
+                          </div>
                         </div>
                       )}
+                      <label className="mt-2.5 flex items-center gap-2 text-xs font-bold text-stone-700 cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={saveFoodChecked}
+                          onChange={(e) => setSaveFoodChecked(e.target.checked)}
+                          className="rounded border-stone-300 text-amber-600 focus:ring-amber-400"
+                        />
+                        <Bookmark className="w-3.5 h-3.5 text-amber-600" />
+                        <span>Lưu vào &ldquo;Món của tôi&rdquo; để lần sau bấm lại</span>
+                      </label>
                     </div>
                   )}
 
@@ -1646,32 +2113,140 @@ export function HealthView({ data }: { data: HealthPageData }) {
                   </button>
                 </form>
 
-                {/* 1-Tap Quick Presets */}
-                <div className="pt-3 border-t border-stone-200/70 space-y-2">
-                  <div className="text-[11px] font-black text-stone-500 uppercase tracking-wide">
-                    Thêm nhanh 1 chạm
+                {/* 1-Tap Quick Presets & Saved Foods */}
+                <div className="pt-3 border-t border-stone-200/70 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="text-[11px] font-black text-stone-500 uppercase tracking-wide">
+                      Thêm nhanh 1 chạm
+                    </div>
+                    {entryType === "intake" && (
+                      <div className="inline-flex rounded-lg bg-stone-100 p-0.5 text-[10px] font-black">
+                        <button
+                          type="button"
+                          onClick={() => setPresetTab("saved")}
+                          className={`px-2 py-1 rounded-md transition-colors ${
+                            presetTab === "saved"
+                              ? "bg-white text-amber-900 shadow-2xs"
+                              : "text-stone-500 hover:text-stone-700"
+                          }`}
+                        >
+                          ⭐ Món đã lưu ({savedFoods.length})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPresetTab("vn")}
+                          className={`px-2 py-1 rounded-md transition-colors ${
+                            presetTab === "vn"
+                              ? "bg-white text-amber-900 shadow-2xs"
+                              : "text-stone-500 hover:text-stone-700"
+                          }`}
+                        >
+                          🇻🇳 Món Việt ({QUICK_FOOD_PRESETS.length})
+                        </button>
+                      </div>
+                    )}
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {(entryType === "intake"
-                      ? QUICK_FOOD_PRESETS
-                      : QUICK_EXERCISE_PRESETS
-                    ).map((preset) => (
-                      <button
-                        key={preset.id}
-                        type="button"
-                        disabled={isPending}
-                        onClick={() => handleQuickPreset(preset)}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-stone-50 hover:bg-amber-50 border border-stone-200 hover:border-amber-300 text-[11px] font-bold text-stone-700 active:scale-95 transition-all disabled:opacity-50"
-                      >
-                        <span>{preset.emoji}</span>
-                        <span>{preset.name}</span>
-                        <span className="text-[10px] font-black text-stone-400">
-                          {preset.entryType === "burn" ? "-" : "+"}
-                          {preset.calories}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
+
+                  {entryType === "intake" && (
+                    <div className="relative">
+                      <Search className="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={presetSearch}
+                        onChange={(e) => setPresetSearch(e.target.value)}
+                        placeholder="Tìm nhanh món ăn (vd: phở, cơm, trứng)..."
+                        className="w-full rounded-xl border border-stone-200 bg-stone-50/70 pl-8 pr-3 py-1.5 text-xs font-semibold text-stone-700 focus:outline-none focus:ring-2 focus:ring-amber-300"
+                      />
+                    </div>
+                  )}
+
+                  {entryType === "burn" ? (
+                    <div className="flex flex-wrap gap-1.5">
+                      {QUICK_EXERCISE_PRESETS.map((preset) => (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          disabled={isPending}
+                          onClick={() => handleQuickPreset(preset)}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-stone-50 hover:bg-sky-50 border border-stone-200 hover:border-sky-300 text-[11px] font-bold text-stone-700 active:scale-95 transition-all disabled:opacity-50"
+                        >
+                          <span>{preset.emoji}</span>
+                          <span>{preset.name}</span>
+                          <span className="text-[10px] font-black text-stone-400">
+                            -{preset.calories}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  ) : presetTab === "saved" ? (
+                    savedFoods.length === 0 ? (
+                      <div className="rounded-xl border border-dashed border-stone-200 bg-stone-50/60 px-3 py-3 text-[11px] font-semibold text-stone-500 text-center">
+                        Chưa có món đã lưu. Dùng AI phân tích hoặc tick{" "}
+                        <span className="font-bold text-amber-800">
+                          &ldquo;Lưu vào Món của tôi&rdquo;
+                        </span>{" "}
+                        khi thêm món!
+                      </div>
+                    ) : (
+                      <div className="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto pr-0.5">
+                        {savedFoods
+                          .filter((s) =>
+                            s.name
+                              .toLowerCase()
+                              .includes(presetSearch.trim().toLowerCase())
+                          )
+                          .map((item) => (
+                            <div
+                              key={item.id}
+                              className="inline-flex items-center rounded-xl bg-amber-50/70 border border-amber-200/80 overflow-hidden"
+                            >
+                              <button
+                                type="button"
+                                disabled={isPending}
+                                onClick={() => handleSavedFoodClick(item)}
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 hover:bg-amber-100/80 text-[11px] font-bold text-stone-800 active:scale-95 transition-all disabled:opacity-50"
+                              >
+                                <span>{item.emoji}</span>
+                                <span>{item.name}</span>
+                                <span className="text-[10px] font-black text-amber-700">
+                                  +{item.calories}
+                                </span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteSavedFood(item.id)}
+                                className="px-1.5 py-1.5 text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                                aria-label={`Xóa món đã lưu ${item.name}`}
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </div>
+                          ))}
+                      </div>
+                    )
+                  ) : (
+                    <div className="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pr-0.5">
+                      {QUICK_FOOD_PRESETS.filter((p) =>
+                        p.name
+                          .toLowerCase()
+                          .includes(presetSearch.trim().toLowerCase())
+                      ).map((preset) => (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          disabled={isPending}
+                          onClick={() => handleQuickPreset(preset)}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-stone-50 hover:bg-amber-50 border border-stone-200 hover:border-amber-300 text-[11px] font-bold text-stone-700 active:scale-95 transition-all disabled:opacity-50"
+                        >
+                          <span>{preset.emoji}</span>
+                          <span>{preset.name}</span>
+                          <span className="text-[10px] font-black text-stone-400">
+                            +{preset.calories}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </section>
 
@@ -1734,11 +2309,19 @@ export function HealthView({ data }: { data: HealthPageData }) {
                                   </div>
                                   {(item.proteinG !== null ||
                                     item.carbsG !== null ||
-                                    item.fatG !== null) && (
-                                    <div className="text-[10px] font-semibold text-stone-400 mt-0.5">
-                                      {item.proteinG !== null ? `P ${item.proteinG}g` : ""}
-                                      {item.carbsG !== null ? ` · C ${item.carbsG}g` : ""}
-                                      {item.fatG !== null ? ` · F ${item.fatG}g` : ""}
+                                    item.fatG !== null ||
+                                    item.sodiumMg !== null ||
+                                    item.sugarG !== null) && (
+                                    <div className="text-[10px] font-semibold text-stone-400 mt-0.5 flex flex-wrap gap-x-2">
+                                      {item.proteinG !== null && <span>P {item.proteinG}g</span>}
+                                      {item.carbsG !== null && <span>C {item.carbsG}g</span>}
+                                      {item.fatG !== null && <span>F {item.fatG}g</span>}
+                                      {item.sodiumMg !== null && item.sodiumMg > 0 && (
+                                        <span>Na {Math.round(item.sodiumMg)}mg</span>
+                                      )}
+                                      {item.sugarG !== null && item.sugarG > 0 && (
+                                        <span>Đường {item.sugarG}g</span>
+                                      )}
                                     </div>
                                   )}
                                 </div>

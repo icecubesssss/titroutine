@@ -49,12 +49,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const apiKey = process.env.GEMINI_API_KEY;
+    const apiKey = (
+      process.env.GEMINI_API_KEY ||
+      process.env.tkluankey ||
+      process.env.GOOGLE_GENERATIVE_AI_API_KEY ||
+      ""
+    ).trim();
     if (!apiKey) {
       return NextResponse.json(
         {
           error:
-            "Chưa cấu hình GEMINI_API_KEY trên server. Vui lòng thêm vào .env.local.",
+            "Chưa tìm thấy API key AI trên server. Kiểm tra lại .env.local.",
         },
         { status: 503 }
       );

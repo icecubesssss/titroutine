@@ -650,6 +650,7 @@ export function HomeView({ data }: { data: DashboardData }) {
         activeTab={activeTab}
         onHome={() => { playSwoosh(); selectTab("habits"); }}
         onTasks={() => { playSwoosh(); selectTab("tasks"); }}
+        onMeditation={() => { playSwoosh(); router.push(`/${locale}/meditation`); }}
         onShop={() => { playSwoosh(); setIsShopOpen(true); }}
         onAnalytics={() => { playSwoosh(); router.push(`/${locale}/analytics`); }}
         onSettings={() => setIsSettingsOpen(true)}
@@ -812,6 +813,13 @@ export function HomeView({ data }: { data: DashboardData }) {
                 >
                   <span>Task Board</span>
                   <span className="w-7 h-7 rounded-full bg-emerald-100 flex items-center justify-center text-sm">📋</span>
+                </button>
+                <button
+                  onClick={() => { setIsMenuOpen(false); router.push(`/${locale}/meditation`); }}
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-stone-200 shadow-md text-xs font-bold text-stone-700 hover:bg-amber-50 active:scale-95 transition-all"
+                >
+                  <span>Thiền Định</span>
+                  <span className="w-7 h-7 rounded-full bg-teal-100 flex items-center justify-center text-sm">🪷</span>
                 </button>
                 <button
                   onClick={() => { setIsMenuOpen(false); setIsNeighborVisitOpen(true); }}
@@ -1142,6 +1150,7 @@ export function HomeView({ data }: { data: DashboardData }) {
         activeTab={activeTab}
         onHome={() => { playSwoosh(); selectTab("habits"); setIsMobilePanelOpen(false); setIsMobileSidebarOpen(false); }}
         onTasks={() => { playSwoosh(); selectTab("tasks"); setIsMobilePanelOpen(true); setIsMobileSidebarOpen(false); }}
+        onMeditation={() => { playSwoosh(); router.push(`/${locale}/meditation`); setIsMobileSidebarOpen(false); }}
         onShop={() => { playSwoosh(); setIsShopOpen(true); setIsMobileSidebarOpen(false); }}
         onAnalytics={() => { playSwoosh(); router.push(`/${locale}/analytics`); setIsMobileSidebarOpen(false); }}
         onSettings={() => { playSwoosh(); setIsSettingsOpen(true); setIsMobileSidebarOpen(false); }}

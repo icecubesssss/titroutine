@@ -1,21 +1,23 @@
 "use client";
  
 import { useTranslations } from "next-intl";
-import { Home, ListTodo, ShoppingBag, BarChart3, Settings, Users } from "lucide-react";
+import { Home, ListTodo, ShoppingBag, BarChart3, Settings, Users, Flower2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export function DesktopSidebar({
   activeTab = "habits",
   onHome,
   onTasks,
+  onMeditation,
   onShop,
   onAnalytics,
   onSettings,
   onNeighbor,
 }: {
-  activeTab?: "habits" | "tasks";
+  activeTab?: "habits" | "tasks" | "meditation";
   onHome: () => void;
   onTasks: () => void;
+  onMeditation?: () => void;
   onShop: () => void;
   onAnalytics: () => void;
   onSettings: () => void;
@@ -33,6 +35,9 @@ export function DesktopSidebar({
   }[] = [
     { key: "home", label: t("home"), Icon: Home, onClick: onHome, active: activeTab === "habits" },
     { key: "tasks", label: t("tasks"), Icon: ListTodo, onClick: onTasks, active: activeTab === "tasks" },
+    ...(onMeditation
+      ? [{ key: "meditation", label: t("meditation"), Icon: Flower2, onClick: onMeditation, active: activeTab === "meditation" }]
+      : []),
     ...(onNeighbor ? [{ key: "neighbor", label: "Hàng Xóm 🏡", Icon: Users, onClick: onNeighbor }] : []),
     { key: "shop", label: t("shop"), Icon: ShoppingBag, onClick: onShop },
     { key: "stats", label: t("analytics"), Icon: BarChart3, onClick: onAnalytics },

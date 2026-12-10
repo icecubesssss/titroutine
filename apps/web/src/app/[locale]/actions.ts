@@ -12,3 +12,4 @@ export * from "./actions/memories";
 export * from "./actions/tasks";
 export * from "./actions/badges";
 export * from "./actions/feedback";
+export * from "./actions/meditation";

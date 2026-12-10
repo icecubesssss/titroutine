@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Home, ListTodo, ShoppingBag, BarChart3, Settings, Users, Flower2 } from "lucide-react";
+import { Home, ListTodo, ShoppingBag, BarChart3, Settings, Users, Flower2, Scale } from "lucide-react";
 
 // Mobile slide-over navigation (md:hidden). Mirrors the desktop sidebar's route
 // set. Each entry's behaviour lives in HomeView (passed as semantic callbacks);
@@ -13,6 +13,7 @@ export function MobileSidebar({
   onHome,
   onTasks,
   onMeditation,
+  onHealth,
   onShop,
   onAnalytics,
   onSettings,
@@ -20,10 +21,11 @@ export function MobileSidebar({
 }: {
   open: boolean;
   onClose: () => void;
-  activeTab: "habits" | "tasks" | "meditation";
+  activeTab: "habits" | "tasks" | "meditation" | "health";
   onHome: () => void;
   onTasks: () => void;
   onMeditation?: () => void;
+  onHealth?: () => void;
   onShop: () => void;
   onAnalytics: () => void;
   onSettings: () => void;
@@ -38,6 +40,9 @@ export function MobileSidebar({
     { key: "tasks", label: t("tasks"), Icon: ListTodo, onClick: onTasks, active: activeTab === "tasks" },
     ...(onMeditation
       ? [{ key: "meditation", label: t("meditation"), Icon: Flower2, onClick: onMeditation, active: activeTab === "meditation" }]
+      : []),
+    ...(onHealth
+      ? [{ key: "health", label: t("health"), Icon: Scale, onClick: onHealth, active: activeTab === "health" }]
       : []),
     ...(onNeighbor ? [{ key: "neighbor", label: "Hàng Xóm 🏡", Icon: Users, onClick: onNeighbor }] : []),
     { key: "shop", label: t("shop"), Icon: ShoppingBag, onClick: onShop },

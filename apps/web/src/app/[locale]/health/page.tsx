@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getHealthData } from "@/lib/health";
+import { getHealthData } from "@/lib/health_server";
 import { HealthView } from "@/components/health/HealthView";
 
 export default async function HealthPage(props: {

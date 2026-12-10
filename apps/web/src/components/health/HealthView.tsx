@@ -243,6 +243,7 @@ export function HealthView({ data }: { data: HealthPageData }) {
   const [sodiumInput, setSodiumInput] = useState("");
   const [sugarInput, setSugarInput] = useState("");
   const [saveFoodChecked, setSaveFoodChecked] = useState(false);
+  const [autoAiMacros, setAutoAiMacros] = useState(true);
 
   // AI food analyzer state
   const [aiDescription, setAiDescription] = useState("");
@@ -612,10 +613,11 @@ export function HealthView({ data }: { data: HealthPageData }) {
     }
   };
 
-  const handleAddCustomCalorie = (e: React.FormEvent) => {
+  const handleAddCustomCalorie = async (e: React.FormEvent) => {
     e.preventDefault();
     const kcal = Math.round(Number(caloriesInput));
-    if (!foodName.trim()) {
+    const trimmedName = foodName.trim();
+    if (!trimmedName) {
       setErrorMsg("Vui lòng nhập tên món ăn hoặc hoạt động.");
       return;
     }
@@ -624,18 +626,70 @@ export function HealthView({ data }: { data: HealthPageData }) {
       return;
     }
 
+    let finalProtein: number | null = proteinInput !== "" ? Number(proteinInput) : null;
+    let finalCarbs: number | null = carbsInput !== "" ? Number(carbsInput) : null;
+    let finalFat: number | null = fatInput !== "" ? Number(fatInput) : null;
+    let finalSodium: number | null = sodiumInput !== "" ? Number(sodiumInput) : null;
+    let finalSugar: number | null = sugarInput !== "" ? Number(sugarInput) : null;
+    let finalEmoji = foodEmoji;
+
+    const allMacrosEmpty =
+      finalProtein === null &&
+      finalCarbs === null &&
+      finalFat === null &&
+      finalSodium === null &&
+      finalSugar === null;
+
+    if (entryType === "intake" && autoAiMacros && allMacrosEmpty) {
+      setIsAnalyzingAi(true);
+      try {
+        const res = await fetch("/api/health/analyze-food", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            description: trimmedName,
+            targetCalories: kcal,
+          }),
+        });
+        if (res.ok) {
+          const json = (await res.json()) as {
+            data?: {
+              emoji?: string;
+              proteinG?: number;
+              carbsG?: number;
+              fatG?: number;
+              sodiumMg?: number;
+              sugarG?: number;
+            };
+          };
+          if (json.data) {
+            finalProtein = json.data.proteinG ?? null;
+            finalCarbs = json.data.carbsG ?? null;
+            finalFat = json.data.fatG ?? null;
+            finalSodium = json.data.sodiumMg ?? null;
+            finalSugar = json.data.sugarG ?? null;
+            if (json.data.emoji) finalEmoji = json.data.emoji;
+          }
+        }
+      } catch {
+        // Ignore AI failure and still save the calorie entry
+      } finally {
+        setIsAnalyzingAi(false);
+      }
+    }
+
     submitCalorieEntry({
-      name: foodName.trim(),
+      name: trimmedName,
       calories: kcal,
       entryType,
       mealType: entryType === "burn" ? "exercise" : mealType,
-      proteinG: proteinInput !== "" ? Number(proteinInput) : null,
-      carbsG: carbsInput !== "" ? Number(carbsInput) : null,
-      fatG: fatInput !== "" ? Number(fatInput) : null,
-      sodiumMg: sodiumInput !== "" ? Number(sodiumInput) : null,
-      sugarG: sugarInput !== "" ? Number(sugarInput) : null,
+      proteinG: finalProtein,
+      carbsG: finalCarbs,
+      fatG: finalFat,
+      sodiumMg: finalSodium,
+      sugarG: finalSugar,
       saveFood: entryType === "intake" && saveFoodChecked,
-      emoji: foodEmoji,
+      emoji: finalEmoji,
     });
 
     setFoodName("");
@@ -899,24 +953,16 @@ export function HealthView({ data }: { data: HealthPageData }) {
     });
   };
 
-  // Calorie Ring math
-  const remainingCalories = goal.dailyCalorieTarget - stats.selectedDayCalories.net;
+  // Calorie Ring math (exercise burn is tracked separately and does NOT add to daily food budget)
+  const remainingCalories = goal.dailyCalorieTarget - stats.selectedDayCalories.intake;
   const isOverBudget = remainingCalories < 0;
   const ringRatio = Math.min(
     1,
-    Math.max(0, stats.selectedDayCalories.net / Math.max(1, goal.dailyCalorieTarget))
+    Math.max(0, stats.selectedDayCalories.intake / Math.max(1, goal.dailyCalorieTarget))
   );
   const ringRadius = 64;
   const ringCircumference = 2 * Math.PI * ringRadius;
   const ringOffset = ringCircumference * (1 - ringRatio);
-
-  const hasMacros =
-    stats.selectedDayCalories.proteinG > 0 ||
-    stats.selectedDayCalories.carbsG > 0 ||
-    stats.selectedDayCalories.fatG > 0 ||
-    goal.proteinTargetG !== null ||
-    goal.carbsTargetG !== null ||
-    goal.fatTargetG !== null;
 
   const canGoNextDay = selectedDate < data.today;
 
@@ -1235,7 +1281,7 @@ export function HealthView({ data }: { data: HealthPageData }) {
           {/* Hero Summary Cards: Calories Budget + Weight Snapshot */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* 1. Calorie Budget Card */}
-            <section className="rounded-[28px] bg-gradient-to-b from-[#fbf7ef] via-[#f7f0e3] to-[#f2e8d6] border border-amber-200/70 p-5 md:p-6 shadow-xs flex flex-col justify-between gap-4">
+            <section className="rounded-[28px] bg-gradient-to-b from-[#fbf7ef] via-[#f7f0e3] to-[#f2e8d6] border border-amber-200/70 p-5 md:p-6 shadow-xs flex flex-col gap-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="text-sm font-black text-amber-950 flex items-center gap-1.5">
@@ -1243,7 +1289,7 @@ export function HealthView({ data }: { data: HealthPageData }) {
                     <span>Ngân sách Calories</span>
                   </h2>
                   <p className="text-[11px] font-semibold text-amber-900/60 mt-0.5">
-                    Mục tiêu: {goal.dailyCalorieTarget.toLocaleString()} kcal / ngày
+                    Mục tiêu ăn: {goal.dailyCalorieTarget.toLocaleString()} kcal / ngày
                   </p>
                 </div>
                 <div className="scale-75 -my-6 -mr-2 hidden sm:block">
@@ -1256,7 +1302,7 @@ export function HealthView({ data }: { data: HealthPageData }) {
 
               <div className="flex items-center gap-5">
                 {/* Progress Ring */}
-                <div className="relative w-36 h-36 shrink-0 flex items-center justify-center">
+                <div className="relative w-32 h-32 sm:w-36 sm:h-36 shrink-0 flex items-center justify-center">
                   <svg className="w-full h-full -rotate-90" viewBox="0 0 150 150">
                     <circle
                       cx="75"
@@ -1293,195 +1339,243 @@ export function HealthView({ data }: { data: HealthPageData }) {
                   </div>
                 </div>
 
-                {/* Intake / Burn / Net Breakdown */}
-                <div className="flex-1 space-y-2.5">
-                  <div className="flex items-center justify-between text-xs bg-white/75 rounded-xl px-3 py-2 border border-amber-200/60">
-                    <span className="font-bold text-stone-600">🍽️ Nạp vào</span>
-                    <span className="font-black text-amber-900">
-                      +{stats.selectedDayCalories.intake.toLocaleString()} kcal
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs bg-white/75 rounded-xl px-3 py-2 border border-amber-200/60">
-                    <span className="font-bold text-stone-600">🔥 Đốt cháy</span>
-                    <span className="font-black text-sky-700">
-                      -{stats.selectedDayCalories.burn.toLocaleString()} kcal
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs bg-white/90 rounded-xl px-3 py-2 border border-amber-300/60">
-                    <span className="font-black text-stone-700">⚡ Thực nạp</span>
+                {/* Intake / Burn / Target Breakdown */}
+                <div className="flex-1 space-y-2">
+                  <div className="flex items-center justify-between text-xs bg-white/80 rounded-xl px-3 py-2 border border-amber-200/60">
+                    <span className="font-bold text-stone-600">🍽️ Đã nạp</span>
                     <span
                       className={`font-black ${
-                        isOverBudget ? "text-rose-600" : "text-emerald-700"
+                        isOverBudget ? "text-rose-600" : "text-amber-900"
                       }`}
                     >
-                      {stats.selectedDayCalories.net.toLocaleString()} kcal
+                      {stats.selectedDayCalories.intake.toLocaleString()} kcal
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs bg-white/80 rounded-xl px-3 py-2 border border-amber-200/60">
+                    <span className="font-bold text-stone-600">🎯 Mục tiêu ăn</span>
+                    <span className="font-black text-emerald-700">
+                      {goal.dailyCalorieTarget.toLocaleString()} kcal
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs bg-white/90 rounded-xl px-3 py-2 border border-sky-200/70">
+                    <span className="font-bold text-stone-600">🔥 Tập luyện (riêng)</span>
+                    <span className="font-black text-sky-700">
+                      {stats.selectedDayCalories.burn.toLocaleString()} kcal
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* Optional Macros Strip */}
-              {hasMacros && (
-                <div className="grid grid-cols-3 gap-2 pt-2 border-t border-amber-200/60">
-                  {[
-                    {
-                      label: "Đạm (P)",
-                      val: Math.round(stats.selectedDayCalories.proteinG),
-                      target: goal.proteinTargetG,
-                      bar: "bg-emerald-500",
-                    },
-                    {
-                      label: "Tinh bột (C)",
-                      val: Math.round(stats.selectedDayCalories.carbsG),
-                      target: goal.carbsTargetG,
-                      bar: "bg-amber-500",
-                    },
-                    {
-                      label: "Chất béo (F)",
-                      val: Math.round(stats.selectedDayCalories.fatG),
-                      target: goal.fatTargetG,
-                      bar: "bg-rose-400",
-                    },
-                  ].map((m) => {
-                    const pct =
-                      m.target && m.target > 0
-                        ? Math.min(100, Math.round((m.val / m.target) * 100))
-                        : null;
-                    return (
-                      <div
-                        key={m.label}
-                        className="rounded-xl bg-white/70 px-2.5 py-2 border border-amber-200/50"
-                      >
-                        <div className="text-[10px] font-bold text-stone-500">
-                          {m.label}
+              {/* Macros Strip (always visible for balanced layout) */}
+              <div className="grid grid-cols-3 gap-2 pt-2 border-t border-amber-200/60">
+                {[
+                  {
+                    label: "Đạm (P)",
+                    val: Math.round(stats.selectedDayCalories.proteinG),
+                    target: goal.proteinTargetG,
+                    bar: "bg-emerald-500",
+                  },
+                  {
+                    label: "Tinh bột (C)",
+                    val: Math.round(stats.selectedDayCalories.carbsG),
+                    target: goal.carbsTargetG,
+                    bar: "bg-amber-500",
+                  },
+                  {
+                    label: "Chất béo (F)",
+                    val: Math.round(stats.selectedDayCalories.fatG),
+                    target: goal.fatTargetG,
+                    bar: "bg-rose-400",
+                  },
+                ].map((m) => {
+                  const pct =
+                    m.target && m.target > 0
+                      ? Math.min(100, Math.round((m.val / m.target) * 100))
+                      : null;
+                  return (
+                    <div
+                      key={m.label}
+                      className="rounded-xl bg-white/75 px-2.5 py-2 border border-amber-200/50"
+                    >
+                      <div className="text-[10px] font-bold text-stone-500">
+                        {m.label}
+                      </div>
+                      <div className="text-xs font-black text-stone-800 mt-0.5">
+                        {m.val}g
+                        {m.target ? (
+                          <span className="text-[10px] font-semibold text-stone-400">
+                            {" "}
+                            / {m.target}g
+                          </span>
+                        ) : null}
+                      </div>
+                      {pct !== null && (
+                        <div className="mt-1.5 h-1.5 rounded-full bg-stone-200/80 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${m.bar}`}
+                            style={{ width: `${pct}%` }}
+                          />
                         </div>
-                        <div className="text-xs font-black text-stone-800 mt-0.5">
-                          {m.val}g
-                          {m.target ? (
-                            <span className="text-[10px] font-semibold text-stone-400">
-                              {" "}
-                              / {m.target}g
-                            </span>
-                          ) : null}
-                        </div>
-                        {pct !== null && (
-                          <div className="mt-1.5 h-1.5 rounded-full bg-stone-200/80 overflow-hidden">
-                            <div
-                              className={`h-full rounded-full ${m.bar}`}
-                              style={{ width: `${pct}%` }}
-                            />
-                          </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* WHO Sodium & Sugar Strip (always visible) */}
+              <div className="grid grid-cols-2 gap-2">
+                {(() => {
+                  const na = Math.round(stats.selectedDayCalories.sodiumMg);
+                  const naPct = Math.min(
+                    100,
+                    Math.round((na / WHO_SODIUM_LIMIT_MG) * 100)
+                  );
+                  const naOver = na > WHO_SODIUM_LIMIT_MG;
+                  return (
+                    <div
+                      className={`rounded-xl px-2.5 py-2 border ${
+                        naOver
+                          ? "bg-rose-50/80 border-rose-200"
+                          : "bg-white/75 border-amber-200/50"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-[10px] font-bold text-stone-500">
+                          🧂 Natri (Muối)
+                        </span>
+                        {naOver && (
+                          <span className="text-[9px] font-black text-rose-600">
+                            Dễ tích nước
+                          </span>
                         )}
                       </div>
-                    );
-                  })}
-                </div>
-              )}
+                      <div className="text-xs font-black text-stone-800 mt-0.5">
+                        {na.toLocaleString()}mg
+                        <span className="text-[10px] font-semibold text-stone-400">
+                          {" "}
+                          / {WHO_SODIUM_LIMIT_MG.toLocaleString()}mg
+                        </span>
+                      </div>
+                      <div className="mt-1.5 h-1.5 rounded-full bg-stone-200/80 overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${
+                            naOver ? "bg-rose-500" : "bg-sky-500"
+                          }`}
+                          style={{ width: `${naPct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })()}
+                {(() => {
+                  const sg =
+                    Math.round(stats.selectedDayCalories.sugarG * 10) / 10;
+                  const sgPct = Math.min(
+                    100,
+                    Math.round((sg / WHO_SUGAR_MAX_G) * 100)
+                  );
+                  const sgHigh = sg > WHO_SUGAR_MAX_G;
+                  const sgMid = !sgHigh && sg > WHO_SUGAR_IDEAL_G;
+                  return (
+                    <div
+                      className={`rounded-xl px-2.5 py-2 border ${
+                        sgHigh
+                          ? "bg-rose-50/80 border-rose-200"
+                          : sgMid
+                          ? "bg-amber-50/90 border-amber-300"
+                          : "bg-white/75 border-amber-200/50"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-[10px] font-bold text-stone-500">
+                          🍬 Đường
+                        </span>
+                        {(sgHigh || sgMid) && (
+                          <span
+                            className={`text-[9px] font-black ${
+                              sgHigh ? "text-rose-600" : "text-amber-700"
+                            }`}
+                          >
+                            {sgHigh ? "Vượt 50g" : "Trên 25g"}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-xs font-black text-stone-800 mt-0.5">
+                        {sg}g
+                        <span className="text-[10px] font-semibold text-stone-400">
+                          {" "}
+                          / {WHO_SUGAR_IDEAL_G}g WHO
+                        </span>
+                      </div>
+                      <div className="mt-1.5 h-1.5 rounded-full bg-stone-200/80 overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${
+                            sgHigh
+                              ? "bg-rose-500"
+                              : sgMid
+                              ? "bg-amber-500"
+                              : "bg-emerald-500"
+                          }`}
+                          style={{ width: `${sgPct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
 
-              {/* WHO Sodium & Sugar Strip (tích nước / sức khỏe) */}
-              {(stats.selectedDayCalories.sodiumMg > 0 ||
-                stats.selectedDayCalories.sugarG > 0) && (
-                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-amber-200/60">
-                  {(() => {
-                    const na = Math.round(stats.selectedDayCalories.sodiumMg);
-                    const naPct = Math.min(
-                      100,
-                      Math.round((na / WHO_SODIUM_LIMIT_MG) * 100)
-                    );
-                    const naOver = na > WHO_SODIUM_LIMIT_MG;
-                    return (
-                      <div
-                        className={`rounded-xl px-2.5 py-2 border ${
-                          naOver
-                            ? "bg-rose-50/80 border-rose-200"
-                            : "bg-white/70 border-amber-200/50"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="text-[10px] font-bold text-stone-500">
-                            🧂 Natri (Muối)
-                          </span>
-                          {naOver && (
-                            <span className="text-[9px] font-black text-rose-600">
-                              Dễ tích nước
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-xs font-black text-stone-800 mt-0.5">
-                          {na.toLocaleString()}mg
-                          <span className="text-[10px] font-semibold text-stone-400">
-                            {" "}
-                            / {WHO_SODIUM_LIMIT_MG.toLocaleString()}mg
-                          </span>
-                        </div>
-                        <div className="mt-1.5 h-1.5 rounded-full bg-stone-200/80 overflow-hidden">
-                          <div
-                            className={`h-full rounded-full ${
-                              naOver ? "bg-rose-500" : "bg-sky-500"
-                            }`}
-                            style={{ width: `${naPct}%` }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })()}
-                  {(() => {
-                    const sg =
-                      Math.round(stats.selectedDayCalories.sugarG * 10) / 10;
-                    const sgPct = Math.min(
-                      100,
-                      Math.round((sg / WHO_SUGAR_MAX_G) * 100)
-                    );
-                    const sgHigh = sg > WHO_SUGAR_MAX_G;
-                    const sgMid = !sgHigh && sg > WHO_SUGAR_IDEAL_G;
-                    return (
-                      <div
-                        className={`rounded-xl px-2.5 py-2 border ${
-                          sgHigh
-                            ? "bg-rose-50/80 border-rose-200"
-                            : sgMid
-                            ? "bg-amber-50/90 border-amber-300"
-                            : "bg-white/70 border-amber-200/50"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="text-[10px] font-bold text-stone-500">
-                            🍬 Đường
-                          </span>
-                          {(sgHigh || sgMid) && (
-                            <span
-                              className={`text-[9px] font-black ${
-                                sgHigh ? "text-rose-600" : "text-amber-700"
-                              }`}
-                            >
-                              {sgHigh ? "Vượt 50g" : "Trên 25g"}
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-xs font-black text-stone-800 mt-0.5">
-                          {sg}g
-                          <span className="text-[10px] font-semibold text-stone-400">
-                            {" "}
-                            / {WHO_SUGAR_IDEAL_G}g WHO
-                          </span>
-                        </div>
-                        <div className="mt-1.5 h-1.5 rounded-full bg-stone-200/80 overflow-hidden">
-                          <div
-                            className={`h-full rounded-full ${
-                              sgHigh
-                                ? "bg-rose-500"
-                                : sgMid
-                                ? "bg-amber-500"
-                                : "bg-emerald-500"
-                            }`}
-                            style={{ width: `${sgPct}%` }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })()}
-                </div>
-              )}
+              {/* Quick AI & Log Shortcut Bar */}
+              <div className="mt-auto pt-2 border-t border-amber-200/60 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveSection("calories");
+                    setEntryType("intake");
+                    setTimeout(() => {
+                      document
+                        .getElementById("calorie-entry-section")
+                        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                      cameraInputRef.current?.click();
+                    }, 50);
+                  }}
+                  className="flex-1 min-w-[140px] inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-amber-800 hover:bg-amber-900 text-white text-xs font-black shadow-2xs active:scale-[0.99] transition-all"
+                >
+                  <Camera className="w-3.5 h-3.5" />
+                  <span>Chụp món tính AI</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveSection("calories");
+                    setEntryType("intake");
+                    setTimeout(() => {
+                      document
+                        .getElementById("calorie-entry-section")
+                        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                      galleryInputRef.current?.click();
+                    }, 50);
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white hover:bg-amber-50 border border-amber-300/80 text-amber-900 text-xs font-black shadow-2xs active:scale-[0.99] transition-all"
+                >
+                  <ImagePlus className="w-3.5 h-3.5" />
+                  <span>Chọn ảnh</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveSection("calories");
+                    setTimeout(() => {
+                      document
+                        .getElementById("calorie-entry-section")
+                        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }, 50);
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white/80 hover:bg-white border border-stone-200 text-stone-700 text-xs font-bold transition-all"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Ghi món</span>
+                </button>
+              </div>
             </section>
 
             {/* 2. Weight Snapshot & Quick Check-in Card */}
@@ -1817,7 +1911,10 @@ export function HealthView({ data }: { data: HealthPageData }) {
           {activeSection === "calories" && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
               {/* Left: Add Entry + Quick Presets */}
-              <section className="lg:col-span-5 rounded-[24px] bg-white/90 border border-stone-200/80 p-5 space-y-4 shadow-xs">
+              <section
+                id="calorie-entry-section"
+                className="lg:col-span-5 rounded-[24px] bg-white/90 border border-stone-200/80 p-5 space-y-4 shadow-xs"
+              >
                 {/* Intake vs Burn toggle */}
                 <div className="grid grid-cols-2 p-1 rounded-2xl bg-stone-100 border border-stone-200/70">
                   <button
@@ -2082,34 +2179,57 @@ export function HealthView({ data }: { data: HealthPageData }) {
                           </div>
                         </div>
                       )}
-                      <label className="mt-2.5 flex items-center gap-2 text-xs font-bold text-stone-700 cursor-pointer select-none">
-                        <input
-                          type="checkbox"
-                          checked={saveFoodChecked}
-                          onChange={(e) => setSaveFoodChecked(e.target.checked)}
-                          className="rounded border-stone-300 text-amber-600 focus:ring-amber-400"
-                        />
-                        <Bookmark className="w-3.5 h-3.5 text-amber-600" />
-                        <span>Lưu vào &ldquo;Món của tôi&rdquo; để lần sau bấm lại</span>
-                      </label>
+                      <div className="mt-2.5 space-y-2 rounded-xl bg-amber-50/60 border border-amber-200/70 p-2.5">
+                        <label className="flex items-center gap-2 text-xs font-bold text-amber-950 cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={autoAiMacros}
+                            onChange={(e) => setAutoAiMacros(e.target.checked)}
+                            className="rounded border-amber-300 text-amber-600 focus:ring-amber-400"
+                          />
+                          <Sparkles className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                          <span>
+                            Tự động dùng AI tính Đạm / Carb / Béo / Muối / Đường nếu để trống
+                          </span>
+                        </label>
+                        <label className="flex items-center gap-2 text-xs font-bold text-stone-700 cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={saveFoodChecked}
+                            onChange={(e) => setSaveFoodChecked(e.target.checked)}
+                            className="rounded border-stone-300 text-amber-600 focus:ring-amber-400"
+                          />
+                          <Bookmark className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                          <span>Lưu vào &ldquo;Món đã lưu&rdquo; để lần sau bấm lại 1 chạm</span>
+                        </label>
+                      </div>
                     </div>
                   )}
 
                   <button
                     type="submit"
-                    disabled={isPending}
+                    disabled={isPending || isAnalyzingAi}
                     className={`w-full py-2.5 rounded-xl text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.99] transition-all disabled:opacity-50 ${
                       entryType === "burn"
                         ? "bg-sky-600 hover:bg-sky-700"
                         : "bg-amber-700 hover:bg-amber-800"
                     }`}
                   >
-                    <Plus className="w-4 h-4" />
-                    <span>
-                      {entryType === "burn"
-                        ? "Ghi nhận vận động"
-                        : "Thêm vào nhật ký"}
-                    </span>
+                    {isAnalyzingAi ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Đang nhờ AI tính chất dinh dưỡng...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="w-4 h-4" />
+                        <span>
+                          {entryType === "burn"
+                            ? "Ghi nhận vận động"
+                            : "Thêm vào nhật ký"}
+                        </span>
+                      </>
+                    )}
                   </button>
                 </form>
 

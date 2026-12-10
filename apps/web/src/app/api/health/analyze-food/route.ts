@@ -64,9 +64,17 @@ export async function POST(req: NextRequest) {
       imageBase64?: string;
       mimeType?: string;
       description?: string;
+      targetCalories?: number;
     } | null;
 
     const description = (body?.description ?? "").trim().slice(0, 400);
+    const targetCalories =
+      typeof body?.targetCalories === "number" &&
+      Number.isFinite(body.targetCalories) &&
+      body.targetCalories > 0 &&
+      body.targetCalories <= 10000
+        ? Math.round(body.targetCalories)
+        : null;
     const imageBase64Raw = (body?.imageBase64 ?? "").trim();
     const mimeType = (body?.mimeType ?? "image/jpeg").trim().toLowerCase();
 
@@ -119,6 +127,11 @@ export async function POST(req: NextRequest) {
 
     if (description) {
       parts.push({ text: `Mô tả thêm từ người dùng: "${description}"` });
+    }
+    if (targetCalories !== null) {
+      parts.push({
+        text: `Người dùng đã nhập sẵn mức năng lượng là ${targetCalories} kcal. Hãy đặt calories = ${targetCalories} và ước lượng proteinG, carbsG, fatG, sodiumMg, sugarG tỷ lệ hợp lý với món ăn ở mức ${targetCalories} kcal này.`,
+      });
     }
 
     if (cleanBase64) {
@@ -213,7 +226,7 @@ export async function POST(req: NextRequest) {
       name: String(parsed.name || description || "Món ăn").trim().slice(0, 120),
       emoji: String(parsed.emoji || "🍽️").trim().slice(0, 8) || "🍽️",
       mealType,
-      calories: clampNum(parsed.calories, 1, 10000, 0),
+      calories: targetCalories ?? clampNum(parsed.calories, 1, 10000, 0),
       proteinG: clampNum(parsed.proteinG, 0, 500, 1),
       carbsG: clampNum(parsed.carbsG, 0, 1000, 1),
       fatG: clampNum(parsed.fatG, 0, 300, 1),

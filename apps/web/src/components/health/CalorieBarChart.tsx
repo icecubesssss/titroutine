@@ -39,24 +39,20 @@ export function CalorieBarChart({
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs px-1">
           <span className="font-bold text-theme-text/70">
             {formatDay(activeDay.date)}: Nạp{" "}
-            <strong className="text-amber-700 font-black">
-              {activeDay.intake.toLocaleString()}
-            </strong>{" "}
-            · Đốt{" "}
-            <strong className="text-sky-700 font-black">
-              {activeDay.burn.toLocaleString()}
-            </strong>{" "}
-            · Ròng{" "}
             <strong
               className={`font-black ${
-                activeDay.net > dailyTarget ? "text-rose-600" : "text-emerald-700"
+                activeDay.intake > dailyTarget ? "text-rose-600" : "text-emerald-700"
               }`}
             >
-              {activeDay.net.toLocaleString()} kcal
+              {activeDay.intake.toLocaleString()} kcal
+            </strong>{" "}
+            · Tập luyện{" "}
+            <strong className="text-sky-700 font-black">
+              {activeDay.burn.toLocaleString()} kcal
             </strong>
           </span>
           <span className="text-[11px] font-bold text-amber-700/80">
-            Mục tiêu: {dailyTarget.toLocaleString()} kcal
+            Mục tiêu ăn: {dailyTarget.toLocaleString()} kcal
           </span>
         </div>
       )}
@@ -71,9 +67,9 @@ export function CalorieBarChart({
 
         <div className="h-full flex items-end gap-1.5">
           {days.map((day) => {
-            const netClamped = Math.max(0, day.net);
-            const heightPct = Math.min(100, (netClamped / maxCal) * 100);
-            const isOver = day.net > dailyTarget;
+            const intakeClamped = Math.max(0, day.intake);
+            const heightPct = Math.min(100, (intakeClamped / maxCal) * 100);
+            const isOver = day.intake > dailyTarget;
             const isSelected = day.date === selectedDate;
 
             return (
@@ -84,7 +80,7 @@ export function CalorieBarChart({
                 onMouseLeave={() => setHoveredDate(null)}
                 onClick={() => onSelectDate?.(day.date)}
                 className="flex-1 h-full flex flex-col items-center justify-end gap-1 group focus:outline-none"
-                title={`${formatDay(day.date)}: ${day.net} kcal`}
+                title={`${formatDay(day.date)}: Nạp ${day.intake} kcal · Tập ${day.burn} kcal`}
               >
                 <div className="w-full flex-1 flex items-end justify-center">
                   <div

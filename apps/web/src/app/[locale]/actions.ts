@@ -13,3 +13,4 @@ export * from "./actions/tasks";
 export * from "./actions/badges";
 export * from "./actions/feedback";
 export * from "./actions/meditation";
+export * from "./actions/health";

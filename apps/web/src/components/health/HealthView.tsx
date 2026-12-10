@@ -670,9 +670,20 @@ export function HealthView({ data }: { data: HealthPageData }) {
             finalSugar = json.data.sugarG ?? null;
             if (json.data.emoji) finalEmoji = json.data.emoji;
           }
+        } else {
+          const errJson = (await res.json().catch(() => null)) as {
+            error?: string;
+          } | null;
+          setErrorMsg(
+            `Đã lưu calories, nhưng AI chưa ước lượng được dinh dưỡng: ${
+              errJson?.error || `Lỗi ${res.status}`
+            }`
+          );
         }
       } catch {
-        // Ignore AI failure and still save the calorie entry
+        setErrorMsg(
+          "Đã lưu calories, nhưng không thể kết nối AI để ước lượng dinh dưỡng."
+        );
       } finally {
         setIsAnalyzingAi(false);
       }

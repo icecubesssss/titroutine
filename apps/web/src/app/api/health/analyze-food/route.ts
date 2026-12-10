@@ -51,7 +51,6 @@ export async function POST(req: NextRequest) {
 
     const apiKey = (
       process.env.GEMINI_API_KEY ||
-      process.env.tkluankey ||
       process.env.GOOGLE_GENERATIVE_AI_API_KEY ||
       ""
     ).trim();

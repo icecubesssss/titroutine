@@ -5,11 +5,13 @@ import { getMessages } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 
-import { Quicksand } from "next/font/google";
+import localFont from "next/font/local";
 
-const quicksand = Quicksand({
-  subsets: ["vietnamese", "latin"],
-  weight: ["300", "400", "500", "600", "700"],
+const quicksand = localFont({
+  src: "../fonts/Quicksand-Variable.ttf",
+  weight: "300 700",
+  style: "normal",
+  display: "swap",
   variable: "--font-quicksand",
 });
 

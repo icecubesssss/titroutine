@@ -651,6 +651,7 @@ export function HomeView({ data }: { data: DashboardData }) {
         onHome={() => { playSwoosh(); selectTab("habits"); }}
         onTasks={() => { playSwoosh(); selectTab("tasks"); }}
         onMeditation={() => { playSwoosh(); router.push(`/${locale}/meditation`); }}
+        onSos={() => { playSwoosh(); router.push(`/${locale}/sos`); }}
         onHealth={() => { playSwoosh(); router.push(`/${locale}/health`); }}
         onShop={() => { playSwoosh(); setIsShopOpen(true); }}
         onAnalytics={() => { playSwoosh(); router.push(`/${locale}/analytics`); }}
@@ -1159,6 +1160,7 @@ export function HomeView({ data }: { data: DashboardData }) {
         onHome={() => { playSwoosh(); selectTab("habits"); setIsMobilePanelOpen(false); setIsMobileSidebarOpen(false); }}
         onTasks={() => { playSwoosh(); selectTab("tasks"); setIsMobilePanelOpen(true); setIsMobileSidebarOpen(false); }}
         onMeditation={() => { playSwoosh(); router.push(`/${locale}/meditation`); setIsMobileSidebarOpen(false); }}
+        onSos={() => { playSwoosh(); router.push(`/${locale}/sos`); setIsMobileSidebarOpen(false); }}
         onHealth={() => { playSwoosh(); router.push(`/${locale}/health`); setIsMobileSidebarOpen(false); }}
         onShop={() => { playSwoosh(); setIsShopOpen(true); setIsMobileSidebarOpen(false); }}
         onAnalytics={() => { playSwoosh(); router.push(`/${locale}/analytics`); setIsMobileSidebarOpen(false); }}

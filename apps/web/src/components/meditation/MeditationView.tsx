@@ -379,6 +379,7 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
         onHome={() => router.push(`/${locale}`)}
         onTasks={() => router.push(`/${locale}`)}
         onMeditation={() => {}}
+        onSos={() => router.push(`/${locale}/sos`)}
         onHealth={() => router.push(`/${locale}/health`)}
         onShop={() => router.push(`/${locale}`)}
         onAnalytics={() => router.push(`/${locale}/analytics`)}

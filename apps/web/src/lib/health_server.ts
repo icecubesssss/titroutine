@@ -4,14 +4,12 @@ import { characterDisplayName, getCharacter } from "@/lib/characters";
 import {
   DEFAULT_HEALTH_GOAL,
   computeHealthStats,
-  shiftDateString,
   type ActivityLevel,
   type CalorieLog,
   type Gender,
   type GoalMode,
   type HealthGoal,
   type HealthPageData,
-  type MealType,
   type SavedFood,
   type WeighInFrequency,
   type WeightLog,
@@ -32,14 +30,8 @@ export async function getHealthData(): Promise<HealthPageData | null> {
 
   const timezone = profile?.timezone || "Asia/Ho_Chi_Minh";
   const today = todayInTimezone(timezone);
-  const sixtyDaysAgo = shiftDateString(today, -60);
 
-  const [
-    { data: goalRow },
-    { data: weightRows },
-    calorieRes,
-    { data: savedFoodRows },
-  ] = await Promise.all([
+  const [{ data: goalRow }, { data: weightRows }] = await Promise.all([
     supabase
       .from("health_goals")
       .select(
@@ -53,43 +45,7 @@ export async function getHealthData(): Promise<HealthPageData | null> {
       .eq("user_id", user.id)
       .order("date", { ascending: false })
       .limit(90),
-    supabase
-      .from("calorie_logs")
-      .select(
-        "id, date, entry_type, meal_type, name, calories, protein_g, carbs_g, fat_g, sodium_mg, sugar_g, coins_awarded, created_at"
-      )
-      .eq("user_id", user.id)
-      .gte("date", sixtyDaysAgo)
-      .order("date", { ascending: false })
-      .order("created_at", { ascending: false })
-      .limit(500),
-    supabase
-      .from("saved_foods")
-      .select(
-        "id, name, emoji, meal_type, calories, protein_g, carbs_g, fat_g, sodium_mg, sugar_g, use_count, created_at"
-      )
-      .eq("user_id", user.id)
-      .order("use_count", { ascending: false })
-      .order("created_at", { ascending: false })
-      .limit(100),
   ]);
-
-  let calorieRows: Record<string, unknown>[] | null = calorieRes.data as
-    | Record<string, unknown>[]
-    | null;
-  if (calorieRes.error) {
-    const fallbackRes = await supabase
-      .from("calorie_logs")
-      .select(
-        "id, date, entry_type, meal_type, name, calories, protein_g, carbs_g, fat_g, coins_awarded, created_at"
-      )
-      .eq("user_id", user.id)
-      .gte("date", sixtyDaysAgo)
-      .order("date", { ascending: false })
-      .order("created_at", { ascending: false })
-      .limit(500);
-    calorieRows = fallbackRes.data as Record<string, unknown>[] | null;
-  }
 
   const goal: HealthGoal = goalRow
     ? {
@@ -129,36 +85,8 @@ export async function getHealthData(): Promise<HealthPageData | null> {
     createdAt: row.created_at as string,
   }));
 
-  const calorieLogs: CalorieLog[] = (calorieRows ?? []).map((row) => ({
-    id: row.id as string,
-    date: row.date as string,
-    entryType: row.entry_type === "burn" ? "burn" : "intake",
-    mealType: (row.meal_type as MealType) || "other",
-    name: (row.name as string) || "",
-    calories: Number(row.calories) || 0,
-    proteinG: row.protein_g !== null && row.protein_g !== undefined ? Number(row.protein_g) : null,
-    carbsG: row.carbs_g !== null && row.carbs_g !== undefined ? Number(row.carbs_g) : null,
-    fatG: row.fat_g !== null && row.fat_g !== undefined ? Number(row.fat_g) : null,
-    sodiumMg: row.sodium_mg !== null && row.sodium_mg !== undefined ? Number(row.sodium_mg) : null,
-    sugarG: row.sugar_g !== null && row.sugar_g !== undefined ? Number(row.sugar_g) : null,
-    coinsAwarded: Number(row.coins_awarded) || 0,
-    createdAt: row.created_at as string,
-  }));
-
-  const savedFoods: SavedFood[] = (savedFoodRows ?? []).map((row) => ({
-    id: row.id as string,
-    name: (row.name as string) || "",
-    emoji: (row.emoji as string) || "🍽️",
-    mealType: (row.meal_type as MealType) || "other",
-    calories: Number(row.calories) || 0,
-    proteinG: row.protein_g !== null && row.protein_g !== undefined ? Number(row.protein_g) : null,
-    carbsG: row.carbs_g !== null && row.carbs_g !== undefined ? Number(row.carbs_g) : null,
-    fatG: row.fat_g !== null && row.fat_g !== undefined ? Number(row.fat_g) : null,
-    sodiumMg: row.sodium_mg !== null && row.sodium_mg !== undefined ? Number(row.sodium_mg) : null,
-    sugarG: row.sugar_g !== null && row.sugar_g !== undefined ? Number(row.sugar_g) : null,
-    useCount: Number(row.use_count) || 1,
-    createdAt: row.created_at as string,
-  }));
+  const calorieLogs: CalorieLog[] = [];
+  const savedFoods: SavedFood[] = [];
 
   const stats = computeHealthStats(weightLogs, calorieLogs, goal, today, today);
   const character = getCharacter(profile?.character_id);

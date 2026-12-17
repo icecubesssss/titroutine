@@ -319,12 +319,11 @@ export function HealthView({ data }: { data: HealthPageData }) {
                     Cân vào buổi sáng trước khi ăn để số liệu ổn định nhất.
                   </p>
                 </div>
-                <div className="w-12 h-12 shrink-0 -mt-1">
+                <div className="w-12 h-14 shrink-0 -mt-1 flex items-center justify-center overflow-hidden">
                   <CharacterCompanion
                     characterId={data.profile.characterId}
                     action="idle"
-                    scale={0.45}
-                    className="w-12 h-12"
+                    scale={0.07}
                   />
                 </div>
               </div>
@@ -404,7 +403,7 @@ export function HealthView({ data }: { data: HealthPageData }) {
                 <button
                   type="button"
                   onClick={() => setEditingMetrics((v) => !v)}
-                  className="inline-flex items-center gap-1 rounded-xl border border-theme-border bg-white px-2.5 py-1.5 text-[11px] font-bold text-theme-text/75 hover:bg-theme-accent-light hover:text-theme-accent transition"
+                  className="shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-xl border border-theme-border bg-white px-2.5 py-1.5 text-[11px] font-bold text-theme-text/75 hover:bg-theme-accent-light hover:text-theme-accent transition"
                 >
                   <Pencil className="h-3 w-3" />
                   {editingMetrics ? "Đóng" : "Chiều cao"}
@@ -487,12 +486,27 @@ export function HealthView({ data }: { data: HealthPageData }) {
                         style={{ left: `${bmiMarkerPercent(stats.bmi.value)}%` }}
                       />
                     </div>
-                    <div className="flex justify-between text-[10px] font-bold text-theme-text/45">
-                      <span>15</span>
-                      <span>18.5</span>
-                      <span>23</span>
-                      <span>25</span>
-                      <span>32+</span>
+                    <div className="relative h-4 text-[10px] font-bold text-theme-text/45">
+                      <span className="absolute left-0">15</span>
+                      <span
+                        className="absolute -translate-x-1/2"
+                        style={{ left: `${bmiMarkerPercent(18.5)}%` }}
+                      >
+                        18.5
+                      </span>
+                      <span
+                        className="absolute -translate-x-1/2"
+                        style={{ left: `${bmiMarkerPercent(23)}%` }}
+                      >
+                        23
+                      </span>
+                      <span
+                        className="absolute -translate-x-1/2"
+                        style={{ left: `${bmiMarkerPercent(25)}%` }}
+                      >
+                        25
+                      </span>
+                      <span className="absolute right-0">32+</span>
                     </div>
                   </div>
 

@@ -17,6 +17,8 @@ import {
   Headphones,
   Link2,
   Lock,
+  BookmarkPlus,
+  Repeat,
 } from "lucide-react";
 import type { Task } from "@/lib/types";
 import {
@@ -26,10 +28,15 @@ import {
   type AmbientChannelId,
 } from "@/lib/ambientAudio";
 import {
+  DEMO_YOUTUBE_PRESET,
   YOUTUBE_PRESETS,
   buildYouTubeEmbedUrl,
+  defaultLabelForSource,
+  fetchYouTubeTitle,
+  isSameYouTubeSource,
   parseYouTubeInput,
   type ParsedYouTubeSource,
+  type SavedYouTubeItem,
 } from "@/lib/youtube";
 import {
   POMODORO_THEMES,
@@ -42,6 +49,66 @@ type PomodoroMode = "focus" | "short_break" | "long_break";
 type AudioTab = "youtube" | "ambient";
 
 const THEME_STORAGE_KEY = "titroutine:pomodoroTheme";
+const SAVED_YT_STORAGE_KEY = "titroutine:savedYouTubeLists";
+const PREFERRED_YT_STORAGE_KEY = "titroutine:preferredYouTube";
+
+interface StoredYouTubeSelection {
+  source: ParsedYouTubeSource;
+  label: string;
+}
+
+function loadSavedYouTubeLists(): SavedYouTubeItem[] {
+  try {
+    const raw = window.localStorage.getItem(SAVED_YT_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item): item is SavedYouTubeItem =>
+        Boolean(item) &&
+        typeof item === "object" &&
+        typeof (item as SavedYouTubeItem).id === "string" &&
+        typeof (item as SavedYouTubeItem).label === "string" &&
+        (typeof (item as SavedYouTubeItem).videoId === "string" ||
+          typeof (item as SavedYouTubeItem).playlistId === "string")
+    );
+  } catch {
+    return [];
+  }
+}
+
+function loadPreferredYouTube(): StoredYouTubeSelection {
+  const fallback: StoredYouTubeSelection = {
+    source: {
+      videoId: DEMO_YOUTUBE_PRESET.videoId,
+      playlistId: DEMO_YOUTUBE_PRESET.playlistId,
+    },
+    label: DEMO_YOUTUBE_PRESET.label,
+  };
+  try {
+    const raw = window.localStorage.getItem(PREFERRED_YT_STORAGE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as Partial<StoredYouTubeSelection> | null;
+    if (
+      parsed?.source &&
+      (typeof parsed.source.videoId === "string" || typeof parsed.source.playlistId === "string")
+    ) {
+      return {
+        source: {
+          videoId: parsed.source.videoId,
+          playlistId: parsed.source.playlistId,
+        },
+        label:
+          typeof parsed.label === "string" && parsed.label.trim()
+            ? parsed.label
+            : defaultLabelForSource(parsed.source),
+      };
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return fallback;
+}
 const DEFAULT_DURATIONS: Record<PomodoroMode, number> = {
   focus: 25 * 60,
   short_break: 5 * 60,
@@ -129,11 +196,14 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
   const [ytSource, setYtSource] = useState<ParsedYouTubeSource | null>(null);
   const [ytLabel, setYtLabel] = useState<string>("");
   const [ytInput, setYtInput] = useState("");
+  const [ytNameInput, setYtNameInput] = useState("");
   const [ytError, setYtError] = useState<string | null>(null);
+  const [ytLoop, setYtLoop] = useState(true);
+  const [savedYtLists, setSavedYtLists] = useState<SavedYouTubeItem[]>([]);
 
   const engineRef = useRef<AmbientAudioEngine | null>(null);
 
-  // Restore saved theme on mount (only if unlocked)
+  // Restore saved theme & YouTube playlists on mount
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(THEME_STORAGE_KEY) as PomodoroThemeId | null;
@@ -144,6 +214,7 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
     } catch {
       // ignore storage errors
     }
+    setSavedYtLists(loadSavedYouTubeLists());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -176,9 +247,14 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
     }
   };
 
-  // Dispose ambient audio cleanly when closed or unmounted
+  // Load preferred/demo playlist when opened; dispose audio cleanly when closed
   useEffect(() => {
-    if (!isOpen) {
+    if (isOpen) {
+      const preferred = loadPreferredYouTube();
+      setYtSource(preferred.source);
+      setYtLabel(preferred.label);
+      setYtError(null);
+    } else {
       engineRef.current?.dispose();
       engineRef.current = null;
       setIsRunning(false);
@@ -306,17 +382,129 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
     }
   };
 
-  const handleApplyYouTubeUrl = (e: React.FormEvent) => {
-    e.preventDefault();
+  const persistSavedYouTubeLists = useCallback((next: SavedYouTubeItem[]) => {
+    setSavedYtLists(next);
+    try {
+      window.localStorage.setItem(SAVED_YT_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const persistPreferredYouTube = useCallback((source: ParsedYouTubeSource, label: string) => {
+    try {
+      const payload: StoredYouTubeSelection = { source, label };
+      window.localStorage.setItem(PREFERRED_YT_STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const selectYouTubeSource = useCallback(
+    (source: ParsedYouTubeSource, label: string) => {
+      setYtError(null);
+      setYtSource(source);
+      setYtLabel(label);
+      persistPreferredYouTube(source, label);
+    },
+    [persistPreferredYouTube]
+  );
+
+  const saveYouTubeItem = useCallback(
+    (source: ParsedYouTubeSource, customLabel?: string) => {
+      const trimmedLabel = customLabel?.trim() ?? "";
+      const existing = savedYtLists.find((item) => isSameYouTubeSource(item, source));
+      if (existing) {
+        const nextLabel = trimmedLabel || existing.label;
+        if (nextLabel !== existing.label) {
+          const updated = savedYtLists.map((item) =>
+            item.id === existing.id ? { ...item, label: nextLabel } : item
+          );
+          persistSavedYouTubeLists(updated);
+        }
+        selectYouTubeSource(source, nextLabel);
+        return;
+      }
+
+      const initialLabel = trimmedLabel || defaultLabelForSource(source);
+      const newItem: SavedYouTubeItem = {
+        id: `yt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        label: initialLabel,
+        videoId: source.videoId,
+        playlistId: source.playlistId,
+        createdAt: Date.now(),
+      };
+      const nextList = [newItem, ...savedYtLists].slice(0, 20);
+      persistSavedYouTubeLists(nextList);
+      selectYouTubeSource(source, initialLabel);
+
+      if (!trimmedLabel) {
+        void fetchYouTubeTitle(source).then((fetchedTitle) => {
+          if (!fetchedTitle) return;
+          setSavedYtLists((prev) => {
+            const renamed = prev.map((item) =>
+              item.id === newItem.id ? { ...item, label: fetchedTitle } : item
+            );
+            try {
+              window.localStorage.setItem(SAVED_YT_STORAGE_KEY, JSON.stringify(renamed));
+            } catch {
+              // ignore
+            }
+            return renamed;
+          });
+          setYtSource((curr) => {
+            if (isSameYouTubeSource(curr, source)) {
+              setYtLabel(fetchedTitle);
+              persistPreferredYouTube(source, fetchedTitle);
+            }
+            return curr;
+          });
+        });
+      }
+    },
+    [savedYtLists, persistSavedYouTubeLists, selectYouTubeSource, persistPreferredYouTube]
+  );
+
+  const removeSavedYouTubeItem = useCallback(
+    (id: string) => {
+      const next = savedYtLists.filter((item) => item.id !== id);
+      persistSavedYouTubeLists(next);
+    },
+    [savedYtLists, persistSavedYouTubeLists]
+  );
+
+  const applyYouTubeInput = (shouldSave: boolean) => {
     const parsed = parseYouTubeInput(ytInput);
     if (!parsed) {
       setYtError("Link YouTube chưa hợp lệ (hỗ trợ watch, youtu.be, live, playlist).");
       return;
     }
-    setYtError(null);
-    setYtSource(parsed);
-    setYtLabel("Link YouTube của bạn");
+    const customLabel = ytNameInput.trim();
+    if (shouldSave) {
+      saveYouTubeItem(parsed, customLabel);
+    } else {
+      const initialLabel = customLabel || defaultLabelForSource(parsed);
+      selectYouTubeSource(parsed, initialLabel);
+      if (!customLabel) {
+        void fetchYouTubeTitle(parsed).then((fetchedTitle) => {
+          if (!fetchedTitle) return;
+          setYtSource((curr) => {
+            if (isSameYouTubeSource(curr, parsed)) {
+              setYtLabel(fetchedTitle);
+              persistPreferredYouTube(parsed, fetchedTitle);
+            }
+            return curr;
+          });
+        });
+      }
+    }
     setYtInput("");
+    setYtNameInput("");
+  };
+
+  const handleApplyYouTubeUrl = (e: React.FormEvent) => {
+    e.preventDefault();
+    applyYouTubeInput(false);
   };
 
   const activeAmbientCount = Object.values(ambientVolumes).filter((v) => v > 0.01).length;
@@ -337,7 +525,10 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
   const miniCircumference = 2 * Math.PI * miniRadius;
   const miniDashOffset = miniCircumference * (1 - progress);
 
-  const ytEmbedUrl = ytSource ? buildYouTubeEmbedUrl(ytSource, true) : null;
+  const ytEmbedUrl = ytSource ? buildYouTubeEmbedUrl(ytSource, true, ytLoop) : null;
+  const isCurrentYtSaved = Boolean(
+    ytSource && savedYtLists.some((item) => isSameYouTubeSource(item, ytSource))
+  );
 
   return (
     <div className="fixed z-40 bottom-20 left-1/2 -translate-x-1/2 md:translate-x-0 md:bottom-6 md:left-24 select-none">
@@ -689,31 +880,51 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
             <div className="mt-2.5 space-y-2">
               <div className="flex flex-wrap gap-1.5">
                 {YOUTUBE_PRESETS.map((preset) => {
-                  const isActive = ytSource?.videoId === preset.videoId;
+                  const presetSource: ParsedYouTubeSource = {
+                    videoId: preset.videoId,
+                    playlistId: preset.playlistId,
+                  };
+                  const isActive = isSameYouTubeSource(ytSource, presetSource);
                   return (
                     <button
                       key={preset.id}
                       type="button"
                       onClick={() => {
-                        setYtError(null);
                         if (isActive) {
+                          setYtError(null);
                           setYtSource(null);
                           setYtLabel("");
                         } else {
-                          setYtSource({ videoId: preset.videoId, playlistId: preset.playlistId });
-                          setYtLabel(preset.label);
+                          selectYouTubeSource(presetSource, preset.label);
                         }
                       }}
-                      className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all ${
+                      className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all flex items-center gap-1 ${
                         isActive
                           ? `${theme.accentBg} ${theme.accentText}`
                           : `${theme.surfaceBg} ${theme.textPrimary} hover:opacity-85`
                       }`}
                     >
-                      {preset.emoji} {preset.label}
+                      <span>{preset.emoji} {preset.label}</span>
+                      {preset.isDemo && (
+                        <span className="text-[9px] font-black uppercase px-1 py-0.2 rounded bg-black/15">
+                          Demo
+                        </span>
+                      )}
                     </button>
                   );
                 })}
+                <button
+                  type="button"
+                  onClick={() => setYtLoop((v) => !v)}
+                  className={`px-2 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1 transition-all ${
+                    ytLoop
+                      ? "bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/25"
+                      : `${theme.surfaceBg} ${theme.textMuted} opacity-75 hover:opacity-100`
+                  }`}
+                  title={ytLoop ? "Đang bật lặp lại (replay)" : "Bật lặp lại (replay)"}
+                >
+                  <Repeat size={11} /> {ytLoop ? "Lặp" : "Không lặp"}
+                </button>
                 {ytSource && (
                   <button
                     type="button"
@@ -728,23 +939,94 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
                 )}
               </div>
 
-              <form onSubmit={handleApplyYouTubeUrl} className="flex items-center gap-1.5">
-                <div className={`flex-1 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl ${theme.surfaceBg}`}>
-                  <Link2 size={12} className={theme.textMuted} />
+              {savedYtLists.length > 0 && (
+                <div className="space-y-1">
+                  <div className={`text-[10px] font-black uppercase tracking-wider ${theme.textMuted}`}>
+                    List đã lưu ({savedYtLists.length})
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto pr-0.5">
+                    {savedYtLists.map((item) => {
+                      const itemSource: ParsedYouTubeSource = {
+                        videoId: item.videoId,
+                        playlistId: item.playlistId,
+                      };
+                      const isActive = isSameYouTubeSource(ytSource, itemSource);
+                      return (
+                        <div
+                          key={item.id}
+                          className={`inline-flex items-center rounded-xl text-[11px] font-bold transition-all max-w-full ${
+                            isActive
+                              ? `${theme.accentBg} ${theme.accentText}`
+                              : `${theme.surfaceBg} ${theme.textPrimary}`
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (isActive) {
+                                setYtSource(null);
+                                setYtLabel("");
+                              } else {
+                                selectYouTubeSource(itemSource, item.label);
+                              }
+                            }}
+                            className="pl-2.5 pr-1.5 py-1 truncate max-w-[180px]"
+                            title={item.label}
+                          >
+                            📌 {item.label}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => removeSavedYouTubeItem(item.id)}
+                            className="pr-2 pl-0.5 py-1 opacity-60 hover:opacity-100"
+                            title="Xóa list đã lưu"
+                            aria-label={`Xóa ${item.label}`}
+                          >
+                            <X size={11} />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <form onSubmit={handleApplyYouTubeUrl} className="space-y-1.5">
+                <div className="flex items-center gap-1.5">
+                  <div className={`flex-1 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl ${theme.surfaceBg}`}>
+                    <Link2 size={12} className={theme.textMuted} />
+                    <input
+                      type="text"
+                      value={ytInput}
+                      onChange={(e) => setYtInput(e.target.value)}
+                      placeholder="Dán link YouTube hoặc playlist..."
+                      className="w-full bg-transparent text-[11px] font-semibold focus:outline-none placeholder:opacity-60"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black shrink-0 ${theme.accentBg} ${theme.accentText}`}
+                  >
+                    Phát
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => applyYouTubeInput(true)}
+                    className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black shrink-0 flex items-center gap-1 ${theme.surfaceBg} ${theme.textPrimary} hover:opacity-85`}
+                    title="Lưu vào danh sách của bạn và phát ngay"
+                  >
+                    <BookmarkPlus size={12} /> Lưu
+                  </button>
+                </div>
+                {ytInput.trim().length > 0 && (
                   <input
                     type="text"
-                    value={ytInput}
-                    onChange={(e) => setYtInput(e.target.value)}
-                    placeholder="Dán link YouTube hoặc playlist..."
-                    className="w-full bg-transparent text-[11px] font-semibold focus:outline-none placeholder:opacity-60"
+                    value={ytNameInput}
+                    onChange={(e) => setYtNameInput(e.target.value)}
+                    placeholder="Tên list (tuỳ chọn — để trống tự lấy tên YouTube)"
+                    className={`w-full px-2.5 py-1 rounded-xl text-[11px] font-semibold focus:outline-none placeholder:opacity-60 ${theme.surfaceBg}`}
                   />
-                </div>
-                <button
-                  type="submit"
-                  className={`px-3 py-1.5 rounded-xl text-[11px] font-black shrink-0 ${theme.accentBg} ${theme.accentText}`}
-                >
-                  Phát
-                </button>
+                )}
               </form>
               {ytError && <p className="text-[10px] font-bold text-red-500">{ytError}</p>}
             </div>
@@ -844,9 +1126,21 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
           }
         >
           {!isMinimized && showAudioPanel && audioTab === "youtube" && (
-            <div className={`px-3 py-1 text-[10px] font-bold flex items-center justify-between ${theme.surfaceBg} ${theme.textMuted}`}>
+            <div className={`px-3 py-1 text-[10px] font-bold flex items-center justify-between gap-2 ${theme.surfaceBg} ${theme.textMuted}`}>
               <span className="truncate">▶ {ytLabel || "YouTube"}</span>
-              <span>Chạy nền khi thu nhỏ</span>
+              <div className="flex items-center gap-2 shrink-0">
+                {ytSource && !isCurrentYtSaved && (
+                  <button
+                    type="button"
+                    onClick={() => saveYouTubeItem(ytSource, ytLabel)}
+                    className="flex items-center gap-0.5 text-[10px] font-black text-orange-600 hover:text-orange-700"
+                    title="Lưu list đang phát vào danh sách của bạn"
+                  >
+                    <BookmarkPlus size={11} /> Lưu list
+                  </button>
+                )}
+                <span>{ytLoop ? "🔁 Lặp lại" : "Chạy nền"}</span>
+              </div>
             </div>
           )}
           <iframe

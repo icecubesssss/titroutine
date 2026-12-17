@@ -4,11 +4,29 @@ export interface YouTubePreset {
   id: string;
   label: string;
   emoji: string;
-  videoId: string;
+  videoId?: string;
   playlistId?: string;
+  isDemo?: boolean;
 }
 
+export interface SavedYouTubeItem {
+  id: string;
+  label: string;
+  videoId?: string;
+  playlistId?: string;
+  createdAt: number;
+}
+
+export const DEMO_YOUTUBE_PRESET: YouTubePreset = {
+  id: "demo_me_18_12",
+  label: "me in 18/12",
+  emoji: "🎵",
+  playlistId: "PLHsh9CNGrQ3o",
+  isDemo: true,
+};
+
 export const YOUTUBE_PRESETS: YouTubePreset[] = [
+  DEMO_YOUTUBE_PRESET,
   {
     id: "lofi_girl",
     label: "Lofi Girl",
@@ -97,13 +115,55 @@ export function parseYouTubeInput(raw: string): ParsedYouTubeSource | null {
   return { videoId, playlistId };
 }
 
-export function buildYouTubeEmbedUrl(source: ParsedYouTubeSource, autoplay = true): string {
+export function isSameYouTubeSource(
+  a: ParsedYouTubeSource | null | undefined,
+  b: ParsedYouTubeSource | null | undefined
+): boolean {
+  if (!a || !b) return false;
+  return (a.videoId ?? null) === (b.videoId ?? null) && (a.playlistId ?? null) === (b.playlistId ?? null);
+}
+
+export function defaultLabelForSource(source: ParsedYouTubeSource): string {
+  return source.playlistId ? "Playlist YouTube" : "Video YouTube";
+}
+
+export async function fetchYouTubeTitle(source: ParsedYouTubeSource): Promise<string | null> {
+  const targetUrl =
+    source.playlistId && !source.videoId
+      ? `https://www.youtube.com/playlist?list=${source.playlistId}`
+      : source.videoId
+      ? `https://www.youtube.com/watch?v=${source.videoId}`
+      : null;
+
+  if (!targetUrl) return null;
+
+  try {
+    const res = await fetch(
+      `https://www.youtube.com/oembed?url=${encodeURIComponent(targetUrl)}&format=json`
+    );
+    if (!res.ok) return null;
+    const data = (await res.json()) as { title?: unknown };
+    return typeof data.title === "string" && data.title.trim() ? data.title.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+export function buildYouTubeEmbedUrl(
+  source: ParsedYouTubeSource,
+  autoplay = true,
+  loop = true
+): string {
   const params = new URLSearchParams({
     autoplay: autoplay ? "1" : "0",
     rel: "0",
     modestbranding: "1",
     playsinline: "1",
   });
+
+  if (loop) {
+    params.set("loop", "1");
+  }
 
   if (source.playlistId && !source.videoId) {
     params.set("listType", "playlist");
@@ -113,6 +173,9 @@ export function buildYouTubeEmbedUrl(source: ParsedYouTubeSource, autoplay = tru
 
   if (source.playlistId) {
     params.set("list", source.playlistId);
+  } else if (loop && source.videoId) {
+    // YouTube requires `playlist=<videoId>` for `loop=1` to work on single videos.
+    params.set("playlist", source.videoId);
   }
   return `https://www.youtube-nocookie.com/embed/${source.videoId}?${params.toString()}`;
 }

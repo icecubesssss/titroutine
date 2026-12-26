@@ -1,7 +1,8 @@
 "use client";
  
-import { useTranslations } from "next-intl";
-import { Home, ListTodo, ShoppingBag, BarChart3, Settings, Users, Flower2, Scale, ShieldAlert } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { Home, ListTodo, ShoppingBag, BarChart3, Settings, Users, Flower2, Scale, ShieldAlert, WandSparkles } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export function DesktopSidebar({
@@ -16,7 +17,7 @@ export function DesktopSidebar({
   onSettings,
   onNeighbor,
 }: {
-  activeTab?: "habits" | "tasks" | "meditation" | "sos" | "health";
+  activeTab?: "habits" | "tasks" | "meditation" | "sos" | "health" | "chibi";
   onHome: () => void;
   onTasks: () => void;
   onMeditation?: () => void;
@@ -28,6 +29,8 @@ export function DesktopSidebar({
   onNeighbor?: () => void;
 }) {
   const t = useTranslations("Home");
+  const locale = useLocale();
+  const router = useRouter();
 
   const items: { 
     key: string; 
@@ -48,6 +51,7 @@ export function DesktopSidebar({
     ...(onHealth
       ? [{ key: "health", label: t("health"), Icon: Scale, onClick: onHealth, active: activeTab === "health" }]
       : []),
+    { key: "chibi", label: t("chibi"), Icon: WandSparkles, onClick: () => router.push(`/${locale}/chibi`), active: activeTab === "chibi" },
     ...(onNeighbor ? [{ key: "neighbor", label: "Hàng Xóm 🏡", Icon: Users, onClick: onNeighbor }] : []),
     { key: "shop", label: t("shop"), Icon: ShoppingBag, onClick: onShop },
     { key: "stats", label: t("analytics"), Icon: BarChart3, onClick: onAnalytics },

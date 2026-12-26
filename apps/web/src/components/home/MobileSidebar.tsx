@@ -1,7 +1,8 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { Home, ListTodo, ShoppingBag, BarChart3, Settings, Users, Flower2, Scale, ShieldAlert } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { Home, ListTodo, ShoppingBag, BarChart3, Settings, Users, Flower2, Scale, ShieldAlert, WandSparkles } from "lucide-react";
 
 // Mobile slide-over navigation (md:hidden). Mirrors the desktop sidebar's route
 // set. Each entry's behaviour lives in HomeView (passed as semantic callbacks);
@@ -34,6 +35,8 @@ export function MobileSidebar({
   onNeighbor?: () => void;
 }) {
   const t = useTranslations("Home");
+  const locale = useLocale();
+  const router = useRouter();
 
   if (!open) return null;
 
@@ -49,6 +52,7 @@ export function MobileSidebar({
     ...(onHealth
       ? [{ key: "health", label: t("health"), Icon: Scale, onClick: onHealth, active: activeTab === "health" }]
       : []),
+    { key: "chibi", label: t("chibi"), Icon: WandSparkles, onClick: () => { router.push(`/${locale}/chibi`); onClose(); }, active: false },
     ...(onNeighbor ? [{ key: "neighbor", label: "Hàng Xóm 🏡", Icon: Users, onClick: onNeighbor }] : []),
     { key: "shop", label: t("shop"), Icon: ShoppingBag, onClick: onShop },
     { key: "stats", label: t("analytics"), Icon: BarChart3, onClick: onAnalytics },

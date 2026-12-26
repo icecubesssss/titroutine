@@ -2,10 +2,13 @@
 
 import React, { useState } from "react";
 import { Flag, ShieldCheck, Trash2 } from "lucide-react";
+import { SosBackfillPanel } from "@/components/sos/SosBackfillPanel";
+import { SosReminderSettings } from "@/components/sos/SosReminderSettings";
 import {
   MOOD_AFTER_OPTIONS,
   MOOD_BEFORE_OPTIONS,
   TRIGGER_REASON_OPTIONS,
+  type SosBackfillEntry,
   type SosIncident,
 } from "@/lib/sos";
 
@@ -29,12 +32,16 @@ export function SosLogTab({
   today,
   incidents,
   isPending,
+  undeclaredDays,
+  onBackfill,
   onSubmitIncident,
   onDeleteIncident,
 }: {
   today: string;
   incidents: SosIncident[];
   isPending: boolean;
+  undeclaredDays: string[];
+  onBackfill: (entries: SosBackfillEntry[]) => void;
   onSubmitIncident: (payload: {
     occurredAtIso: string;
     localDate: string;
@@ -98,6 +105,15 @@ export function SosLogTab({
           {relapseCount} biến cố
         </span>
       </div>
+
+      <SosBackfillPanel
+        today={today}
+        days={undeclaredDays}
+        isPending={isPending}
+        onSave={onBackfill}
+      />
+
+      <SosReminderSettings />
 
       {/* Form Card */}
       <div className="rounded-3xl bg-white/85 border border-theme-border p-5 shadow-sm space-y-4">

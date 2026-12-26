@@ -42,6 +42,7 @@
     "tasks": "Công việc",
     "meditation": "Thiền định",
     "sos": "Lọ SOS",
+    "chibi": "Xưởng Chibi",
     "health": "Cân nặng & BMI",
     "profile": "Hồ sơ",
     "adventure": "Phiêu lưu",
@@ -675,5 +676,139 @@
     "moodSlipDown": "Những ngày bạn vi phạm “{habit}”, mood trung bình thấp hơn {diff} điểm",
     "moodInsightsEmpty": "Ghi mood thêm vài ngày nữa để thỏ tìm ra điều gì giúp bạn vui hơn nhé 🐰",
     "moodInsightsNote": "Thang mood 1–5. Đây là tương quan, chưa chắc là nguyên nhân."
+  },
+  "SosReminder": {
+    "title": "Nhật ký đang chờ bạn",
+    "missed": "Bạn có {count} ngày chưa khai báo. Bổ sung một chút nhé.",
+    "today": "Dành 10 giây ghi lại hôm nay nhé.",
+    "push": "Dành 10 giây cập nhật nhật ký nhé.",
+    "open": "Khai báo",
+    "later": "Để sau"
+  },
+  "Chibi": {
+    "title": "Xưởng Chibi",
+    "subtitle": "Chọn trang phục, tư thế, biểu cảm rồi để AI vẽ chibi của bạn.",
+    "back": "Quay lại",
+    "shuffle": "Ngẫu nhiên",
+    "emptyPreview": "Chọn xong thì bấm Vẽ chibi nhé",
+    "generating": "Đang vẽ, thường mất dưới một phút…",
+    "generate": "Vẽ chibi",
+    "regenerate": "Vẽ lại",
+    "copyPrompt": "Chép prompt",
+    "copied": "Đã chép",
+    "download": "Tải PNG",
+    "resultAlt": "Chibi vừa vẽ",
+    "costHint": "Mỗi lần vẽ dùng Gemini API có tính phí. Bạn cũng có thể chép prompt sang công cụ khác miễn phí.",
+    "referenceHint": "Thẻ trang phục này sẽ được gửi kèm cho AI làm ảnh mẫu.",
+    "headRatio": "Tỉ lệ {ratio} đầu",
+    "noteLabel": "Chi tiết thêm (tuỳ chọn)",
+    "notePlaceholder": "VD: đeo kính tròn, ôm một củ cà rốt",
+    "poseReferenceHint": "Dáng mẫu này sẽ được gửi kèm để AI đặt tay chân cho đúng.",
+    "credit": "Thẻ trang phục và dáng mẫu lấy từ",
+    "modes": {
+      "solo": "Một mình",
+      "duo": "Cặp đôi 💞"
+    },
+    "duoPoses": {
+      "hug": "Ôm chặt",
+      "backHug": "Ôm từ sau",
+      "holdHands": "Nắm tay",
+      "cheekKiss": "Hôn má",
+      "kiss": "Hôn môi",
+      "shoulder": "Tựa vai ngủ",
+      "videoCall": "Gọi video",
+      "reunion": "Đón nhau ở sân bay",
+      "dance": "Khiêu vũ",
+      "study": "Học cùng nhau"
+    },
+    "sections": {
+      "partner": "Người ấy: trang phục và tóc",
+      "outfit": "Trang phục",
+      "pose": "Tư thế",
+      "face": "Biểu cảm và tóc",
+      "style": "Phong cách"
+    },
+    "outfits": {
+      "tiger": "Hoodie hổ",
+      "panda": "Hoodie gấu trúc",
+      "bunny": "Hoodie thỏ",
+      "trench": "Trench coat",
+      "shearling": "Áo khoác lông cừu",
+      "tech": "Techwear",
+      "tunic": "Trường sam thủy mặc",
+      "butler": "Quản gia hoàng gia",
+      "astral": "Kiếm sĩ sao trời",
+      "mage": "Pháp sư chiêm tinh",
+      "xianxia": "Kiếm tiên",
+      "hanfu": "Hán phục trúc xanh",
+      "mamian": "Váy mã diện",
+      "knit": "Váy len và khăn",
+      "coat": "Áo dạ yến mạch",
+      "cardigan": "Cardigan khoai môn"
+    },
+    "poses": {
+      "wave": "Vẫy tay",
+      "cheer": "Ăn mừng",
+      "hips": "Chống hông",
+      "jump": "Nhảy lên",
+      "crouch": "Ngồi chống cằm",
+      "hug": "Ôm gối",
+      "study": "Học bài",
+      "read": "Đọc sách",
+      "meditate": "Ngồi thiền",
+      "walk": "Đi bộ",
+      "drink": "Uống nước",
+      "stretch": "Vươn vai",
+      "kick": "Co một chân",
+      "lookBack": "Ngoái nhìn",
+      "kneel": "Quỳ một gối",
+      "lounge": "Nằm chống đầu",
+      "belly": "Nằm sấp nghe nhạc",
+      "laptop": "Gõ laptop",
+      "overtime": "Gục vì tăng ca",
+      "sleep": "Ngủ"
+    },
+    "expressions": {
+      "happy": "Vui vẻ",
+      "determined": "Quyết tâm",
+      "sleepy": "Buồn ngủ",
+      "shy": "Ngại ngùng",
+      "proud": "Tự hào",
+      "teary": "Rưng rưng"
+    },
+    "hairs": {
+      "messy": "Tóc ngắn rối",
+      "bob": "Tóc bob",
+      "long": "Tóc dài thẳng",
+      "curly": "Tóc xoăn",
+      "twin": "Hai bím",
+      "bun": "Búi cao"
+    },
+    "hairColors": {
+      "black": "Đen",
+      "brown": "Nâu",
+      "blonde": "Vàng mật ong",
+      "silver": "Bạc",
+      "pink": "Hồng",
+      "blue": "Xanh khói"
+    },
+    "styles": {
+      "sticker": "Sticker",
+      "toy": "Đồ chơi 3D",
+      "watercolor": "Màu nước",
+      "pixel": "Pixel"
+    },
+    "outputs": {
+      "single": "Một nhân vật",
+      "sheet": "Sprite sheet 5 × 2"
+    },
+    "errors": {
+      "unauthorized": "Bạn cần đăng nhập lại.",
+      "noKey": "Chưa cấu hình GEMINI_API_KEY nên chưa vẽ được. Bạn vẫn có thể chép prompt.",
+      "quota": "Gemini từ chối: key hết hạn mức hoặc chưa bật thanh toán. Bạn vẫn có thể chép prompt.",
+      "noImage": "AI không trả về ảnh. Thử đổi phần chi tiết thêm nhé.",
+      "failed": "Chưa vẽ được, bạn thử lại sau nhé.",
+      "copy": "Trình duyệt không cho chép prompt."
+    }
   }
 }

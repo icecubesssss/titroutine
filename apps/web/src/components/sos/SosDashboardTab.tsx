@@ -174,7 +174,7 @@ export function SosDashboardTab({
 
         <div className="rounded-2xl bg-white/85 border border-theme-border p-3.5 shadow-xs">
           <div className="text-[11px] font-bold text-theme-text/55">
-            KPI làm người (12 tuần)
+            KPI làm người (ngày đã khai)
           </div>
           <div className="mt-1.5 text-xl font-black text-theme-accent">
             {stats.kpiHumanPct}%
@@ -292,6 +292,8 @@ export function SosDashboardTab({
                   ? "bg-theme-accent ring-2 ring-theme-accent/30"
                   : day.status === "resisted"
                   ? "bg-emerald-500"
+                  : day.status === "unknown"
+                  ? "bg-theme-text/10"
                   : "bg-emerald-300/70";
               return (
                 <div
@@ -301,6 +303,8 @@ export function SosDashboardTab({
                       ? "Mất lý trí"
                       : day.status === "resisted"
                       ? "Vượt qua cám dỗ"
+                      : day.status === "unknown"
+                      ? "Chưa khai báo"
                       : "Tử tế"
                   }`}
                   className={`aspect-square rounded-md ${colorClass}`}
@@ -310,7 +314,7 @@ export function SosDashboardTab({
           </div>
 
           <div className="flex items-center justify-between text-[11px] font-bold text-theme-text/55 pt-1">
-            <span>Xanh: Tử tế • Đỏ: Mất lý trí</span>
+            <span>Xanh: Tử tế • Đỏ: Mất lý trí • Xám: Chưa khai</span>
             <span className="text-amber-700">
               {stats.totalRelapses === 0 ? "Thị trường đẹp" : "Thị trường ổn"}
             </span>

@@ -28,6 +28,7 @@ export async function getSosData(): Promise<SosPageData | null> {
     { data: sosProfileRow },
     { data: incidentRows },
     { data: completionRows },
+    { data: cleanRows, error: cleanErr },
   ] = await Promise.all([
     supabase
       .from("sos_profiles")
@@ -50,6 +51,12 @@ export async function getSosData(): Promise<SosPageData | null> {
       .eq("user_id", user.id)
       .order("completed_at", { ascending: false })
       .limit(100),
+    supabase
+      .from("sos_clean_days")
+      .select("local_date")
+      .eq("user_id", user.id)
+      .order("local_date", { ascending: false })
+      .limit(120),
   ]);
 
   const sosProfile: SosProfile = sosProfileRow
@@ -108,5 +115,8 @@ export async function getSosData(): Promise<SosPageData | null> {
     sosProfile,
     incidents,
     courseCompletions,
+    cleanDates: cleanErr
+      ? null
+      : (cleanRows ?? []).map((row) => row.local_date as string),
   };
 }

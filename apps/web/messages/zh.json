@@ -42,6 +42,7 @@
     "tasks": "工作任务",
     "meditation": "冥想",
     "sos": "Lọ SOS",
+    "chibi": "Q版工坊",
     "health": "体重与BMI",
     "profile": "个人档案",
     "adventure": "冒险",
@@ -675,5 +676,139 @@
     "moodSlipDown": "破戒「{habit}」的日子，平均心情低 {diff} 分",
     "moodInsightsEmpty": "再多记录几天心情，兔兔就能发现什么让你更开心 🐰",
     "moodInsightsNote": "心情按 1–5 分计。这只是相关性，不一定是因果。"
+  },
+  "SosReminder": {
+    "title": "还有记录没填",
+    "missed": "你有 {count} 天还没记录，补一下吧。",
+    "today": "花 10 秒记录一下今天。",
+    "push": "花 10 秒更新一下记录。",
+    "open": "去记录",
+    "later": "稍后"
+  },
+  "Chibi": {
+    "title": "Q版工坊",
+    "subtitle": "选好服装、姿势和表情，让 AI 画出你的Q版角色。",
+    "back": "返回",
+    "shuffle": "随机",
+    "emptyPreview": "选好后点击“绘制Q版”",
+    "generating": "正在绘制，通常不到一分钟…",
+    "generate": "绘制Q版",
+    "regenerate": "重新绘制",
+    "copyPrompt": "复制提示词",
+    "copied": "已复制",
+    "download": "下载 PNG",
+    "resultAlt": "刚绘制的Q版角色",
+    "costHint": "每次绘制都会使用付费的 Gemini API。你也可以免费复制提示词到其他工具。",
+    "referenceHint": "这张服装卡会作为参考图发送给 AI。",
+    "headRatio": "{ratio} 头身",
+    "noteLabel": "更多细节（可选）",
+    "notePlaceholder": "例如：戴圆框眼镜，抱着胡萝卜",
+    "poseReferenceHint": "这张人偶图会一并发送，帮助 AI 摆好四肢。",
+    "credit": "服装卡和姿势人偶来自",
+    "modes": {
+      "solo": "单人",
+      "duo": "情侣 💞"
+    },
+    "duoPoses": {
+      "hug": "紧紧拥抱",
+      "backHug": "背后抱",
+      "holdHands": "牵手",
+      "cheekKiss": "亲脸颊",
+      "kiss": "亲吻",
+      "shoulder": "靠肩入睡",
+      "videoCall": "视频通话",
+      "reunion": "机场重逢",
+      "dance": "慢舞",
+      "study": "一起学习"
+    },
+    "sections": {
+      "partner": "另一半：服装和发型",
+      "outfit": "服装",
+      "pose": "姿势",
+      "face": "表情与发型",
+      "style": "风格"
+    },
+    "outfits": {
+      "tiger": "老虎卫衣",
+      "panda": "熊猫卫衣",
+      "bunny": "兔子卫衣",
+      "trench": "风衣",
+      "shearling": "羊羔毛大衣",
+      "tech": "机能风",
+      "tunic": "水墨长衫",
+      "butler": "皇家执事",
+      "astral": "星象剑士",
+      "mage": "占星法师",
+      "xianxia": "剑仙",
+      "hanfu": "竹青汉服",
+      "mamian": "马面裙",
+      "knit": "针织裙与围巾",
+      "coat": "燕麦大衣",
+      "cardigan": "香芋开衫"
+    },
+    "poses": {
+      "wave": "挥手",
+      "cheer": "欢呼",
+      "hips": "叉腰",
+      "jump": "跳跃",
+      "crouch": "托腮",
+      "hug": "抱膝",
+      "study": "学习",
+      "read": "看书",
+      "meditate": "冥想",
+      "walk": "走路",
+      "drink": "喝水",
+      "stretch": "伸懒腰",
+      "kick": "单脚后踢",
+      "lookBack": "回头看",
+      "kneel": "单膝跪地",
+      "lounge": "侧卧托头",
+      "belly": "趴着听歌",
+      "laptop": "敲电脑",
+      "overtime": "加班累趴",
+      "sleep": "睡觉"
+    },
+    "expressions": {
+      "happy": "开心",
+      "determined": "坚定",
+      "sleepy": "困倦",
+      "shy": "害羞",
+      "proud": "得意",
+      "teary": "感动"
+    },
+    "hairs": {
+      "messy": "凌乱短发",
+      "bob": "波波头",
+      "long": "长直发",
+      "curly": "卷发",
+      "twin": "双麻花辫",
+      "bun": "丸子头"
+    },
+    "hairColors": {
+      "black": "黑色",
+      "brown": "棕色",
+      "blonde": "蜜金色",
+      "silver": "银色",
+      "pink": "粉色",
+      "blue": "雾蓝色"
+    },
+    "styles": {
+      "sticker": "贴纸",
+      "toy": "3D 玩具",
+      "watercolor": "水彩",
+      "pixel": "像素"
+    },
+    "outputs": {
+      "single": "单个角色",
+      "sheet": "5 × 2 精灵图"
+    },
+    "errors": {
+      "unauthorized": "请重新登录。",
+      "noKey": "未配置 GEMINI_API_KEY，暂时无法绘制。你仍可复制提示词。",
+      "quota": "Gemini 拒绝了请求：额度用尽或未开通付费。你仍可复制提示词。",
+      "noImage": "AI 没有返回图片，试试修改更多细节。",
+      "failed": "绘制失败，请稍后再试。",
+      "copy": "浏览器不允许复制提示词。"
+    }
   }
 }

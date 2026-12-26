@@ -42,6 +42,7 @@
     "tasks": "Tasks",
     "meditation": "Meditation",
     "sos": "Lọ SOS",
+    "chibi": "Chibi Studio",
     "health": "Weight & BMI",
     "profile": "Profile",
     "adventure": "Adventure",
@@ -675,5 +676,139 @@
     "moodSlipDown": "On days you slip on “{habit}”, your mood is {diff} points lower on average",
     "moodInsightsEmpty": "Log your mood a few more days and Bunny will spot what lifts you up 🐰",
     "moodInsightsNote": "Mood on a 1–5 scale. This is correlation, not necessarily cause."
+  },
+  "SosReminder": {
+    "title": "Your check-in is waiting",
+    "missed": "{count, plural, one {# day has} other {# days have}} no entry yet. Fill in the gaps?",
+    "today": "Take 10 seconds to log today.",
+    "push": "Take 10 seconds to update your log.",
+    "open": "Log now",
+    "later": "Later"
+  },
+  "Chibi": {
+    "title": "Chibi Studio",
+    "subtitle": "Pick an outfit, pose and expression, then let AI draw your chibi.",
+    "back": "Back",
+    "shuffle": "Shuffle",
+    "emptyPreview": "Make your picks, then press Draw chibi",
+    "generating": "Drawing, usually under a minute…",
+    "generate": "Draw chibi",
+    "regenerate": "Draw again",
+    "copyPrompt": "Copy prompt",
+    "copied": "Copied",
+    "download": "Download PNG",
+    "resultAlt": "The chibi you just drew",
+    "costHint": "Each drawing uses the paid Gemini API. You can also copy the prompt into another tool for free.",
+    "referenceHint": "This outfit card is sent to the AI as a reference image.",
+    "headRatio": "{ratio} heads tall",
+    "noteLabel": "Extra details (optional)",
+    "notePlaceholder": "E.g. round glasses, hugging a carrot",
+    "poseReferenceHint": "This mannequin is sent along so the AI places the limbs correctly.",
+    "credit": "Outfit cards and pose mannequins from",
+    "modes": {
+      "solo": "Solo",
+      "duo": "Couple 💞"
+    },
+    "duoPoses": {
+      "hug": "Tight hug",
+      "backHug": "Back hug",
+      "holdHands": "Hold hands",
+      "cheekKiss": "Cheek kiss",
+      "kiss": "Kiss",
+      "shoulder": "Asleep on shoulder",
+      "videoCall": "Video call",
+      "reunion": "Airport reunion",
+      "dance": "Slow dance",
+      "study": "Study together"
+    },
+    "sections": {
+      "partner": "Partner: outfit and hair",
+      "outfit": "Outfit",
+      "pose": "Pose",
+      "face": "Expression and hair",
+      "style": "Style"
+    },
+    "outfits": {
+      "tiger": "Tiger hoodie",
+      "panda": "Panda hoodie",
+      "bunny": "Bunny hoodie",
+      "trench": "Trench coat",
+      "shearling": "Shearling coat",
+      "tech": "Techwear",
+      "tunic": "Ink-wash tunic",
+      "butler": "Royal butler",
+      "astral": "Astral swordsman",
+      "mage": "Astrology mage",
+      "xianxia": "Sword immortal",
+      "hanfu": "Bamboo hanfu",
+      "mamian": "Mamian skirt",
+      "knit": "Knit and scarf",
+      "coat": "Oatmeal coat",
+      "cardigan": "Taro cardigan"
+    },
+    "poses": {
+      "wave": "Wave",
+      "cheer": "Cheer",
+      "hips": "Hands on hips",
+      "jump": "Jump",
+      "crouch": "Chin rest",
+      "hug": "Hug knees",
+      "study": "Study",
+      "read": "Read",
+      "meditate": "Meditate",
+      "walk": "Walk",
+      "drink": "Drink water",
+      "stretch": "Stretch",
+      "kick": "One-leg kick",
+      "lookBack": "Look back",
+      "kneel": "Kneel",
+      "lounge": "Lounge",
+      "belly": "Tummy and music",
+      "laptop": "Laptop",
+      "overtime": "Overtime slump",
+      "sleep": "Sleep"
+    },
+    "expressions": {
+      "happy": "Happy",
+      "determined": "Determined",
+      "sleepy": "Sleepy",
+      "shy": "Shy",
+      "proud": "Proud",
+      "teary": "Teary"
+    },
+    "hairs": {
+      "messy": "Short messy",
+      "bob": "Bob",
+      "long": "Long straight",
+      "curly": "Curly",
+      "twin": "Twin braids",
+      "bun": "Top bun"
+    },
+    "hairColors": {
+      "black": "Black",
+      "brown": "Brown",
+      "blonde": "Honey blonde",
+      "silver": "Silver",
+      "pink": "Pink",
+      "blue": "Dusty blue"
+    },
+    "styles": {
+      "sticker": "Sticker",
+      "toy": "3D toy",
+      "watercolor": "Watercolor",
+      "pixel": "Pixel"
+    },
+    "outputs": {
+      "single": "Single character",
+      "sheet": "5 × 2 sprite sheet"
+    },
+    "errors": {
+      "unauthorized": "Please sign in again.",
+      "noKey": "GEMINI_API_KEY isn't configured, so drawing is off. You can still copy the prompt.",
+      "quota": "Gemini refused: the key is out of quota or billing is off. You can still copy the prompt.",
+      "noImage": "The AI returned no image. Try changing the extra details.",
+      "failed": "Couldn't draw it. Please try again later.",
+      "copy": "The browser blocked copying the prompt."
+    }
   }
 }

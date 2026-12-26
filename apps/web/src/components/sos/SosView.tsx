@@ -23,18 +23,27 @@ import { SosAcademyTab } from "@/components/sos/SosAcademyTab";
 import { SosChatTab } from "@/components/sos/SosChatTab";
 import {
   computeSosStats,
+  dateInTimezone,
+  undeclaredPastDays,
+  type SosBackfillEntry,
   type SosCourseCompletion,
   type SosIncident,
   type SosPageData,
   type SosProfile,
 } from "@/lib/sos";
 import {
+  backfillSosDaysAction,
   completeSosCourseAction,
   completeSosOnboardingAction,
   deleteSosIncidentAction,
   logSosIncidentAction,
   makeSosPledgeAction,
 } from "@/app/[locale]/actions";
+
+/** Newest first, matching the server order (backfilled entries land in the past). */
+function sortIncidents(list: SosIncident[]): SosIncident[] {
+  return [...list].sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt));
+}
 
 type SosTab = "dashboard" | "log" | "pledge" | "academy" | "chat";
 
@@ -50,26 +59,48 @@ const TABS: {
   { id: "chat", label: "LọGPT", Icon: Bot },
 ];
 
-export function SosView({ data }: { data: SosPageData }) {
+export function SosView({
+  data,
+  initialTab = "dashboard",
+}: {
+  data: SosPageData;
+  initialTab?: SosTab;
+}) {
   const router = useRouter();
   const locale = useLocale();
   const [isPending, startTransition] = useTransition();
 
   const [sosProfile, setSosProfile] = useState<SosProfile>(data.sosProfile);
   const [incidents, setIncidents] = useState<SosIncident[]>(data.incidents);
+  const [cleanDates, setCleanDates] = useState<string[] | null>(data.cleanDates);
   const [completions, setCompletions] = useState<SosCourseCompletion[]>(
     data.courseCompletions
   );
-  const [activeTab, setActiveTab] = useState<SosTab>("dashboard");
+  const [activeTab, setActiveTab] = useState<SosTab>(initialTab);
   const [toast, setToast] = useState<{
     type: "ok" | "err";
     text: string;
   } | null>(null);
 
   const stats = useMemo(
-    () => computeSosStats(sosProfile, incidents, completions, data.today),
-    [sosProfile, incidents, completions, data.today]
+    () => computeSosStats(sosProfile, incidents, completions, data.today, cleanDates),
+    [sosProfile, incidents, completions, data.today, cleanDates]
   );
+
+  // Newest first, today included until it has been declared.
+  const undeclaredDays = useMemo(() => {
+    if (!sosProfile.onboardedAt) return [];
+    const declared = new Set([
+      ...incidents.map((i) => i.localDate),
+      ...(cleanDates ?? []),
+    ]);
+    const past = undeclaredPastDays(
+      dateInTimezone(sosProfile.onboardedAt, data.timezone),
+      data.today,
+      declared
+    );
+    return declared.has(data.today) ? past : [data.today, ...past];
+  }, [sosProfile.onboardedAt, incidents, cleanDates, data.today, data.timezone]);
 
   const showToast = (type: "ok" | "err", text: string) => {
     setToast({ type, text });
@@ -108,7 +139,11 @@ export function SosView({ data }: { data: SosPageData }) {
         return;
       }
       if (res.incident) {
-        setIncidents((prev) => [res.incident!, ...prev]);
+        const added = res.incident;
+        setIncidents((prev) => sortIncidents([added, ...prev]));
+        if (!added.wasResisted) {
+          setCleanDates((prev) => prev?.filter((d) => d !== added.localDate) ?? null);
+        }
       }
       if (res.sosProfile) setSosProfile(res.sosProfile);
 
@@ -127,6 +162,33 @@ export function SosView({ data }: { data: SosPageData }) {
     });
   };
 
+  const handleBackfill = (entries: SosBackfillEntry[]) => {
+    startTransition(async () => {
+      const res = await backfillSosDaysAction(entries);
+      if (res.error) {
+        showToast("err", res.error);
+        return;
+      }
+      const added = res.incidents ?? [];
+      const relapseDates = new Set(added.map((i) => i.localDate));
+      setIncidents((prev) => sortIncidents([...added, ...prev]));
+      setCleanDates((prev) =>
+        prev
+          ? [...new Set([...prev, ...(res.cleanDates ?? [])])].filter(
+              (d) => !relapseDates.has(d)
+            )
+          : prev
+      );
+      if (res.sosProfile) setSosProfile(res.sosProfile);
+      showToast(
+        "ok",
+        added.length > 0
+          ? "Đã khai báo bù. Thành thật với mình là bước khó nhất rồi, hôm nay làm lại nhé!"
+          : "Đã khai báo bù, dữ liệu gọn gàng rồi!"
+      );
+    });
+  };
+
   const handleDeleteIncident = (id: string) => {
     startTransition(async () => {
       const res = await deleteSosIncidentAction(id);
@@ -135,6 +197,10 @@ export function SosView({ data }: { data: SosPageData }) {
         return;
       }
       setIncidents((prev) => prev.filter((i) => i.id !== id));
+      if (res.cleanSince) {
+        const cleanSince = res.cleanSince;
+        setSosProfile((prev) => ({ ...prev, cleanSince }));
+      }
       showToast("ok", "Đã xóa biên bản.");
     });
   };
@@ -173,6 +239,7 @@ export function SosView({ data }: { data: SosPageData }) {
     });
   };
 
+  const missedCount = undeclaredDays.filter((d) => d !== data.today).length;
   const openMeditation = () => router.push(`/${locale}/meditation`);
 
   return (
@@ -260,6 +327,11 @@ export function SosView({ data }: { data: SosPageData }) {
                     >
                       <Icon className="h-4 w-4 shrink-0" />
                       <span className="truncate">{label}</span>
+                      {id === "log" && missedCount > 0 && (
+                        <span className="rounded-full bg-rose-500 px-1.5 text-[10px] font-black text-white">
+                          {missedCount}
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -279,6 +351,8 @@ export function SosView({ data }: { data: SosPageData }) {
                   today={data.today}
                   incidents={incidents}
                   isPending={isPending}
+                  undeclaredDays={undeclaredDays}
+                  onBackfill={handleBackfill}
                   onSubmitIncident={handleSubmitIncident}
                   onDeleteIncident={handleDeleteIncident}
                 />

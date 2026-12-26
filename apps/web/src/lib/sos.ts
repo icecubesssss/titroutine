@@ -41,6 +41,19 @@ export interface SosPageData {
   sosProfile: SosProfile;
   incidents: SosIncident[];
   courseCompletions: SosCourseCompletion[];
+  /** Days confirmed clean; null when migration 23 hasn't been applied yet. */
+  cleanDates: string[] | null;
+}
+
+/** How far back missed days can be declared (and are nagged about). */
+export const SOS_BACKFILL_WINDOW_DAYS = 30;
+
+export interface SosBackfillEntry {
+  date: string; // YYYY-MM-DD
+  status: "clean" | "relapse";
+  /** Required for a relapse: the approximate moment, resolved in the client's timezone. */
+  occurredAtIso?: string;
+  localHour?: number;
 }
 
 export interface SosRank {
@@ -207,6 +220,33 @@ export function shiftDateStr(iso: string, deltaDays: number): string {
   return new Date(ms).toISOString().slice(0, 10);
 }
 
+export function dateInTimezone(iso: string, timezone: string): string {
+  const date = new Date(iso);
+  try {
+    return new Intl.DateTimeFormat("en-CA", { timeZone: timezone }).format(date);
+  } catch {
+    return new Intl.DateTimeFormat("en-CA", { timeZone: "UTC" }).format(date);
+  }
+}
+
+/**
+ * Past days (newest first, today excluded) since onboarding that have neither an
+ * incident nor a clean confirmation.
+ */
+export function undeclaredPastDays(
+  onboardedDate: string,
+  today: string,
+  declared: ReadonlySet<string>
+): string[] {
+  const days: string[] = [];
+  for (let i = 1; i <= SOS_BACKFILL_WINDOW_DAYS; i++) {
+    const d = shiftDateStr(today, -i);
+    if (d < onboardedDate) break;
+    if (!declared.has(d)) days.push(d);
+  }
+  return days;
+}
+
 export function getRankForXp(xp: number): {
   current: SosRank;
   next: SosRank | null;
@@ -253,7 +293,7 @@ export interface SosComputedStats {
   willpowerDeltaPct: number;
   heatmapDays: {
     date: string;
-    status: "clean" | "relapse" | "today" | "resisted";
+    status: "clean" | "relapse" | "today" | "resisted" | "unknown";
   }[];
   hourBuckets: { label: string; count: number; isPeak: boolean }[];
   badges: SosBadge[];
@@ -264,7 +304,8 @@ export function computeSosStats(
   sosProfile: SosProfile,
   incidents: SosIncident[],
   courseCompletions: SosCourseCompletion[],
-  today: string
+  today: string,
+  cleanDates: string[] | null
 ): SosComputedStats {
   const relapses = incidents.filter((i) => !i.wasResisted);
   const resisted = incidents.filter((i) => i.wasResisted);
@@ -279,12 +320,27 @@ export function computeSosStats(
   const relapseDates = new Set(relapses.map((r) => r.localDate));
   const resistedDates = new Set(resisted.map((r) => r.localDate));
   const relapsedToday = relapseDates.has(today);
+  // Without the clean-days table we can't tell undeclared from clean, so keep the
+  // old assumption that every day without a relapse was clean.
+  const confirmedClean = cleanDates ? new Set(cleanDates) : null;
+  const isUndeclared = (d: string) =>
+    confirmedClean !== null &&
+    d !== today &&
+    !confirmedClean.has(d) &&
+    !relapseDates.has(d) &&
+    !resistedDates.has(d);
 
   // 12-week heatmap (84 days, oldest -> newest)
   const heatmapDays: SosComputedStats["heatmapDays"] = [];
   let cleanInWindow = 0;
+  let knownInWindow = 0;
   for (let i = 83; i >= 0; i--) {
     const d = shiftDateStr(today, -i);
+    if (isUndeclared(d)) {
+      heatmapDays.push({ date: d, status: "unknown" });
+      continue;
+    }
+    knownInWindow += 1;
     if (relapseDates.has(d)) {
       heatmapDays.push({ date: d, status: "relapse" });
     } else if (d === today) {
@@ -300,7 +356,7 @@ export function computeSosStats(
   }
 
   const kpiHumanPct =
-    Math.round((cleanInWindow / 84) * 1000) / 10;
+    Math.round((cleanInWindow / Math.max(1, knownInWindow)) * 1000) / 10;
 
   // Willpower % (starts at 50, +4 per clean day, +5 per resisted, -12 per relapse in last 14d, clamped 5..100)
   const fourteenDaysAgo = shiftDateStr(today, -13);
@@ -326,7 +382,7 @@ export function computeSosStats(
       running = Math.max(10, running - 18);
     } else if (resistedDates.has(d)) {
       running = Math.min(100, running + 9);
-    } else {
+    } else if (!isUndeclared(d)) {
       running = Math.min(100, running + 5);
     }
     const [, m, day] = d.split("-");

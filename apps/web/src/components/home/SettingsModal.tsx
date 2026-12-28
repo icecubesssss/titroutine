@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "@/i18n/routing";
 import { useLocale, useTranslations } from "next-intl";
 import { Howl } from "howler";
 import { DuoButton } from "../ui/DuoButton";
+import { ModalShell } from "@/components/ui/ModalShell";
 import { signOut } from "@/app/[locale]/login/actions";
 import {
   renameCharacterAction,
@@ -233,7 +234,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
+    <ModalShell
+      onClose={onClose}
+      label={t("title")}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200"
+    >
       <div className="w-full max-w-sm bg-theme-card-bg rounded-3xl shadow-2xl overflow-hidden border-4 border-theme-card-border max-h-[90vh] overflow-y-auto text-theme-text">
         <div className="pt-6 pb-4 px-6 flex items-center justify-between border-b-2 border-theme-card-border sticky top-0 bg-theme-card-bg z-10">
           <h2 className="text-2xl font-black text-theme-text flex items-center gap-2">
@@ -770,6 +775,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           )}
         </div>
       </div>
-    </div>
+    </ModalShell>
   );
 };

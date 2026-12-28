@@ -4,6 +4,7 @@ import React, { useEffect, useState, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { Play, X, Smartphone, AlertTriangle, Music, Lock, Eye } from "lucide-react";
 import { DuoButton } from "@/components/ui/DuoButton";
+import { ModalShell } from "@/components/ui/ModalShell";
 import { claimKeepsakeAction } from "@/app/[locale]/actions";
 import { useIsMobile } from "@/hooks/useIsMobile";
 
@@ -213,7 +214,12 @@ export const TimerModal: React.FC<TimerModalProps> = ({ title, durationSeconds, 
   }, [remaining, total, hasStarted]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
+    <ModalShell
+      // Escape must not drop a running session or an unclaimed finished one.
+      onClose={hasStarted && !failed ? undefined : onClose}
+      label={title}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
+    >
       <div className="w-full max-w-sm bg-white rounded-[2rem] shadow-2xl overflow-hidden border-4 border-earth-brown/10 p-6 flex flex-col items-center animate-bubble-pop">
         <div className="w-full flex items-center justify-between mb-2">
           <h2 className="text-lg font-black text-earth-text truncate pr-2">{title}</h2>
@@ -428,6 +434,6 @@ export const TimerModal: React.FC<TimerModalProps> = ({ title, durationSeconds, 
           )}
         </div>
       </div>
-    </div>
+    </ModalShell>
   );
 };

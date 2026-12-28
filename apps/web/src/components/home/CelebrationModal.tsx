@@ -5,6 +5,7 @@ import confetti from "canvas-confetti";
 import { useTranslations } from "next-intl";
 import { Flame, Star, Gift, Sparkles, Award } from "lucide-react";
 import { DuoButton } from "@/components/ui/DuoButton";
+import { ModalShell } from "@/components/ui/ModalShell";
 
 interface CelebrationModalProps {
   isOpen: boolean;
@@ -68,7 +69,7 @@ export const CelebrationModal: React.FC<CelebrationModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-in fade-in duration-300">
+    <ModalShell className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-in fade-in duration-300" onClose={onClose} label={t(`${type}Title`)}>
       <div 
         className={`w-full max-w-sm bg-white rounded-[2rem] shadow-2xl overflow-hidden border-b-8 border-gray-200 transform transition-all duration-500 delay-100 ${
           showContent ? "translate-y-0 opacity-100 scale-100" : "translate-y-8 opacity-0 scale-95"
@@ -162,6 +163,6 @@ export const CelebrationModal: React.FC<CelebrationModalProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </ModalShell>
   );
 };

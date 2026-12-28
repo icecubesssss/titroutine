@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Home, ListTodo, ShoppingBag, BarChart3, Settings, Users, Flower2, Scale, ShieldAlert, WandSparkles } from "lucide-react";
+import { ModalShell } from "@/components/ui/ModalShell";
 
 // Mobile slide-over navigation (md:hidden). Mirrors the desktop sidebar's route
 // set. Each entry's behaviour lives in HomeView (passed as semantic callbacks);
@@ -60,9 +61,11 @@ export function MobileSidebar({
   ];
 
   return (
-    <div
+    <ModalShell
       className="fixed inset-0 z-50 flex md:hidden bg-black/45 backdrop-blur-sm animate-fade-in"
       onClick={onClose}
+      onClose={onClose}
+      label="Titroutine"
     >
       <div
         className="w-64 h-full bg-theme-bg shadow-2xl border-r border-theme-card-border p-5 flex flex-col justify-between animate-slide-right text-theme-text"
@@ -119,6 +122,6 @@ export function MobileSidebar({
           </span>
         </div>
       </div>
-    </div>
+    </ModalShell>
   );
 }

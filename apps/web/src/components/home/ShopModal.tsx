@@ -26,6 +26,7 @@ import {
 } from "@/app/[locale]/actions";
 import type { Wearable, WearSlot, WearableId, Worn } from "@/lib/wardrobe";
 import { WardrobeTab } from "./WardrobeTab";
+import { ModalShell } from "@/components/ui/ModalShell";
 
 export interface ShopModalProps {
   isOpen: boolean;
@@ -218,7 +219,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
+    <ModalShell onClose={onClose} label={t("title")} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="w-full max-w-lg bg-[#fdfaf6] rounded-3xl shadow-2xl overflow-hidden border-4 border-[#ebdcc5] flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="pt-5 pb-4 px-6 flex items-center justify-between border-b-2 border-[#ebdcc5] bg-white sticky top-0 z-10">
@@ -644,6 +645,6 @@ export const ShopModal: React.FC<ShopModalProps> = ({
           )}
         </div>
       </div>
-    </div>
+    </ModalShell>
   );
 };

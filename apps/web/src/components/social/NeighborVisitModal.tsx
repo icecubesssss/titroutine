@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { X, Home, Sparkles, Flame, Heart, BookOpen, User, DoorOpen, Users } from "lucide-react";
 import type { NeighborSummary, NeighborData, Task } from "@/lib/types";
 import {
@@ -13,6 +14,7 @@ import {
 import { NeighborTaskCard } from "@/components/tasks/NeighborTaskCard";
 import { CharacterCompanion } from "@/components/pet/CharacterCompanion";
 import { wornFrom } from "@/lib/wardrobe";
+import { ModalShell } from "@/components/ui/ModalShell";
 
 interface NeighborVisitModalProps {
   isOpen: boolean;
@@ -30,6 +32,7 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
   myTasks = [],
   onVisitStarted,
 }) => {
+  const t = useTranslations("Home");
   const [neighbors, setNeighbors] = useState<NeighborSummary[]>([]);
   const [selectedNeighborId, setSelectedNeighborId] = useState<string | null>(null);
   const [neighborData, setNeighborData] = useState<NeighborData | null>(null);
@@ -113,7 +116,7 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
+    <ModalShell onClose={onClose} label={t("neighbor")} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="bg-amber-50/95 border border-amber-200 w-full max-w-2xl max-h-[90vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
         {/* Modal Header */}
         <div className="p-4 sm:p-5 bg-white/80 border-b border-amber-100 flex items-center justify-between">
@@ -511,6 +514,6 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
           )}
         </div>
       </div>
-    </div>
+    </ModalShell>
   );
 };

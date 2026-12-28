@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { X, Trash2, Calendar, Clock, User, Award } from "lucide-react";
 import { format, addDays, nextSaturday } from "date-fns";
 import { DuoButton } from "@/components/ui/DuoButton";
+import { ModalShell } from "@/components/ui/ModalShell";
 import type { Task } from "@/lib/types";
 
 interface TaskDrawerProps {
@@ -161,7 +162,11 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
   // trap `fixed` inside it. dvh = the real visible height on mobile browsers, and
   // the action buttons live outside the scroll area so they're always reachable.
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
+    <ModalShell
+      onClose={onClose}
+      label={isEdit ? "✏️ Sửa Công Việc" : "🌱 Thêm Công Việc Mới"}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200"
+    >
       <div className="w-full max-w-md bg-[#fdfaf6] rounded-3xl shadow-2xl overflow-hidden border-4 border-[#ebdcc5] flex flex-col max-h-[calc(100dvh-2rem)]">
         {/* Header */}
         <div className="shrink-0 pt-6 pb-4 px-6 flex items-center justify-between border-b-2 border-[#ebdcc5] bg-white">
@@ -442,7 +447,7 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
           </div>
         </form>
       </div>
-    </div>,
+    </ModalShell>,
     document.body
   );
 };

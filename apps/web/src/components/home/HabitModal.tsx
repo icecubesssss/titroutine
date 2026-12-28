@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { Trash2, X } from "lucide-react";
 import { DuoButton } from "@/components/ui/DuoButton";
+import { ModalShell } from "@/components/ui/ModalShell";
 import {
   addHabitAction,
   archiveHabitAction,
@@ -133,7 +134,11 @@ export const HabitModal: React.FC<HabitModalProps> = ({ isOpen, onClose, onSaved
   // Portal to <body> + dvh-capped column: the form body scrolls on small screens
   // while the save/delete buttons stay pinned at the bottom (see TaskDrawer).
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
+    <ModalShell
+      onClose={onClose}
+      label={isEdit ? t("editTitle") : t("newTitle")}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200"
+    >
       <div className="relative w-full max-w-sm bg-earth-bg rounded-2xl shadow-2xl overflow-hidden border-2 border-earth-brown/10 flex flex-col max-h-[calc(100dvh-2rem)]">
         {/* Notebook spiral binding visual */}
         <div className="absolute top-0 left-0 w-full h-8 bg-amber-100 flex items-center justify-evenly border-b-2 border-earth-brown/10">
@@ -423,7 +428,7 @@ export const HabitModal: React.FC<HabitModalProps> = ({ isOpen, onClose, onSaved
           </div>
         </form>
       </div>
-    </div>,
+    </ModalShell>,
     document.body
   );
 };

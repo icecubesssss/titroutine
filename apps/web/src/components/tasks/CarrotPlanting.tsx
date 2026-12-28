@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
 interface CarrotPlantingProps {
   hasInProgress: boolean;
@@ -9,6 +9,7 @@ interface CarrotPlantingProps {
 
 export const CarrotPlanting: React.FC<CarrotPlantingProps> = ({ hasInProgress }) => {
   const [growth, setGrowth] = useState(0); // 0 to 100
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -46,7 +47,7 @@ export const CarrotPlanting: React.FC<CarrotPlantingProps> = ({ hasInProgress })
       <div className="relative w-16 h-16 bg-orange-100/60 rounded-2xl flex items-center justify-center text-3xl border border-orange-200">
         <motion.span
           animate={
-            hasInProgress
+            hasInProgress && !reduceMotion
               ? {
                   scale: [1, 1.15, 1],
                   rotate: [0, 5, -5, 0],

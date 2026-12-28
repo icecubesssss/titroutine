@@ -42,6 +42,7 @@ import {
   isSameMonth,
 } from "date-fns";
 import type { Task } from "@/lib/types";
+import { ModalShell } from "@/components/ui/ModalShell";
 
 interface Subtask {
   id: string;
@@ -1103,7 +1104,9 @@ const TaskDetailModal: React.FC<{
   if (typeof document === "undefined") return null;
 
   return createPortal(
-    <div
+    <ModalShell
+      onClose={onClose}
+      label={task.title}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-150"
       onClick={onClose}
     >
@@ -1245,7 +1248,7 @@ const TaskDetailModal: React.FC<{
           </button>
         </div>
       </div>
-    </div>,
+    </ModalShell>,
     document.body
   );
 };

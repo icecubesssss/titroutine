@@ -1,6 +1,4 @@
 import type { Worn } from "./wardrobe";
-import type { PetMood } from "./game";
-import type { RoomId } from "./rooms";
 import type { CharacterId } from "./characters";
 import type { CoopKind } from "./coop";
 
@@ -49,7 +47,6 @@ export interface ProfileSummary {
   currentStreak: number;
   /** Streak-driven appearance stage (egg → … → woman). Unchanged by feeding. */
   petStage: number;
-  totalExp: number;
   timezone: string;
   username: string | null;
   lastCheckinDate: string | null;
@@ -57,42 +54,10 @@ export interface ProfileSummary {
   /** Freezes that will be spent on the next completion to cover missed days. */
   streakFreezesPending: number;
   // ── Nurture axis (feeding) ──────────────────────────────────────────────
-  /** Cumulative feeding EXP. */
-  petExp: number;
-  /** Nurture level derived from petExp (gates rooms/interactions). */
-  petLevel: number;
-  /** Progress into the current level, 0..1. */
-  petLevelProgress: number;
-  /** Effective satiety right now (0..100), after daily decay. */
-  satiety: number;
-  /** Bond points with the pet (0..100). */
+  /** Bond points with the companion (0..100), raised by co-op, meditation, … */
   affection: number;
-  /** Derived mood from satiety + affection. */
-  mood: PetMood;
-  /** Rooms currently unlocked at petLevel. */
-  unlockedRooms: RoomId[];
-  /** True once all rooms are unlocked (neighbours available). */
-  allRoomsUnlocked: boolean;
-  /** Whether the daily neighbour gift can be claimed today. */
-  canClaimNeighborGift: boolean;
-  // ── Finch Upgrade Connected Loop axis ─────────────────────────
-  personalityCuriosity: number;
-  personalityCompassion: number;
-  personalityResilience: number;
-  personalityEnergy: number;
-  petLikes: string[];
-  petDislikes: string[];
-  adventureEnergy: number;
-  adventureStatus: "idle" | "adventuring" | "returned";
-  adventureStartAt: string | null;
-  adventureStoryId: string | null;
   focusTokens: number;
-  // ── Messy-room cleaning (Habit Rabbit loop) ─────────────────────────────
-  /** Energy earned from completing habits, spent clearing mess spots. */
-  cleaningEnergy: number;
-  /** Mess-spot id -> true once permanently cleaned (see lib/cleaning.ts). */
-  cleanedSpots: Record<string, boolean>;
-  /** Vacation mode: freezes satiety decay, streak gaps and neglect penalties. */
+  /** Vacation mode: keeps the streak from breaking. */
   vacationMode: boolean;
   // ── Companion character ─────────────────────────────────────────────────
   /** Which sprite set renders the companion (see lib/characters.ts). */
@@ -197,9 +162,6 @@ export interface Task {
 export interface InventorySummary {
   equippedItems: Record<string, string>;
   unlockedItems: string[];
-  consumables: Record<string, number>; // e.g., { "carrot": 3, "cake": 0 }
-  /** Per-room position (%) of the equipped object; missing = legacy corner. */
-  decorPositions: Record<string, { x: number; y: number }>;
 }
 
 /** A purchased streak-milestone badge hanging in the room (see lib/badges.ts). */
@@ -221,8 +183,6 @@ export interface DashboardData {
   profile: ProfileSummary;
   habits: HabitWithLog[];
   inventory: InventorySummary;
-  /** Memory-album keys the user has permanently earned (survives streak resets). */
-  unlockedMemories: string[];
   today: string; // YYYY-MM-DD in the user's timezone
   email: string | null;
   currentDate: string;
@@ -245,7 +205,6 @@ export interface NeighborSummary {
   id: string;
   username: string | null;
   petStage: number;
-  petLevel: number;
   currentStreak: number;
   /** Their chosen character, so their companion renders correctly in our room. */
   characterId: CharacterId;
@@ -257,7 +216,6 @@ export interface NeighborData {
     id: string;
     username: string | null;
     petStage: number;
-    petLevel: number;
     currentStreak: number;
     affection: number;
     characterId: CharacterId;

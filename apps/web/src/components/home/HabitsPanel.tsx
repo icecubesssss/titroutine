@@ -9,7 +9,6 @@ import { DuoButton } from "@/components/ui/DuoButton";
 import { HabitMonthView } from "@/components/home/HabitMonthView";
 import { MonthOverviewCalendar } from "@/components/home/MonthOverviewCalendar";
 import { weeklyTarget } from "@/lib/habit_schedule";
-import { CarrotPlanting } from "@/components/tasks/CarrotPlanting";
 import { TaskBoard } from "@/components/tasks/TaskBoard";
 import type { DashboardData, HabitWithLog, Task, UserPreferences } from "@/lib/types";
 import { toggleHabitPrivacyAction } from "@/app/[locale]/actions";
@@ -683,7 +682,6 @@ export function HabitsPanel({
         })()
       ) : (
         <div className="space-y-6">
-          <CarrotPlanting hasInProgress={(data.tasks || []).some((t) => t.status === "in_progress")} />
           <TaskBoard
             tasks={data.tasks || []}
             onRefresh={onRefresh}

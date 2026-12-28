@@ -12,7 +12,6 @@ import { ShopModal } from "@/components/home/ShopModal";
 import { CelebrationModal } from "@/components/home/CelebrationModal";
 import { BottomNav } from "@/components/home/BottomNav";
 import { DesktopSidebar } from "@/components/home/DesktopSidebar";
-import { MobileSidebar } from "@/components/home/MobileSidebar";
 import { HabitsPanel } from "@/components/home/HabitsPanel";
 import type { ActiveOverlay } from "@/components/home/overlayTypes";
 import { useAutoHideToolbars } from "@/components/home/hooks/useAutoHideToolbars";
@@ -66,9 +65,6 @@ export function HomeView({ data }: { data: DashboardData }) {
   const router = useRouter();
   const { playTing, playSwoosh } = useSound();
 
-  // Live from server data every render — was previously a local hook seeded once
-  // at mount and never updated, so the bar froze at its initial value forever.
-  const happyMeter = Math.round(((data.profile.satiety ?? 80) + (data.profile.affection ?? 50)) / 2);
   const { currentAction } = usePandaAction();
 
   // Server data is the source of truth; mirror it locally for optimistic UI.
@@ -405,7 +401,6 @@ export function HomeView({ data }: { data: DashboardData }) {
 
 
 
-  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const showToolbars = useAutoHideToolbars(habitsRef, mobileScrollRef);
 
   // Auto-trigger daily checkin popup
@@ -673,7 +668,7 @@ export function HomeView({ data }: { data: DashboardData }) {
             <div className="w-full bg-stone-200/50 h-2.5 relative overflow-hidden z-30">
               <div
                 className="bg-emerald-500 h-full transition-all duration-500 rounded-r-full shadow-xs"
-                style={{ width: `${happyMeter}%` }}
+                style={{ width: `${data.profile.affection}%` }}
               />
             </div>
 
@@ -711,12 +706,6 @@ export function HomeView({ data }: { data: DashboardData }) {
                   {hasUnpurchasedBadge && (
                     <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 border-2 border-white animate-pulse" />
                   )}
-                </button>
-                <button
-                  onClick={() => setIsShopOpen(true)}
-                  className="flex items-center gap-1 bg-orange-100/80 px-2.5 py-1 rounded-full border border-orange-200/60 text-orange-900 shadow-xs hover:bg-orange-100 active:scale-95 transition-all"
-                >
-                  🥕 {data.inventory.consumables?.carrots ?? 40} <span className="text-[10px] text-orange-600 font-normal">+</span>
                 </button>
                 <span className="flex items-center gap-1 bg-red-100/80 px-2.5 py-1 rounded-full border border-red-200/60 text-red-900 shadow-xs">
                   🔥 {data.profile.currentStreak}
@@ -830,8 +819,22 @@ export function HomeView({ data }: { data: DashboardData }) {
                   onClick={() => { setIsMenuOpen(false); router.push(`/${locale}/health`); }}
                   className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-stone-200 shadow-md text-xs font-bold text-stone-700 hover:bg-amber-50 active:scale-95 transition-all"
                 >
-                  <span>Cân nặng &amp; Calo</span>
+                  <span>{tHome("health")}</span>
                   <span className="w-7 h-7 rounded-full bg-emerald-100 flex items-center justify-center text-sm">⚖️</span>
+                </button>
+                <button
+                  onClick={() => { setIsMenuOpen(false); router.push(`/${locale}/sos`); }}
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-stone-200 shadow-md text-xs font-bold text-stone-700 hover:bg-amber-50 active:scale-95 transition-all"
+                >
+                  <span>{tHome("sos")}</span>
+                  <span className="w-7 h-7 rounded-full bg-rose-100 flex items-center justify-center text-sm">🛟</span>
+                </button>
+                <button
+                  onClick={() => { setIsMenuOpen(false); router.push(`/${locale}/chibi`); }}
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-stone-200 shadow-md text-xs font-bold text-stone-700 hover:bg-amber-50 active:scale-95 transition-all"
+                >
+                  <span>{tHome("chibi")}</span>
+                  <span className="w-7 h-7 rounded-full bg-violet-100 flex items-center justify-center text-sm">🪄</span>
                 </button>
                 <button
                   onClick={() => { setIsMenuOpen(false); setIsNeighborVisitOpen(true); }}
@@ -1169,23 +1172,6 @@ export function HomeView({ data }: { data: DashboardData }) {
         myFriendCode={data.profile.id}
         myTasks={data.tasks}
         onVisitStarted={() => router.refresh()}
-      />
-
-      {/* Room switcher / house explorer */}
-      {/* Mobile slide-over sidebar */}
-      <MobileSidebar
-        open={isMobileSidebarOpen}
-        onClose={() => setIsMobileSidebarOpen(false)}
-        activeTab={activeTab}
-        onHome={() => { playSwoosh(); selectTab("habits"); setIsMobilePanelOpen(false); setIsMobileSidebarOpen(false); }}
-        onTasks={() => { playSwoosh(); selectTab("tasks"); setIsMobilePanelOpen(true); setIsMobileSidebarOpen(false); }}
-        onMeditation={() => { playSwoosh(); router.push(`/${locale}/meditation`); setIsMobileSidebarOpen(false); }}
-        onSos={() => { playSwoosh(); router.push(`/${locale}/sos`); setIsMobileSidebarOpen(false); }}
-        onHealth={() => { playSwoosh(); router.push(`/${locale}/health`); setIsMobileSidebarOpen(false); }}
-        onShop={() => { playSwoosh(); setIsShopOpen(true); setIsMobileSidebarOpen(false); }}
-        onAnalytics={() => { playSwoosh(); router.push(`/${locale}/analytics`); setIsMobileSidebarOpen(false); }}
-        onSettings={() => { playSwoosh(); setIsSettingsOpen(true); setIsMobileSidebarOpen(false); }}
-        onNeighbor={() => { playSwoosh(); setIsNeighborVisitOpen(true); setIsMobileSidebarOpen(false); }}
       />
 
       <WhatsNewModal isOpen={showWhatsNew} onClose={handleCloseWhatsNew} />

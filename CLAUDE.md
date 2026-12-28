@@ -49,10 +49,10 @@ cd apps/web && npm run build      # build + typecheck (the real verification)
 | DB migrations | `packages/database/migrations/*.sql` | varies |
 | Server data fetch (`getDashboard`) | `apps/web/src/lib/data.ts` | ~250 |
 | All server mutations (barrel) | `apps/web/src/app/[locale]/actions.ts` | ~11 |
-| Server mutations by domain | `apps/web/src/app/[locale]/actions/{profile,character,habits,pet,shop,adventure,mindfulness,social,social_neighbors,visits,memories,tasks}.ts` + `_shared.ts` | 30–335 ea |
+| Server mutations by domain | `apps/web/src/app/[locale]/actions/{profile,character,habits,badges,shop,wardrobe,meditation,health,sos,feedback,social,social_neighbors,visits,memories,tasks}.ts` + `_shared.ts` | 30–335 ea |
 | Auth actions (signIn/signUp/signOut) | `apps/web/src/app/[locale]/login/actions.ts` | ~70 |
 | TypeScript types (`DashboardData`, `Task`, `ProfileSummary`, etc.) | `apps/web/src/lib/types.ts` | ~116 |
-| Pure game rules (streak, stage, coins, feeding, levels) | `apps/web/src/lib/game.ts` | ~206 |
+| Pure game rules (streak, freezes, stage, coins) | `apps/web/src/lib/game.ts` | ~206 |
 | Supabase client (browser) | `apps/web/src/utils/supabase/client.ts` | ~10 |
 | Supabase client (server) | `apps/web/src/utils/supabase/server.ts` | ~30 |
 
@@ -62,39 +62,30 @@ cd apps/web && npm run build      # build + typecheck (the real verification)
 | Home (server component → HomeView) | `apps/web/src/app/[locale]/page.tsx` |
 | Login | `apps/web/src/app/[locale]/login/page.tsx` |
 | Analytics | `apps/web/src/app/[locale]/analytics/page.tsx` |
-| Pet Dev Tester (dev only) | `apps/web/src/app/[locale]/pet-test/page.tsx` |
+| Meditation / Health / SOS / Chibi | `apps/web/src/app/[locale]/{meditation,health,sos,chibi}/page.tsx` |
 | Email report API | `apps/web/src/app/api/send-report/route.ts` |
 | Layout (locale wrapper) | `apps/web/src/app/[locale]/layout.tsx` |
 | Middleware (auth + locale) | `apps/web/src/middleware.ts` |
 
-### Main UI Component — HomeView (~1756 lines)
+### Main UI Component — HomeView (~1170 lines)
 `apps/web/src/components/home/HomeView.tsx` is the **home-screen orchestrator**.
-It owns the shared state (pet stats, coins, cleaning, decor, dev overrides,
-`activeTab`, companion/ambient action, room nav, modal routing) and renders the
-pet-room top half inline, delegating the rest to child components + hooks below.
-**Where to edit what** (so you don't re-read all ~1756 lines):
-- Habits list / weekly mood grid / task board → `HabitsPanel.tsx` (bottom half)
-- Quick menu / mindfulness sheet / room switcher / mobile sidebar →
-  `QuickMenuSheet.tsx` / `MindfulnessMenuSheet.tsx` / `RoomSwitcherModal.tsx` /
-  `MobileSidebar.tsx` (overlay set; `ActiveOverlay` type in `overlayTypes.ts`)
-- Time-of-day tint, real weather, auto-hide toolbars, timezone capture,
-  evolution celebration → `components/home/hooks/use*.ts`
-- The pet room (sprite, mess spots, decor drag, care dock) is still inline in
-  HomeView (too coupled to extract: ~55 shared locals).
+It owns the shared state (coins, wardrobe, badges, `activeTab`, companion drag,
+modal routing) and renders the companion's room inline.
+**Where to edit what**:
+- Habits list / week header / task board → `HabitsPanel.tsx`
+- Auto-hide toolbars, timezone capture, companion action → `components/home/hooks/use*.ts`
+- The room (sprite, HUD, ☰ menu, badges) is still inline in HomeView.
+- Mobile: the room is the base screen; the habits/tasks panel is an overlay
+  (`isMobilePanelOpen`).
 
 ### Component Map (by feature)
 
-#### Pet System
+#### Companion
 | Component | File | Purpose |
 |---|---|---|
-| RabbitCompanion | `components/pet/RabbitCompanion.tsx` | Sprite renderer with STAGES_CONFIG (stage→actions→frames) |
-| EggCompanion | `components/pet/EggCompanion.tsx` | Stage 0 egg animation |
-| VirtualPet | `components/pet/VirtualPet.tsx` | Wrapper choosing Egg vs Rabbit |
-| PetSpeechBubble | `components/pet/PetSpeechBubble.tsx` | Dialogue bubble |
-| PetHud | `components/home/PetHud.tsx` | Pet stats overlay (level, satiety bar) |
-| PetProfileModal | `components/home/PetProfileModal.tsx` | Full pet profile popup |
-| FeedPicker | `components/home/FeedPicker.tsx` | Food selection for feeding |
-| InteractionDock | `components/home/InteractionDock.tsx` | Pet interaction buttons |
+| CharacterCompanion | `components/pet/CharacterCompanion.tsx` | Sprite-sheet renderer driven by `lib/characters.ts` |
+| CharacterAccessories | `components/pet/CharacterAccessories.tsx` | Hats/glasses/scarves pinned to `lib/wardrobeAnchors.ts` |
+| WardrobeTab | `components/home/WardrobeTab.tsx` | Shop tab: buy + wear clothes (`lib/wardrobe.ts`) |
 
 #### Habit System
 | Component | File | Purpose |
@@ -108,37 +99,27 @@ pet-room top half inline, delegating the rest to child components + hooks below.
 |---|---|---|
 | TaskBoard | `components/tasks/TaskBoard.tsx` | Kanban board (todo/in_progress/done) with drag-and-drop |
 | TaskDrawer | `components/tasks/TaskDrawer.tsx` | Create/edit task form (modal) |
-| CarrotPlanting | `components/tasks/CarrotPlanting.tsx` | Visual carrot growth while task is in_progress |
 
-#### Mindfulness
+#### Other modules
 | Component | File | Purpose |
 |---|---|---|
-| MoodCheckinModal | `components/mindfulness/MoodCheckinModal.tsx` | Daily mood log |
-| BreathingModal | `components/mindfulness/BreathingModal.tsx` | Breathing exercise |
-| FirstAidModal | `components/mindfulness/FirstAidModal.tsx` | Mental first aid resources |
+| MeditationView | `components/meditation/MeditationView.tsx` | Meditation timer + history |
+| HealthView | `components/health/HealthView.tsx` | Weight + body metrics |
+| SosView | `components/sos/SosView.tsx` | SOS recovery (tabs in `components/sos/`) |
+| ChibiStudio | `components/chibi/ChibiStudio.tsx` | AI chibi generator |
+| FloatingPomodoro | `components/focus/FloatingPomodoro.tsx` | Pomodoro + YouTube/ambient audio |
+| FeedbackChat | `components/feedback/FeedbackChat.tsx` | Chat with the developer |
 
 #### Social
 | Component | File | Purpose |
 |---|---|---|
-| VibeInboxModal | `components/social/VibeInboxModal.tsx` | Social vibes inbox |
 | NeighborVisitModal | `components/social/NeighborVisitModal.tsx` | Neighbour browser + "go over" / "invite over" |
 | VisitLayer | `components/social/VisitLayer.tsx` | In-room visit banner, co-op dock, co-op reward claim |
-| TreeTownModal | `components/social/TreeTownModal.tsx` | Town/community view |
-
-#### Adventure
-| Component | File | Purpose |
-|---|---|---|
-| AdventureView | `components/adventure/AdventureView.tsx` | Adventure gameplay |
-| StoryDialogModal | `components/adventure/StoryDialogModal.tsx` | Story choices A/B |
 
 #### Home layout / overlays (extracted from HomeView)
 | Component | File | Purpose |
 |---|---|---|
 | HabitsPanel | `components/home/HabitsPanel.tsx` | Bottom half: habit list + weekly mood grid + task board (pure view, callbacks from HomeView) |
-| QuickMenuSheet | `components/home/QuickMenuSheet.tsx` | Mobile "cozy toolbag" quick menu |
-| MindfulnessMenuSheet | `components/home/MindfulnessMenuSheet.tsx` | Mindfulness tools bottom sheet |
-| RoomSwitcherModal | `components/home/RoomSwitcherModal.tsx` | House explorer / room switch modal |
-| MobileSidebar | `components/home/MobileSidebar.tsx` | Mobile slide-over nav |
 | (type) ActiveOverlay | `components/home/overlayTypes.ts` | Union of overlay keys shared by HomeView + overlays |
 
 #### Navigation & Layout
@@ -146,45 +127,35 @@ pet-room top half inline, delegating the rest to child components + hooks below.
 |---|---|---|
 | DesktopSidebar | `components/home/DesktopSidebar.tsx` | Left sidebar (desktop) |
 | BottomNav | `components/home/BottomNav.tsx` | Mobile bottom navigation |
-| SettingsModal | `components/home/SettingsModal.tsx` | Settings + dev tools |
+| SettingsModal | `components/home/SettingsModal.tsx` | Settings |
 
 #### Shop & Economy
 | Component | File | Purpose |
 |---|---|---|
-| ShopModal | `components/home/ShopModal.tsx` | Buy items, rooms, consumables |
-| MemoryAlbumModal | `components/home/MemoryAlbumModal.tsx` | Memory keepsakes album |
+| ShopModal | `components/home/ShopModal.tsx` | Wardrobe, focus themes/sounds, badges, streak freezes |
 
 #### Shared UI
 | Component | File |
 |---|---|
 | DuoButton | `components/ui/DuoButton.tsx` |
+| ModalShell (overlay of every modal: Escape, Tab trap, focus restore) | `components/ui/ModalShell.tsx` |
 | HeatmapCalendar | `components/analytics/HeatmapCalendar.tsx` |
 
 ### Game Logic Libraries
 | Lib | File | Key Exports |
 |---|---|---|
-| game.ts | `lib/game.ts` | `stageFromStreak`, `ratchetStage`, `nextStreak`, `levelFromExp`, `feedExpGain`, `moodFromStats`, `currentSatiety`, `STAGE_STREAK_THRESHOLDS` |
-| rooms.ts | `lib/rooms.ts` | `unlockedRooms`, `allRoomsUnlocked`, `ROOMS` |
-| items.ts | `lib/items.ts` | Item catalog (furniture, wallpapers, consumables) |
-| companion.ts | `lib/companion.ts` | Pet dialogue & ambient action scheduler |
-| memories.ts | `lib/memories.ts` | `eligibleMemoryKeys` |
-| neighbors.ts | `lib/neighbors.ts` | Neighbor system logic |
-| game_interactions.ts | `lib/game_interactions.ts` | Pet interaction kinds & effects |
+| game.ts | `lib/game.ts` | `ratchetStage`, `nextStreak`, `effectiveStreak`, `evaluateFreezeMilestones`, `STAGE_STREAK_THRESHOLDS` |
 | characters.ts | `lib/characters.ts` | Companion registry: `CHARACTERS`, `resolveSheet`, `hasSheet`, `characterDisplayName` |
 | coop.ts | `lib/coop.ts` | Co-op kinds, rewards, daily caps, affection gates (`coopBlockReason`) |
 | coop_server.ts | `lib/coop_server.ts` | `countCoopsSentToday` — server-only, shared by loader + actions |
-| adventure_stories.ts | `lib/adventure_stories.ts` | Adventure story data |
 | analytics.ts | `lib/analytics.ts` | Analytics data processing |
 
 ### Hooks
 | Hook | File | Purpose |
 |---|---|---|
 | useSound | `hooks/useSound.ts` | Sound effects (lazy-loaded, failure-tolerant) |
-| useTimeOfDay | `components/home/hooks/useTimeOfDay.ts` | Room lighting tint (client-only, hourly) |
-| useRealWeather | `components/home/hooks/useRealWeather.ts` | Geolocation → Open-Meteo → rain/snow |
 | useAutoHideToolbars | `components/home/hooks/useAutoHideToolbars.ts` | Hide toolbars on scroll-down |
 | useCaptureTimezone | `components/home/hooks/useCaptureTimezone.ts` | Persist real IANA tz once |
-| useEvolutionCelebration | `components/home/hooks/useEvolutionCelebration.ts` | Confetti + "just evolved" state on stage-up |
 
 ### i18n
 - Config: `src/i18n/routing.ts`, `src/i18n/request.ts`
@@ -207,7 +178,13 @@ pet-room top half inline, delegating the rest to child components + hooks below.
 | `friendships` | id, user_id(FK), friend_id(FK), UNIQUE(user_id, friend_id) |
 | `social_vibes` | id, sender_id(FK), receiver_id(FK), vibe_type, claimed_at |
 
-All tables have RLS enabled. Policy pattern: `auth.uid() = user_id`.
+Leftovers of removed features, no longer read or written by the app: `memories`,
+`ai_pet_diaries`, `inventory.consumables`/`decor_positions`, and on `profiles`
+`pet_exp`, `satiety`, `last_fed_date`, `adventure_*`, `personality_*`, `cleaning_*`.
+`daily_bean_logs` (moods) is only read.
+
+All tables have RLS enabled. Policy pattern: `auth.uid() = user_id`. Tasks and
+habits with `is_private = FALSE` (the default) are readable by every signed-in user.
 Auto-create trigger: new auth.user → profiles row + inventory row.
 
 ---
@@ -217,15 +194,9 @@ Auto-create trigger: new auth.user → profiles row + inventory row.
 Actions now live in per-domain modules under `apps/web/src/app/[locale]/actions/`
 (each a `"use server"` file); `actions.ts` is just a barrel re-exporting them, so
 the import path `@/app/[locale]/actions` is unchanged. Shared helpers
-(`getUserId`, `reconcileMemories`, `ActionResult`) are in `actions/_shared.ts`.
-All actions return `{ error?: string }`. **Which file:** `profile.ts`
-(timezone/vacation/checkin/freeze), `habits.ts`, `pet.ts` (feed/interact/clean),
-`shop.ts` (buy/equip/decor/consumable/focus-item), `adventure.ts`,
-`mindfulness.ts` (mood/breathing), `social.ts`, `social_neighbors.ts`,
-`character.ts` (swap/rename companion, visit privacy),
-`visits.ts` (visit sessions + co-op), `memories.ts`, `tasks.ts`.
-The `Line` column below is historical (from the old single file) — grep the
-action name inside its domain file.
+(`getUserId`, `ActionResult`) are in `actions/_shared.ts`. All actions return
+`{ error?: string }`. This table is not exhaustive and the `Line` column is
+historical — grep the action name.
 
 | Action | Line | Purpose |
 |---|---|---|
@@ -237,59 +208,43 @@ action name inside its domain file.
 | `incrementCounterHabitAction` | 290 | Increment counter-type habit |
 | `claimDailyCheckinAction` | 367 | Daily check-in bonus |
 | `buyFreezeAction` | 403 | Purchase streak freeze |
-| `buyItemAction` | 436 | Buy furniture/decoration |
-| `equipItemAction` | 492 | Equip/unequip item |
-| `feedPetAction` | 552 | Feed pet (grants pet_exp, restores satiety) |
-| `petInteractAction` | 651 | Pet/play/groom interaction (grants affection) |
-| `claimNeighborGiftAction` | 767 | Daily neighbor gift |
-| `buyConsumableAction` | 799 | Buy consumable items |
-| `startAdventureAction` | 847 | Start adventure |
-| `completeAdventureAction` | 880 | Complete adventure with choice A/B |
-| `logMoodAction` | 947 | Log daily mood + tags + reflection |
-| `completeBreathingAction` | 1080 | Complete breathing exercise |
-| `addFriendAction` | 1110 | Add friend by code |
 | `sendVibeAction` | 1145 | Send social vibe |
 | `claimVibeAction` | 1161 | Claim received vibe |
-| `getAiDiariesAction` | 1198 | Get AI-generated diaries |
 | `claimKeepsakeAction` | 1212 | Claim memory keepsake |
 | `setCharacterAction` | — | Swap companion character (refuses unavailable ones) |
 | `renameCharacterAction` | — | Rename companion (empty = back to default name) |
 | `setVisitPrivacyAction` | — | `friends` / `nobody` — who may drop by |
 | `startVisitAction` | — | Open a visit: `go_over` or `invite_over` |
 | `endVisitAction` | — | Close the visit the user is in, from either side |
-| `markVisitSeenAction` | — | Clear the host's "someone came over" badge |
 | `sendCoopAction` | — | Do a co-op action; actor is paid now, target on claim |
 | `claimCoopsAction` | — | Collect co-op rewards received while away |
 | `createTaskAction` | 1243 | Create new task |
 | `deleteTaskAction` | 1272 | Delete task |
 | `updateTaskDetailsAction` | 1288 | Update task title/notes/priority/etc |
-| `updateTaskStatusAction` | 1323 | Move task status (rewards focus_tokens + carrot on done) |
-| `buyFocusItemAction` | 1407 | Buy item with focus tokens |
+| `updateTaskStatusAction` | 1323 | Move task status (rewards focus_tokens on done) |
 
 ---
 
 ## Key TypeScript Types (in `lib/types.ts`)
 
 - **`DashboardData`**: Everything the home page needs (profile, habits, inventory, tasks, etc.)
-- **`ProfileSummary`**: User stats (coins, streak, petStage, petExp, satiety, affection, mood, focusTokens, adventure*, personality*)
+- **`ProfileSummary`**: User stats (coins, streak, petStage, affection, focusTokens, character, preferences)
 - **`Task`**: id, userId, title, notes, status, priority, assigneeType, focusDuration, deadline
 - **`HabitWithLog`**: Habit definition + today's completion state
-- **`InventorySummary`**: equippedItems, unlockedItems, consumables
+- **`InventorySummary`**: equippedItems, unlockedItems
 
 ---
 
 ## Conventions
 
 - **All user-facing strings go through next-intl** (`useTranslations`). Add the
-  key to **all three** `messages/*.json` files. Exception: the Settings →
-  Developer Tools panel is intentionally hardcoded Vietnamese.
+  key to **all three** `messages/*.json` files.
 - Server Actions return `{ error?: string }` and call `revalidatePath('/', 'layout')`.
 - Habit types: `boolean` (daily), `timer` (`config.target_time` in seconds),
   `counter` (`config.target_count`), `negative` (track bad habits).
 - Pet stage thresholds: `[0, 7, 21, 42, 70, 105, 120]` days of streak.
 - Pet evolution NEVER reverses. Use `ratchetStage()`.
-- Feeding gives `pet_exp` → `levelFromExp()` → room unlocks.
-- Tasks: completing a task awards `focus_duration` focus tokens + 1 carrot.
+- Tasks: completing a task awards `focus_duration` focus tokens.
 
 ## Don't waste tokens reading these
 

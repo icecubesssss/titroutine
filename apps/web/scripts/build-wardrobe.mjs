@@ -1,5 +1,5 @@
 // Builds the companion sprite sheets the app ships, from the raw art in
-// public/assets/characters/<id>/<action>.png:
+// art/characters/<id>/<action>.png:
 //   1. cleans each frame (checkerboard, frame numbers, grid lines, ghost halo)
 //   2. re-cuts frames so the character never drifts inside its cell
 //   3. writes one sheet per outfit to public/assets/characters/<id>/wear/
@@ -14,6 +14,7 @@ import sharp from "sharp";
 import { outfitFrames } from "./outfit-art.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
+const RAW = path.join(ROOT, "art/characters");
 const ART = path.join(ROOT, "public/assets/characters");
 const FW = 563; // logical frame, matches lib/characters.ts (563.2 × 768)
 const FH = 768;
@@ -257,7 +258,7 @@ function borrowLegs(px, head, donor, dHead, handsTo = 0) {
 }
 
 async function load(id, action) {
-  return sharp(path.join(ART, id, `${action}.png`)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  return sharp(path.join(RAW, id, `${action}.png`)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
 }
 
 const anchors = {};

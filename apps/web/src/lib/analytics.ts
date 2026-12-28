@@ -39,7 +39,6 @@ export interface WeekRecap {
 
 export interface AnalyticsData {
   totalCompletedAllTime: number;
-  totalExp: number;
   currentStreak: number;
   bestStreak: number;
   heatmapData: Record<string, number>; // "YYYY-MM-DD" -> count
@@ -69,9 +68,7 @@ export async function getAnalyticsData(): Promise<AnalyticsData | null> {
 
   const { data: profile } = await supabase
     .from("profiles")
-    // "EXP" now means the pet's nurture EXP (from feeding); habits no longer
-    // grant EXP so total_exp is frozen. Show the live pet_exp instead.
-    .select("timezone, pet_exp, current_streak")
+    .select("timezone, current_streak")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -272,7 +269,6 @@ export async function getAnalyticsData(): Promise<AnalyticsData | null> {
 
   return {
     totalCompletedAllTime: totalCompletedAllTime ?? 0,
-    totalExp: profile?.pet_exp ?? 0,
     currentStreak,
     bestStreak: Math.max(bestRun, currentStreak),
     heatmapData,

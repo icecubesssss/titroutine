@@ -5,7 +5,7 @@
 //
 // Sheet convention: logical frame 563.2 × 768, laid out left-to-right then
 // top-to-bottom. idle/working are 5 × 2, wave is 2 × 1. The shipped files are
-// `<id>/wear/<action>_<outfit>.webp`, generated from the raw `<id>/<action>.png`
+// `<id>/wear/<action>_<outfit>.webp`, generated from the raw `art/characters/<id>/<action>.png`
 // art by scripts/build-wardrobe.mjs (which also cleans and re-centres frames).
 // Duo sheets (two characters drawn in one image) set `duo: true` so the renderer
 // knows not to also draw a partner sprite next to it. None exist yet — co-op

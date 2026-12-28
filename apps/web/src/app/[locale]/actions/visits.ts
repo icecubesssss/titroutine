@@ -106,22 +106,6 @@ export async function endVisitAction(): Promise<ActionResult> {
   return {};
 }
 
-/** Clear the "someone came over" badge once the host has actually seen the room. */
-export async function markVisitSeenAction(sessionId: string): Promise<ActionResult> {
-  const { supabase, userId } = await getUserId();
-  if (!userId) return { error: "unauthorized" };
-
-  const { error } = await supabase
-    .from("visit_sessions")
-    .update({ seen_by_host: true })
-    .eq("id", sessionId)
-    .eq("host_id", userId);
-  if (error) return { error: error.message };
-
-  revalidatePath("/", "layout");
-  return {};
-}
-
 /**
  * Do something together with whoever is currently in the room. The actor's reward
  * lands immediately; the partner's waits as an unclaimed `coop_interactions` row

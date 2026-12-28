@@ -5,7 +5,6 @@ import { format, addDays, parseISO } from "date-fns";
 import {
   STREAK_FREEZE_COST,
   todayInTimezone,
-  currentSatiety,
 } from "@/lib/game";
 import { getUserId, type ActionResult } from "./_shared";
 
@@ -29,10 +28,8 @@ export async function updateTimezoneAction(timezone: string): Promise<ActionResu
 }
 
 /**
- * Bật/tắt Chế độ đi nghỉ (vacation mode). Khi bật: đóng băng độ no + streak.
- * Cả hai chiều đều "chốt sổ" trạng thái hiện tại: lưu satiety hiệu dụng rồi mới
- * dời mốc last_fed_date (nếu không, satiety sẽ hồi ngược về giá trị cũ), và kéo
- * last_active_date lên hôm qua để streak sống sót qua ranh giới chuyến nghỉ.
+ * Bật/tắt Chế độ đi nghỉ (vacation mode): đóng băng streak. Kéo last_active_date
+ * lên hôm qua ở cả hai chiều để streak sống sót qua ranh giới chuyến nghỉ.
  */
 export async function setVacationModeAction(enabled: boolean): Promise<ActionResult> {
   const { supabase, userId } = await getUserId();
@@ -40,7 +37,7 @@ export async function setVacationModeAction(enabled: boolean): Promise<ActionRes
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("timezone, satiety, last_fed_date, last_active_date")
+    .select("timezone, last_active_date")
     .eq("id", userId)
     .maybeSingle();
   if (profileError) return { error: profileError.message };
@@ -53,10 +50,6 @@ export async function setVacationModeAction(enabled: boolean): Promise<ActionRes
     vacation_mode: enabled,
     updated_at: new Date().toISOString(),
   };
-  if (profile?.last_fed_date && profile.last_fed_date < today) {
-    patch.satiety = currentSatiety(profile.satiety, profile.last_fed_date, today);
-    patch.last_fed_date = today;
-  }
   if (profile?.last_active_date && profile.last_active_date < yesterday) {
     patch.last_active_date = yesterday;
   }

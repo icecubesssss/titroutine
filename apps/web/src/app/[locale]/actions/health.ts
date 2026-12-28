@@ -8,7 +8,6 @@ import {
   todayInTimezone,
   evaluateFreezeMilestones,
 } from "@/lib/game";
-import { ENERGY_PER_HABIT } from "@/lib/cleaning";
 import type {
   ActivityLevel,
   CalorieEntryType,
@@ -17,7 +16,7 @@ import type {
   MealType,
   WeighInFrequency,
 } from "@/lib/health";
-import { getUserId, reconcileMemories, type ActionResult } from "./_shared";
+import { getUserId, type ActionResult } from "./_shared";
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const VALID_MEAL_TYPES: MealType[] = [
@@ -79,7 +78,7 @@ async function grantDailyHealthRewardIfEligible(
   const { data: profile } = await supabase
     .from("profiles")
     .select(
-      "coins, current_streak, last_active_date, pet_stage, streak_freezes, affection_level, adventure_energy, adventure_status, cleaning_energy, preferences"
+      "coins, current_streak, last_active_date, pet_stage, streak_freezes, affection_level, preferences"
     )
     .eq("id", userId)
     .single();
@@ -120,19 +119,14 @@ async function grantDailyHealthRewardIfEligible(
     streak_freezes: remainingFreezes,
     pet_stage: ratchetStage(profile?.pet_stage, newStreak),
     affection_level: Math.min(100, (profile?.affection_level ?? 50) + 3),
-    cleaning_energy: (profile?.cleaning_energy ?? 0) + ENERGY_PER_HABIT,
     updated_at: new Date().toISOString(),
   };
 
-  if (profile?.adventure_status === "idle") {
-    patch.adventure_energy = Math.min(30, (profile?.adventure_energy ?? 0) + 10);
-  }
   if (newPrefs) {
     patch.preferences = newPrefs;
   }
 
   await supabase.from("profiles").update(patch).eq("id", userId);
-  await reconcileMemories(supabase, userId, newStreak);
 
   return { coinsAwarded, newStreak };
 }
@@ -254,79 +248,6 @@ export async function saveHeightAction(
   return {};
 }
 
-export async function saveBodyProfileAction(input: {
-  heightCm?: number | null;
-  age?: number | null;
-  gender?: Gender | null;
-  activityLevel?: ActivityLevel;
-  goalMode?: GoalMode;
-  weighInFrequency?: WeighInFrequency;
-  dailyCalorieTarget?: number;
-}): Promise<ActionResult> {
-  const { supabase, userId } = await getUserId();
-  if (!userId) return { error: "unauthorized" };
-
-  const patch: Record<string, unknown> = {
-    updated_at: new Date().toISOString(),
-  };
-
-  if (input.heightCm !== undefined) {
-    const h = clampNullableNumber(input.heightCm, 80, 250, 1);
-    if (input.heightCm !== null && h === null) {
-      return { error: "Chiều cao phải nằm trong khoảng 80–250 cm." };
-    }
-    patch.height_cm = h;
-  }
-  if (input.age !== undefined) {
-    patch.age = clampNullableNumber(input.age, 10, 120, 0);
-  }
-  if (input.gender !== undefined) {
-    patch.gender =
-      input.gender === "male" || input.gender === "female" ? input.gender : null;
-  }
-  if (input.activityLevel && VALID_ACTIVITY_LEVELS.includes(input.activityLevel)) {
-    patch.activity_level = input.activityLevel;
-  }
-  if (input.goalMode && VALID_GOAL_MODES.includes(input.goalMode)) {
-    patch.goal_mode = input.goalMode;
-  }
-  if (
-    input.weighInFrequency &&
-    VALID_WEIGH_IN_FREQUENCIES.includes(input.weighInFrequency)
-  ) {
-    patch.weigh_in_frequency = input.weighInFrequency;
-  }
-  if (input.dailyCalorieTarget !== undefined) {
-    patch.daily_calorie_target = Math.max(
-      800,
-      Math.min(8000, Math.round(Number(input.dailyCalorieTarget) || 2000))
-    );
-  }
-
-  const { data: existing } = await supabase
-    .from("health_goals")
-    .select("user_id")
-    .eq("user_id", userId)
-    .maybeSingle();
-
-  if (existing) {
-    const { error } = await supabase
-      .from("health_goals")
-      .update(patch)
-      .eq("user_id", userId);
-    if (error) return { error: error.message };
-  } else {
-    const { error } = await supabase.from("health_goals").insert({
-      user_id: userId,
-      ...patch,
-    });
-    if (error) return { error: error.message };
-  }
-
-  revalidatePath("/", "layout");
-  return {};
-}
-
 export interface LogWeightResult extends ActionResult {
   coinsAwarded?: number;
   logId?: string;
@@ -421,181 +342,3 @@ export async function deleteWeightLogAction(
   return {};
 }
 
-export interface AddCalorieLogResult extends ActionResult {
-  coinsAwarded?: number;
-  logId?: string;
-  savedFoodId?: string;
-}
-
-export async function addCalorieLogAction(input: {
-  name: string;
-  calories: number;
-  entryType: CalorieEntryType;
-  mealType: MealType;
-  date?: string;
-  proteinG?: number | null;
-  carbsG?: number | null;
-  fatG?: number | null;
-  sodiumMg?: number | null;
-  sugarG?: number | null;
-  saveFood?: boolean;
-  emoji?: string;
-  savedFoodId?: string;
-}): Promise<AddCalorieLogResult> {
-  const { supabase, userId } = await getUserId();
-  if (!userId) return { error: "unauthorized" };
-
-  const name = (input.name || "").trim().slice(0, 120);
-  if (!name) return { error: "Vui lòng nhập tên món ăn hoặc hoạt động." };
-
-  const calories = Math.round(Number(input.calories));
-  if (!Number.isFinite(calories) || calories <= 0 || calories > 10000) {
-    return { error: "Số calories phải từ 1 đến 10.000 kcal." };
-  }
-
-  const entryType: CalorieEntryType =
-    input.entryType === "burn" ? "burn" : "intake";
-  const mealType: MealType =
-    entryType === "burn"
-      ? "exercise"
-      : VALID_MEAL_TYPES.includes(input.mealType)
-      ? input.mealType
-      : "other";
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("timezone")
-    .eq("id", userId)
-    .single();
-  const today = todayInTimezone(profile?.timezone || "Asia/Ho_Chi_Minh");
-  const date = sanitizeDate(input.date, today);
-
-  const reward = await grantDailyHealthRewardIfEligible(
-    supabase,
-    userId,
-    today,
-    date
-  );
-
-  const proteinG =
-    entryType === "intake"
-      ? clampNullableNumber(input.proteinG, 0, 500, 1)
-      : null;
-  const carbsG =
-    entryType === "intake"
-      ? clampNullableNumber(input.carbsG, 0, 1000, 1)
-      : null;
-  const fatG =
-    entryType === "intake"
-      ? clampNullableNumber(input.fatG, 0, 300, 1)
-      : null;
-  const sodiumMg =
-    entryType === "intake"
-      ? clampNullableNumber(input.sodiumMg, 0, 50000, 0)
-      : null;
-  const sugarG =
-    entryType === "intake"
-      ? clampNullableNumber(input.sugarG, 0, 1000, 1)
-      : null;
-
-  const { data: inserted, error } = await supabase
-    .from("calorie_logs")
-    .insert({
-      user_id: userId,
-      date,
-      entry_type: entryType,
-      meal_type: mealType,
-      name,
-      calories,
-      protein_g: proteinG,
-      carbs_g: carbsG,
-      fat_g: fatG,
-      sodium_mg: sodiumMg,
-      sugar_g: sugarG,
-      coins_awarded: reward.coinsAwarded,
-    })
-    .select("id")
-    .single();
-
-  if (error) return { error: error.message };
-
-  let savedFoodId: string | undefined;
-  if (entryType === "intake" && input.saveFood) {
-    const savedMealType = mealType === "exercise" ? "other" : mealType;
-    const emoji = (input.emoji || "🍽️").trim().slice(0, 8) || "🍽️";
-    const { data: savedRow } = await supabase
-      .from("saved_foods")
-      .insert({
-        user_id: userId,
-        name,
-        emoji,
-        meal_type: savedMealType,
-        calories,
-        protein_g: proteinG,
-        carbs_g: carbsG,
-        fat_g: fatG,
-        sodium_mg: sodiumMg,
-        sugar_g: sugarG,
-      })
-      .select("id")
-      .single();
-    savedFoodId = savedRow?.id as string | undefined;
-  } else if (entryType === "intake" && input.savedFoodId) {
-    const { data: existing } = await supabase
-      .from("saved_foods")
-      .select("use_count")
-      .eq("id", input.savedFoodId)
-      .eq("user_id", userId)
-      .maybeSingle();
-    if (existing) {
-      await supabase
-        .from("saved_foods")
-        .update({ use_count: (Number(existing.use_count) || 0) + 1 })
-        .eq("id", input.savedFoodId)
-        .eq("user_id", userId);
-    }
-  }
-
-  revalidatePath("/", "layout");
-  return {
-    coinsAwarded: reward.coinsAwarded,
-    logId: inserted?.id as string | undefined,
-    savedFoodId,
-  };
-}
-
-export async function deleteSavedFoodAction(
-  savedFoodId: string
-): Promise<ActionResult> {
-  const { supabase, userId } = await getUserId();
-  if (!userId) return { error: "unauthorized" };
-
-  const { error } = await supabase
-    .from("saved_foods")
-    .delete()
-    .eq("id", savedFoodId)
-    .eq("user_id", userId);
-
-  if (error) return { error: error.message };
-
-  revalidatePath("/", "layout");
-  return {};
-}
-
-export async function deleteCalorieLogAction(
-  logId: string
-): Promise<ActionResult> {
-  const { supabase, userId } = await getUserId();
-  if (!userId) return { error: "unauthorized" };
-
-  const { error } = await supabase
-    .from("calorie_logs")
-    .delete()
-    .eq("id", logId)
-    .eq("user_id", userId);
-
-  if (error) return { error: error.message };
-
-  revalidatePath("/", "layout");
-  return {};
-}

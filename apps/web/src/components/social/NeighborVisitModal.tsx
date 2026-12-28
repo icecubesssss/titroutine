@@ -223,9 +223,6 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
                       <Flame size={13} className="text-amber-500" />
                       Chuỗi {neighborData.profile.currentStreak} ngày
                     </span>
-                    <span className="bg-white/90 text-emerald-800 border border-emerald-300 font-bold px-2.5 py-1 rounded-full shadow-sm">
-                      Cấp {neighborData.profile.petLevel}
-                    </span>
                     <span className="bg-white/90 text-rose-800 border border-rose-300 font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shadow-sm">
                       <Heart size={13} className="text-rose-500 fill-rose-500" />
                       Thân thiết {neighborData.profile.affection}%

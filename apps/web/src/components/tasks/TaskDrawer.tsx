@@ -416,7 +416,7 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
                 Phần thưởng hoàn thành
               </h5>
               <p className="text-[11px] font-semibold text-amber-900/70 mt-0.5 leading-snug">
-                Nhận ngay <strong className="text-amber-800">+{focusDuration} Focus Tokens</strong> để mua sắm đồ tập trung &amp; <strong className="text-amber-800">+1 Cà rốt 🥕</strong> cho tủ đồ thỏ cưng!
+                Nhận ngay <strong className="text-amber-800">+{focusDuration} Focus Tokens</strong> để mua sắm đồ tập trung!
               </p>
             </div>
           </div>

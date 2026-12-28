@@ -41,14 +41,6 @@ interface SettingsModalProps {
   username?: string | null;
   currentTheme?: "neutral" | "matcha" | "ube";
   onThemeChange?: (theme: "neutral" | "matcha" | "ube") => void;
-  devStageOverride?: number | null;
-  setDevStageOverride?: (stage: number | null) => void;
-  devStreakOverride?: number | null;
-  setDevStreakOverride?: (streak: number | null) => void;
-  devLevelOverride?: number | null;
-  setDevLevelOverride?: (level: number | null) => void;
-  devSatietyOverride?: number | null;
-  setDevSatietyOverride?: (satiety: number | null) => void;
   vacationMode?: boolean;
   onVacationChange?: (enabled: boolean) => void;
   /** Companion character currently in use. */
@@ -72,14 +64,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   username,
   currentTheme = "neutral",
   onThemeChange,
-  devStageOverride = null,
-  setDevStageOverride,
-  devStreakOverride = null,
-  setDevStreakOverride,
-  devLevelOverride = null,
-  setDevLevelOverride,
-  devSatietyOverride = null,
-  setDevSatietyOverride,
   vacationMode = false,
   onVacationChange,
   characterId = DEFAULT_CHARACTER_ID,
@@ -656,123 +640,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <LogOut size={18} /> {t("signOut")}
             </button>
           </div>
-
-          {/* Developer Tools */}
-          {setDevStageOverride && setDevStreakOverride && (
-            <div className="space-y-4 pt-6 border-t-2 border-dashed border-gray-100">
-              <h3 className="font-bold text-red-500 flex items-center gap-2 uppercase tracking-wider text-sm">
-                🛠️ Developer Tools (Thử nghiệm)
-              </h3>
-              <div className="p-4 bg-red-50/50 rounded-2xl border-2 border-red-100 space-y-4">
-                {/* Streak Override */}
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-gray-600 block">
-                    Giả lập số ngày Streak ({devStreakOverride !== null ? devStreakOverride : report.streak} ngày):
-                  </label>
-                  <input
-                    type="range"
-                    min="0"
-                    max="1050"
-                    aria-label="Giả lập số ngày Streak"
-                    title="Giả lập số ngày Streak"
-                    value={devStreakOverride !== null ? devStreakOverride : report.streak}
-                    onChange={(e) => setDevStreakOverride(parseInt(e.target.value))}
-                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-red-500"
-                  />
-                  <div className="flex justify-between text-[10px] text-gray-400 font-bold">
-                    <span>0 ngày</span>
-                    <span>1000+ ngày</span>
-                  </div>
-                </div>
-
-                {/* Stage Override */}
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-gray-600 block">
-                    Ép buộc chọn Stage (Bỏ qua Streak):
-                  </label>
-                  <select
-                    aria-label="Ép buộc chọn Stage"
-                    title="Ép buộc chọn Stage"
-                    value={devStageOverride === null ? "auto" : devStageOverride.toString()}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setDevStageOverride(val === "auto" ? null : parseInt(val));
-                    }}
-                    className="w-full p-2 bg-white border-2 border-gray-200 rounded-xl focus:border-red-400 focus:outline-none text-sm font-medium"
-                  >
-                    <option value="auto">Mặc định (Theo Streak)</option>
-                    <option value="0">Stage 0: Trứng (Egg)</option>
-                    <option value="1">Stage 1: Thỏ con (Baby)</option>
-                    <option value="2">Stage 2: Thỏ nhỡ (Young)</option>
-                    <option value="3">Stage 3: Thỏ tâm linh (Spirit)</option>
-                    <option value="4">Stage 4: Bé tai thỏ (Child)</option>
-                    <option value="5">Stage 5: Thiếu nữ tai thỏ (Teen)</option>
-                    <option value="6">Stage 6: Cô gái tai thỏ (Woman)</option>
-                  </select>
-                </div>
-
-                {/* Pet nurture level override (previews room unlocks) */}
-                {setDevLevelOverride && (
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold text-gray-600 block">
-                      Giả lập Cấp độ nuôi ({devLevelOverride !== null ? devLevelOverride : "auto"}) — mở khoá phòng:
-                    </label>
-                    <input
-                      type="range"
-                      min="1"
-                      max="12"
-                      aria-label="Giả lập Cấp độ nuôi"
-                      title="Giả lập Cấp độ nuôi"
-                      value={devLevelOverride !== null ? devLevelOverride : 1}
-                      onChange={(e) => setDevLevelOverride(parseInt(e.target.value))}
-                      className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-purple-500"
-                    />
-                    <div className="flex justify-between text-[10px] text-gray-400 font-bold">
-                      <span>Lv1 (Phòng riêng)</span>
-                      <span>Lv11+ (Đủ 5 phòng)</span>
-                    </div>
-                  </div>
-                )}
-
-                {/* Satiety override (previews mood: đói → buồn) */}
-                {setDevSatietyOverride && (
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold text-gray-600 block">
-                      Giả lập thanh No ({devSatietyOverride !== null ? devSatietyOverride : "auto"}):
-                    </label>
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
-                      aria-label="Giả lập thanh No"
-                      title="Giả lập thanh No"
-                      value={devSatietyOverride !== null ? devSatietyOverride : 100}
-                      onChange={(e) => setDevSatietyOverride(parseInt(e.target.value))}
-                      className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-orange-500"
-                    />
-                    <div className="flex justify-between text-[10px] text-gray-400 font-bold">
-                      <span>0 (Đói → buồn)</span>
-                      <span>100 (No)</span>
-                    </div>
-                  </div>
-                )}
-
-                {/* Reset button */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDevStageOverride(null);
-                    setDevStreakOverride(null);
-                    setDevLevelOverride?.(null);
-                    setDevSatietyOverride?.(null);
-                  }}
-                  className="w-full py-1.5 rounded-xl border border-red-200 bg-white font-bold text-red-500 text-xs hover:bg-red-50 transition-colors"
-                >
-                  Xóa bỏ bộ nhớ giả lập (Reset)
-                </button>
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </ModalShell>

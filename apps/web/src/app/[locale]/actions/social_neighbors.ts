@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getUserId, type ActionResult } from "./_shared";
 import { format, addDays, parseISO } from "date-fns";
-import { levelFromExp, effectiveStreak, todayInTimezone } from "@/lib/game";
+import { effectiveStreak, todayInTimezone } from "@/lib/game";
 import { calculateStreak } from "@/lib/data";
 import { characterDisplayName, getCharacter } from "@/lib/characters";
 import type { NeighborSummary, NeighborData, Task, HabitWithLog, HabitFrequency } from "@/lib/types";
@@ -41,7 +41,7 @@ export async function getNeighborsListAction(): Promise<{ error?: string; neighb
   // Fetch all other registered user profiles directly as neighbors
   const { data: profiles, error } = await supabase
     .from("profiles")
-    .select(`id, username, pet_stage, pet_exp, character_id, character_name, ${STREAK_COLUMNS}`)
+    .select(`id, username, pet_stage, character_id, character_name, ${STREAK_COLUMNS}`)
     .neq("id", userId);
 
   let neighbors: NeighborSummary[] = [];
@@ -51,7 +51,6 @@ export async function getNeighborsListAction(): Promise<{ error?: string; neighb
       id: p.id,
       username: p.username || "Hàng xóm",
       petStage: p.pet_stage ?? 0,
-      petLevel: levelFromExp(p.pet_exp ?? 0),
       currentStreak: neighborStreak(p),
       characterId: getCharacter(p.character_id).id,
       characterName: characterDisplayName(p.character_id, p.character_name),
@@ -62,9 +61,9 @@ export async function getNeighborsListAction(): Promise<{ error?: string; neighb
   // Fallback: If still empty (e.g. single-user environment), provide friendly NPC neighbors
   if (neighbors.length === 0) {
     neighbors = [
-      { id: "mochi", username: "Mochi 🍡", petStage: 2, petLevel: 5, currentStreak: 7, characterId: "pandagirl", characterName: "Mochi 🍡" },
-      { id: "biscuit", username: "Biscuit 🍪", petStage: 6, petLevel: 12, currentStreak: 21, characterId: "tigerboy", characterName: "Biscuit 🍪" },
-      { id: "luna", username: "Luna 🌙", petStage: 3, petLevel: 8, currentStreak: 14, characterId: "pandagirl", characterName: "Luna 🌙" },
+      { id: "mochi", username: "Mochi 🍡", petStage: 2, currentStreak: 7, characterId: "pandagirl", characterName: "Mochi 🍡" },
+      { id: "biscuit", username: "Biscuit 🍪", petStage: 6, currentStreak: 21, characterId: "tigerboy", characterName: "Biscuit 🍪" },
+      { id: "luna", username: "Luna 🌙", petStage: 3, currentStreak: 14, characterId: "pandagirl", characterName: "Luna 🌙" },
     ];
   }
 
@@ -82,7 +81,7 @@ export async function getNeighborDataAction(neighborId: string): Promise<{ error
   if (neighborId === "mochi" || neighborId === "biscuit" || neighborId === "luna") {
     const npcConfigs: Record<string, NeighborData> = {
       mochi: {
-        profile: { id: "mochi", username: "Mochi 🍡", petStage: 2, petLevel: 5, currentStreak: 7, affection: 85, characterId: "pandagirl", characterName: "Mochi 🍡" },
+        profile: { id: "mochi", username: "Mochi 🍡", petStage: 2, currentStreak: 7, affection: 85, characterId: "pandagirl", characterName: "Mochi 🍡" },
         equippedItems: {},
         publicTasks: [
           { id: "mochi_t1", userId: "mochi", title: "🧘‍♀️ Tập yoga 15 phút buổi sáng", notes: "", status: "todo", priority: "medium", assigneeType: "self", focusDuration: 15, isPrivate: false, deadline: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
@@ -95,7 +94,7 @@ export async function getNeighborDataAction(neighborId: string): Promise<{ error
         ]
       },
       biscuit: {
-        profile: { id: "biscuit", username: "Biscuit 🍪", petStage: 6, petLevel: 12, currentStreak: 21, affection: 90, characterId: "tigerboy", characterName: "Biscuit 🍪" },
+        profile: { id: "biscuit", username: "Biscuit 🍪", petStage: 6, currentStreak: 21, affection: 90, characterId: "tigerboy", characterName: "Biscuit 🍪" },
         equippedItems: {},
         publicTasks: [
           { id: "biscuit_t1", userId: "biscuit", title: "📐 Giải 5 bài tập Toán Cao Cấp", notes: "", status: "in_progress", priority: "high", assigneeType: "self", focusDuration: 45, isPrivate: false, deadline: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
@@ -108,7 +107,7 @@ export async function getNeighborDataAction(neighborId: string): Promise<{ error
         ]
       },
       luna: {
-        profile: { id: "luna", username: "Luna 🌙", petStage: 3, petLevel: 8, currentStreak: 14, affection: 75, characterId: "pandagirl", characterName: "Luna 🌙" },
+        profile: { id: "luna", username: "Luna 🌙", petStage: 3, currentStreak: 14, affection: 75, characterId: "pandagirl", characterName: "Luna 🌙" },
         equippedItems: {},
         publicTasks: [
           { id: "luna_t1", userId: "luna", title: "🎨 Vẽ phác thảo tranh phong cảnh", notes: "", status: "todo", priority: "medium", assigneeType: "self", focusDuration: 30, isPrivate: false, deadline: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
@@ -125,7 +124,7 @@ export async function getNeighborDataAction(neighborId: string): Promise<{ error
   // Profile summary
   const { data: profile, error: pError } = await supabase
     .from("profiles")
-    .select(`id, username, pet_stage, pet_exp, affection_level, character_id, character_name, ${STREAK_COLUMNS}`)
+    .select(`id, username, pet_stage, affection_level, character_id, character_name, ${STREAK_COLUMNS}`)
     .eq("id", neighborId)
     .maybeSingle();
 
@@ -218,7 +217,6 @@ export async function getNeighborDataAction(neighborId: string): Promise<{ error
       id: profile.id,
       username: profile.username || "Neighbor",
       petStage: profile.pet_stage ?? 0,
-      petLevel: levelFromExp(profile.pet_exp ?? 0),
       currentStreak: neighborStreak(profile),
       affection: profile.affection_level ?? 0,
       characterId: getCharacter(profile.character_id).id,

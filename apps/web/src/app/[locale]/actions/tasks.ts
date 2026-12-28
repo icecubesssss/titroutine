@@ -119,7 +119,7 @@ export async function updateTaskStatusAction(
 
   // If transitioning to "done" for the first time in this change
   if (status === "done" && oldStatus !== "done") {
-    // 1. Reward Focus Tokens and check overdue penalty in profiles
+    // Reward Focus Tokens and check overdue penalty in profiles
     const { data: profile } = await supabase
       .from("profiles")
       .select("focus_tokens, affection_level")
@@ -151,21 +151,6 @@ export async function updateTaskStatusAction(
         .eq("id", userId);
     }
 
-    // 2. Add carrot to inventory consumables
-    const { data: inventory } = await supabase
-      .from("inventory")
-      .select("consumables")
-      .eq("user_id", userId)
-      .maybeSingle();
-
-    const consumables = (inventory?.consumables as Record<string, number>) || {};
-    const newCarrotCount = (consumables["carrot"] ?? 0) + 1; // reward 1 carrot
-    const updatedConsumables = { ...consumables, carrot: newCarrotCount };
-
-    await supabase
-      .from("inventory")
-      .update({ consumables: updatedConsumables })
-      .eq("user_id", userId);
   }
 
   revalidatePath("/", "layout");

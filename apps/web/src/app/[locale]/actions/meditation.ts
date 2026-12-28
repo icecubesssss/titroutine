@@ -8,8 +8,7 @@ import {
   todayInTimezone,
   evaluateFreezeMilestones,
 } from "@/lib/game";
-import { ENERGY_PER_HABIT } from "@/lib/cleaning";
-import { getUserId, reconcileMemories, type ActionResult } from "./_shared";
+import { getUserId, type ActionResult } from "./_shared";
 
 const MAX_DAILY_REWARDED_SESSIONS = 2;
 const MIN_REWARD_DURATION_SECONDS = 60;
@@ -45,7 +44,7 @@ export async function completeMeditationSessionAction(input: {
   const { data: profile } = await supabase
     .from("profiles")
     .select(
-      "timezone, coins, current_streak, last_active_date, pet_stage, streak_freezes, affection_level, adventure_energy, adventure_status, cleaning_energy, preferences"
+      "timezone, coins, current_streak, last_active_date, pet_stage, streak_freezes, affection_level, preferences"
     )
     .eq("id", userId)
     .single();
@@ -127,19 +126,14 @@ export async function completeMeditationSessionAction(input: {
       streak_freezes: remainingFreezes,
       pet_stage: ratchetStage(profile?.pet_stage, newStreak),
       affection_level: Math.min(100, (profile?.affection_level ?? 50) + 5),
-      cleaning_energy: (profile?.cleaning_energy ?? 0) + ENERGY_PER_HABIT,
       updated_at: new Date().toISOString(),
     };
 
-    if (profile?.adventure_status === "idle") {
-      patch.adventure_energy = Math.min(30, (profile?.adventure_energy ?? 0) + 10);
-    }
     if (newPrefs) {
       patch.preferences = newPrefs;
     }
 
     await supabase.from("profiles").update(patch).eq("id", userId);
-    await reconcileMemories(supabase, userId, newStreak);
   }
 
   revalidatePath("/", "layout");

@@ -8,10 +8,9 @@ import {
   todayInTimezone,
   evaluateFreezeMilestones,
 } from "@/lib/game";
-import { ENERGY_PER_HABIT } from "@/lib/cleaning";
 import { sanitizeFrequency } from "@/lib/habit_schedule";
 import type { HabitType } from "@/lib/types";
-import { getUserId, reconcileMemories, type ActionResult } from "./_shared";
+import { getUserId, type ActionResult } from "./_shared";
 
 export async function addHabitAction(input: {
   title: string;
@@ -145,7 +144,7 @@ export async function toggleHabitAction(input: {
   const [{ data: profile, error: profileError }, { data: habitData }] = await Promise.all([
     supabase
       .from("profiles")
-      .select("timezone, coins, total_exp, current_streak, last_active_date, streak_freezes, last_checkin_date, pet_stage, adventure_energy, adventure_status, cleaning_energy, preferences")
+      .select("timezone, coins, total_exp, current_streak, last_active_date, streak_freezes, last_checkin_date, pet_stage, preferences")
       .eq("id", userId)
       .maybeSingle(),
     supabase.from("habits").select("type").eq("id", input.habitId).single(),
@@ -225,27 +224,8 @@ export async function toggleHabitAction(input: {
     }
   }
 
-  // Tích lũy năng lượng thám hiểm: Mỗi habit thường hoàn thành +10 (tối đa 30) khi pet đang ở nhà
-  let adventureEnergy = profile?.adventure_energy ?? 0;
-  if (targetDate === today && !isNegative) {
-    if (willComplete && profile?.adventure_status === "idle") {
-      adventureEnergy = Math.min(30, adventureEnergy + 10);
-    } else if (!willComplete && profile?.adventure_status === "idle") {
-      adventureEnergy = Math.max(0, adventureEnergy - 10);
-    }
-  }
-
-  // Năng lượng dọn dẹp (Habit-Rabbit style): chỉ hôm nay, habit thường; bỏ tick
-  // thì rút lại để không farm bằng cách tick/bỏ tick liên tục.
-  let cleaningEnergy = profile?.cleaning_energy ?? 0;
-  if (targetDate === today && !isNegative) {
-    cleaningEnergy = Math.max(0, cleaningEnergy + (willComplete ? ENERGY_PER_HABIT : -ENERGY_PER_HABIT));
-  }
-
   const patch: Record<string, unknown> = {
     coins,
-    adventure_energy: adventureEnergy,
-    cleaning_energy: cleaningEnergy,
     // Evolution never reverses: a broken streak keeps the stage already reached.
     pet_stage: targetDate === today ? ratchetStage(profile?.pet_stage, newStreak) : profile?.pet_stage,
     updated_at: new Date().toISOString(),
@@ -297,7 +277,6 @@ export async function toggleHabitAction(input: {
     .eq("id", userId);
   if (updateError) return { error: updateError.message };
 
-  if (willComplete) await reconcileMemories(supabase, userId, newStreak);
 
   revalidatePath("/", "layout");
   return {};
@@ -359,7 +338,7 @@ export async function incrementCounterHabitAction(input: {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("timezone, coins, total_exp, current_streak, last_active_date, streak_freezes, pet_stage, adventure_energy, adventure_status, cleaning_energy, preferences")
+    .select("timezone, coins, total_exp, current_streak, last_active_date, streak_freezes, pet_stage, preferences")
     .eq("id", userId)
     .maybeSingle();
 
@@ -411,19 +390,12 @@ export async function incrementCounterHabitAction(input: {
       updatedFreezes += freezeReward.freezesGranted;
     }
 
-    let adventureEnergy = profile?.adventure_energy ?? 0;
-    if (profile?.adventure_status === "idle") {
-      adventureEnergy = Math.min(30, adventureEnergy + 10);
-    }
-
     const updatePayload: Record<string, unknown> = {
       coins,
       current_streak: streakResult.newStreak,
       streak_freezes: updatedFreezes,
       pet_stage: ratchetStage(profile?.pet_stage, streakResult.newStreak),
       last_active_date: today,
-      adventure_energy: adventureEnergy,
-      cleaning_energy: (profile?.cleaning_energy ?? 0) + ENERGY_PER_HABIT,
       updated_at: new Date().toISOString(),
     };
 
@@ -436,7 +408,6 @@ export async function incrementCounterHabitAction(input: {
 
     await supabase.from("profiles").update(updatePayload).eq("id", userId);
 
-    await reconcileMemories(supabase, userId, streakResult.newStreak);
   }
 
   revalidatePath("/", "layout");

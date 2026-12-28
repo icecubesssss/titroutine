@@ -7,15 +7,7 @@ import {
   ratchetStage,
   effectiveStreak,
   todayInTimezone,
-  currentSatiety,
-  levelFromExp,
-  expToNextLevel,
-  moodFromStats,
-  NEGLECT_PENALTY_COINS,
-  NEGLECT_PENALTY_AFFECTION,
 } from "./game";
-import { unlockedRooms, allRoomsUnlocked } from "./rooms";
-import { eligibleMemoryKeys } from "./memories";
 import { WHATS_NEW_VERSION } from "./announcements";
 import { characterDisplayName, getCharacter } from "./characters";
 import { isCoopKind } from "./coop";
@@ -109,7 +101,7 @@ export async function getDashboard(targetDateStr?: string): Promise<DashboardDat
   const { data: profile } = await supabase
     .from("profiles")
     .select(
-      "username, timezone, coins, current_streak, total_exp, pet_stage, last_checkin_date, streak_freezes, pet_exp, satiety, last_fed_date, last_active_date, affection_level, last_neighbor_gift_date, personality_curiosity, personality_compassion, personality_resilience, personality_energy, pet_likes, pet_dislikes, adventure_energy, adventure_status, adventure_start_at, adventure_story_id, focus_tokens, cleaning_energy, cleaned_spots, vacation_mode, last_neglect_date, character_id, character_name, visit_privacy, badge_milestone_seen"
+      "username, timezone, coins, current_streak, pet_stage, last_checkin_date, streak_freezes, last_active_date, affection_level, focus_tokens, vacation_mode, character_id, character_name, visit_privacy, badge_milestone_seen"
     )
     .eq("id", user.id)
     .maybeSingle();
@@ -118,7 +110,6 @@ export async function getDashboard(targetDateStr?: string): Promise<DashboardDat
   const today = todayInTimezone(timezone);
   const targetDate = targetDateStr || today;
   const isToday = targetDate === today;
-  const totalExp = profile?.total_exp ?? 0;
   // Vacation keeps the gap closed (the anchor is bumped below), so it never breaks.
   const { streak: currentStreak, freezesPending: streakFreezesPending } = effectiveStreak(
     profile?.current_streak ?? 0,
@@ -127,52 +118,14 @@ export async function getDashboard(targetDateStr?: string): Promise<DashboardDat
     profile?.streak_freezes ?? 0
   );
 
-  // Nurture axis (feeding) — independent from the streak-driven appearance stage.
-  const petExp = profile?.pet_exp ?? 0;
-  const petLevel = levelFromExp(petExp);
-  const petLevelProgress = expToNextLevel(petExp).ratio;
-  // ── Vacation mode / neglect consequence (Habit-Rabbit health loop) ────────
-  // Vacation: freeze the pet lazily by persisting the effective satiety and
-  // bumping the decay/streak anchors forward — no cron needed, the first load
-  // after (or during) the trip repairs everything before anything is computed.
+  // Vacation: pull the streak anchor forward lazily — no cron needed, the first
+  // load after (or during) the trip closes the gap. Never moves it backwards past
+  // a completion that already happened today.
   const vacationMode = Boolean(profile?.vacation_mode);
-  const satiety = currentSatiety(profile?.satiety, profile?.last_fed_date ?? null, today);
-  let coinsBalance = profile?.coins ?? 0;
-  let affection = profile?.affection_level ?? 0;
-
-  if (profile && vacationMode) {
-    const yesterday = format(addDays(parseISO(today), -1), "yyyy-MM-dd");
-    const freezePatch: Record<string, unknown> = {};
-    if (!profile.last_fed_date || profile.last_fed_date < today) {
-      freezePatch.satiety = satiety; // persist the already-decayed value first
-      freezePatch.last_fed_date = today;
-    }
-    // Keep the streak gap closed, but never move the anchor backwards past a
-    // completion that already happened today.
-    if (profile.last_active_date && profile.last_active_date < yesterday) {
-      freezePatch.last_active_date = yesterday;
-    }
-    if (Object.keys(freezePatch).length > 0) {
-      await supabase.from("profiles").update(freezePatch).eq("id", user.id);
-    }
-  } else if (
-    profile &&
-    profile.last_fed_date && // brand-new users (never fed) are exempt
-    satiety <= 0 &&
-    profile.last_neglect_date !== today
-  ) {
-    // Starving pet: gentle once-per-day penalty. Streak/stage/rooms untouched.
-    coinsBalance = Math.max(0, coinsBalance - NEGLECT_PENALTY_COINS);
-    affection = Math.max(0, affection - NEGLECT_PENALTY_AFFECTION);
-    await supabase
-      .from("profiles")
-      .update({ coins: coinsBalance, affection_level: affection, last_neglect_date: today })
-      .eq("id", user.id);
+  const yesterday = format(addDays(parseISO(today), -1), "yyyy-MM-dd");
+  if (vacationMode && profile?.last_active_date && profile.last_active_date < yesterday) {
+    await supabase.from("profiles").update({ last_active_date: yesterday }).eq("id", user.id);
   }
-
-  const mood = moodFromStats(satiety, affection);
-  const rooms = unlockedRooms(petLevel);
-  const roomsAllUnlocked = allRoomsUnlocked(petLevel);
 
   const targetDateObj = parseISO(targetDate);
   const weekStart = startOfWeek(targetDateObj, { weekStartsOn: 1 });
@@ -182,7 +135,6 @@ export async function getDashboard(targetDateStr?: string): Promise<DashboardDat
     { data: habitRows },
     { data: logRows },
     { data: inventoryData },
-    { data: memoryRows },
     { data: vibeRows },
     { data: beanRows },
     { data: taskRows },
@@ -210,13 +162,9 @@ export async function getDashboard(targetDateStr?: string): Promise<DashboardDat
       .lte("date", weekDates[6]),
     supabase
       .from("inventory")
-      .select("equipped_items, unlocked_items, consumables, decor_positions")
+      .select("equipped_items, unlocked_items")
       .eq("user_id", user.id)
       .maybeSingle(),
-    supabase
-      .from("memories")
-      .select("memory_key")
-      .eq("user_id", user.id),
     supabase
       .from("social_vibes")
       .select("id, sender_id, vibe_type, profiles!social_vibes_sender_id_fkey(username)")
@@ -365,33 +313,12 @@ export async function getDashboard(targetDateStr?: string): Promise<DashboardDat
     }
   }
 
-  // Grant a starter kit ONLY to genuinely new users (never fed before).
-  // Users who consumed all items must buy more from the Shop.
-  let consumables = (inventoryData?.consumables as Record<string, number>) || {};
-  const totalConsumables = Object.keys(consumables).reduce((acc, key) => acc + (consumables[key] || 0), 0);
-  if (totalConsumables === 0 && !profile?.last_fed_date) {
-    const starterKit = {
-      carrot: 3,
-      cake: 0,
-      feast: 0,
-      toy_ball: 2,
-      toy_bear: 0,
-    };
-    consumables = starterKit;
-
-    // Await the write: feed/play/buy actions validate counts against the DB,
-    // so a fire-and-forget grant lets a brand-new user see 3 carrots yet get
-    // "out of food" (or have the kit overwritten by a purchase) on first use.
-    if (inventoryData) {
-      await supabase
-        .from("inventory")
-        .update({ consumables: starterKit })
-        .eq("user_id", user.id);
-    } else {
-      await supabase
-        .from("inventory")
-        .insert({ user_id: user.id, consumables: starterKit, equipped_items: {}, unlocked_items: [] });
-    }
+  // The signup trigger creates this row; repair accounts that somehow lack it, so
+  // purchases (which update it) have something to write to.
+  if (!inventoryData) {
+    await supabase
+      .from("inventory")
+      .upsert({ user_id: user.id }, { onConflict: "user_id", ignoreDuplicates: true });
   }
 
   // Map mood logs by date
@@ -403,15 +330,6 @@ export async function getDashboard(targetDateStr?: string): Promise<DashboardDat
       note: row.note || null
     };
   }
-
-  // Persisted keepsakes plus anything the *current* streak earns right now, so a
-  // memory shows the moment it's reached even before the next mutation writes it.
-  const unlockedMemories = Array.from(
-    new Set([
-      ...((memoryRows ?? []) as { memory_key: string }[]).map((m) => m.memory_key),
-      ...eligibleMemoryKeys(currentStreak),
-    ])
-  );
 
   const logByHabit = new Map<string, LogRow>();
   const weeklyLogsByHabit = new Map<string, Record<string, boolean>>();
@@ -499,39 +417,18 @@ export async function getDashboard(targetDateStr?: string): Promise<DashboardDat
   return {
     profile: {
       id: user.id,
-      coins: coinsBalance,
+      coins: profile?.coins ?? 0,
       currentStreak,
       // Stage = highest reached. The streak sets a floor; the stored value can be
       // higher because evolution never reverses (see ratchetStage in game.ts).
       petStage: ratchetStage(profile?.pet_stage, currentStreak),
-      totalExp,
       timezone,
       username,
       lastCheckinDate: profile?.last_checkin_date ?? null,
       streakFreezes: profile?.streak_freezes ?? 0,
       streakFreezesPending,
-      petExp,
-      petLevel,
-      petLevelProgress,
-      satiety,
-      affection,
-      mood,
-      unlockedRooms: rooms,
-      allRoomsUnlocked: roomsAllUnlocked,
-      canClaimNeighborGift: roomsAllUnlocked && profile?.last_neighbor_gift_date !== today,
-      personalityCuriosity: profile?.personality_curiosity ?? 10,
-      personalityCompassion: profile?.personality_compassion ?? 10,
-      personalityResilience: profile?.personality_resilience ?? 10,
-      personalityEnergy: profile?.personality_energy ?? 10,
-      petLikes: profile?.pet_likes ?? [],
-      petDislikes: profile?.pet_dislikes ?? [],
-      adventureEnergy: profile?.adventure_energy ?? 0,
-      adventureStatus: (profile?.adventure_status as "idle" | "adventuring" | "returned") ?? "idle",
-      adventureStartAt: profile?.adventure_start_at ?? null,
-      adventureStoryId: profile?.adventure_story_id ?? null,
+      affection: profile?.affection_level ?? 0,
       focusTokens: profile?.focus_tokens ?? 0,
-      cleaningEnergy: profile?.cleaning_energy ?? 0,
-      cleanedSpots: (profile?.cleaned_spots as Record<string, boolean>) ?? {},
       vacationMode,
       characterId: getCharacter(profile?.character_id).id,
       characterName: characterDisplayName(profile?.character_id, profile?.character_name),
@@ -555,10 +452,7 @@ export async function getDashboard(targetDateStr?: string): Promise<DashboardDat
     inventory: {
       equippedItems: (inventoryData?.equipped_items as Record<string, string>) || {},
       unlockedItems: (inventoryData?.unlocked_items as string[]) || [],
-      consumables,
-      decorPositions: (inventoryData?.decor_positions as Record<string, { x: number; y: number }>) || {},
     },
-    unlockedMemories,
     habits,
     today,
     currentDate: targetDate,

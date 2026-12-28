@@ -34,6 +34,7 @@ import {
 } from "@/app/[locale]/actions";
 import type { DashboardData, HabitWithLog, UserPreferences } from "@/lib/types";
 import { CharacterCompanion } from "@/components/pet/CharacterCompanion";
+import { wearShopKey, wornFrom, type Worn } from "@/lib/wardrobe";
 import { hasSheet } from "@/lib/characters";
 import { usePandaAction } from "@/components/home/hooks/usePandaAction";
 import { MinimalCozyRoom } from "@/components/room/MinimalCozyRoom";
@@ -76,6 +77,7 @@ export function HomeView({ data }: { data: DashboardData }) {
   const [focusTokens, setFocusTokens] = useState(data.profile.focusTokens ?? 0);
   const [streakFreezes, setStreakFreezes] = useState(data.profile.streakFreezes ?? 0);
   const [unlockedItems, setUnlockedItems] = useState(data.inventory.unlockedItems ?? []);
+  const [worn, setWorn] = useState<Worn>(() => wornFrom(data.inventory.equippedItems));
   const [vacationMode, setVacationMode] = useState(data.profile.vacationMode ?? false);
   const [badges, setBadges] = useState(data.badges);
   const [isPomodoroOpen, setIsPomodoroOpen] = useState(false);
@@ -88,6 +90,7 @@ export function HomeView({ data }: { data: DashboardData }) {
     setFocusTokens(data.profile.focusTokens ?? 0);
     setStreakFreezes(data.profile.streakFreezes ?? 0);
     setUnlockedItems(data.inventory.unlockedItems ?? []);
+    setWorn(wornFrom(data.inventory.equippedItems));
     setVacationMode(data.profile.vacationMode ?? false);
     setBadges(data.badges);
   }, [data]);
@@ -875,6 +878,7 @@ export function HomeView({ data }: { data: DashboardData }) {
                   <CharacterCompanion
                     characterId={data.profile.characterId}
                     action={COOP_KINDS[activeCoop].action}
+                    worn={worn}
                   />
                 </div>
               ) : (
@@ -918,6 +922,7 @@ export function HomeView({ data }: { data: DashboardData }) {
                                 (isWorking ? "working" : "idle")
                               }
                               flipX={companionFacingLeft}
+                              worn={worn}
                             />
                           </>
                         );
@@ -936,6 +941,7 @@ export function HomeView({ data }: { data: DashboardData }) {
                       <CharacterCompanion
                         characterId={visit.partner.characterId}
                         action={partnerCoopAction ?? "idle"}
+                        worn={visit.partner.worn}
                         flipX
                       />
                     </div>
@@ -1101,6 +1107,20 @@ export function HomeView({ data }: { data: DashboardData }) {
         focusTokens={focusTokens}
         streakFreezes={streakFreezes}
         unlockedItems={unlockedItems}
+        characterId={data.profile.characterId}
+        worn={worn}
+        onBuyWearableOptimistic={(item) => {
+          setCoins((c) => Math.max(0, c - item.price));
+          setUnlockedItems((prev) => [...prev, wearShopKey(item.id)]);
+          setWorn((prev) => ({ ...prev, [item.slot]: item.id }));
+        }}
+        onWearOptimistic={(slot, id) => setWorn((prev) => ({ ...prev, [slot]: id ?? undefined }))}
+        onWardrobeRollback={(previous, refund) => {
+          setWorn(previous);
+          if (!refund) return;
+          setCoins((c) => c + refund.price);
+          setUnlockedItems((prev) => prev.filter((id) => id !== wearShopKey(refund.id)));
+        }}
         currentStreak={data.profile.currentStreak}
         ownedBadgeKeys={badges.map((b) => b.key)}
         onBuyFocusUnlockOptimistic={(shopKey, price) => {

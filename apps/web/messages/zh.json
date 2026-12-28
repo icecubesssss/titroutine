@@ -288,7 +288,8 @@
     "item_object_basket_blankets_name": "毛毯篮",
     "item_object_basket_blankets_desc": "装满卷好的马卡龙色毛毯的编织收纳篮。",
     "item_object_desk_organizer_name": "桌面收纳盒",
-    "item_object_desk_organizer_desc": "装着彩色笔记本和笔的可爱桌面收纳盒。"
+    "item_object_desk_organizer_desc": "装着彩色笔记本和笔的可爱桌面收纳盒。",
+    "tabWardrobe": "衣橱"
   },
   "Memory": {
     "title": "回忆相册",
@@ -810,5 +811,45 @@
       "failed": "绘制失败，请稍后再试。",
       "copy": "浏览器不允许复制提示词。"
     }
+  },
+  "Wardrobe": {
+    "slot_outfit": "套装",
+    "slot_head": "头饰",
+    "slot_face": "面部",
+    "slot_neck": "颈饰",
+    "buy": "购买并穿上",
+    "resetTry": "恢复原来的搭配",
+    "hint": "点一下即可试穿，购买时才会花金币。",
+    "wearing": "穿戴中",
+    "trying": "试穿中",
+    "needMore": "还差 {count} 金币",
+    "original": "原装",
+    "none": "不佩戴",
+    "saveFailed": "保存失败，请重试",
+    "item_mint": "薄荷",
+    "item_sakura": "樱花",
+    "item_ocean": "海洋",
+    "item_choco": "巧克力",
+    "item_lavender": "薰衣草",
+    "item_strawberry": "草莓",
+    "item_galaxy": "银河",
+    "item_bow": "粉色蝴蝶结",
+    "item_beret": "贝雷帽",
+    "item_flower_crown": "花环",
+    "item_santa_hat": "圣诞帽",
+    "item_headphones": "耳机",
+    "item_crown": "皇冠",
+    "item_blush": "腮红",
+    "item_sunglasses": "墨镜",
+    "item_heart_glasses": "爱心眼镜",
+    "item_bow_tie": "领结",
+    "item_bell": "猫铃铛",
+    "item_scarf": "羊毛围巾",
+    "item_pearls": "珍珠项链",
+    "item_aodai": "奥黛",
+    "item_party": "晚宴礼服",
+    "item_school": "校服",
+    "item_knit": "爱心毛衣",
+    "item_pajama": "睡衣"
   }
 }

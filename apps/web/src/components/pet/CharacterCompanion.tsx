@@ -8,6 +8,9 @@ import {
   type CharacterAction,
   type CharacterId,
 } from "@/lib/characters";
+import { HEAD_ANCHORS, OUTFIT_ANCHORS } from "@/lib/wardrobeAnchors";
+import type { Worn } from "@/lib/wardrobe";
+import { CharacterAccessories } from "./CharacterAccessories";
 
 export interface CharacterCompanionProps {
   /** Which character to draw. Unknown values fall back to the default character. */
@@ -21,6 +24,8 @@ export interface CharacterCompanionProps {
   fps?: number;
   /** Freeze on the first frame (useful for static previews). */
   paused?: boolean;
+  /** Clothes and accessories (see lib/wardrobe.ts). */
+  worn?: Worn;
 }
 
 /**
@@ -36,6 +41,7 @@ export const CharacterCompanion: React.FC<CharacterCompanionProps> = ({
   flipX = false,
   fps,
   paused = false,
+  worn,
 }) => {
   const [currentFrame, setCurrentFrame] = useState(0);
 
@@ -63,7 +69,12 @@ export const CharacterCompanion: React.FC<CharacterCompanionProps> = ({
   const character = getCharacter(characterId);
   const effectiveScale = scale ?? (sheet.duo ? character.duoScale : character.defaultScale);
 
+  const spriteUrl = sheet.outfitUrl && worn?.outfit ? sheet.outfitUrl(worn.outfit) : sheet.spriteUrl;
+
   const frame = currentFrame % totalFrames;
+  const { characterId: drawnId, resolvedAction } = resolved;
+  const anchor = (OUTFIT_ANCHORS[drawnId][worn?.outfit ?? ""]?.[resolvedAction] ??
+    HEAD_ANCHORS[drawnId][resolvedAction])?.[frame];
   const col = frame % sheet.cols;
   const row = Math.floor(frame / sheet.cols);
 
@@ -90,12 +101,19 @@ export const CharacterCompanion: React.FC<CharacterCompanionProps> = ({
       <div
         className="w-full h-full bg-no-repeat"
         style={{
-          backgroundImage: `url('${sheet.spriteUrl}')`,
+          backgroundImage: `url('${spriteUrl}')`,
           backgroundPosition: `${posX}px ${posY}px`,
           backgroundSize: `${scaledSheetWidth}px ${scaledSheetHeight}px`,
-          imageRendering: "crisp-edges",
         }}
       />
+      {worn && anchor && (
+        <CharacterAccessories
+          worn={worn}
+          anchor={anchor}
+          frameWidth={sheet.frameWidth}
+          frameHeight={sheet.frameHeight}
+        />
+      )}
     </div>
   );
 };

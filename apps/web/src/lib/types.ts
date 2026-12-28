@@ -1,3 +1,4 @@
+import type { Worn } from "./wardrobe";
 import type { PetMood } from "./game";
 import type { RoomId } from "./rooms";
 import type { CharacterId } from "./characters";
@@ -127,6 +128,8 @@ export interface VisitParticipant {
   username: string | null;
   characterId: CharacterId;
   characterName: string;
+  /** Clothes the companion has on. */
+  worn: Worn;
 }
 
 /**

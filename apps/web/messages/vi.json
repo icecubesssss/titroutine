@@ -288,7 +288,8 @@
     "badge_badge_streak_120_desc": "120 ngày streak — huyền thoại thực sự!",
     "notEnough": "Không đủ xu rồi 🥲",
     "buyFailed": "Mua thất bại, thử lại nhé",
-    "equipFailed": "Trang bị thất bại, thử lại nhé"
+    "equipFailed": "Trang bị thất bại, thử lại nhé",
+    "tabWardrobe": "Tủ đồ"
   },
   "Memory": {
     "title": "Sổ Tay Kỷ Niệm",
@@ -810,5 +811,45 @@
       "failed": "Chưa vẽ được, bạn thử lại sau nhé.",
       "copy": "Trình duyệt không cho chép prompt."
     }
+  },
+  "Wardrobe": {
+    "slot_outfit": "Bộ đồ",
+    "slot_head": "Mũ & tóc",
+    "slot_face": "Mặt",
+    "slot_neck": "Cổ",
+    "buy": "Mua & mặc",
+    "resetTry": "Thôi, mặc lại như cũ",
+    "hint": "Chạm vào món bất kỳ để mặc thử, chưa ưng thì chưa mất xu.",
+    "wearing": "Đang mặc",
+    "trying": "Đang thử",
+    "needMore": "Thiếu {count} xu",
+    "original": "Đồ gốc",
+    "none": "Không đeo",
+    "saveFailed": "Chưa lưu được, thử lại nhé",
+    "item_mint": "Bạc Hà",
+    "item_sakura": "Anh Đào",
+    "item_ocean": "Biển Xanh",
+    "item_choco": "Sô-cô-la",
+    "item_lavender": "Oải Hương",
+    "item_strawberry": "Dâu Tây",
+    "item_galaxy": "Dải Ngân Hà",
+    "item_bow": "Nơ Hồng",
+    "item_beret": "Mũ Nồi",
+    "item_flower_crown": "Vòng Hoa",
+    "item_santa_hat": "Mũ Noel",
+    "item_headphones": "Tai Nghe",
+    "item_crown": "Vương Miện",
+    "item_blush": "Má Hồng",
+    "item_sunglasses": "Kính Râm",
+    "item_heart_glasses": "Kính Trái Tim",
+    "item_bow_tie": "Nơ Cổ",
+    "item_bell": "Chuông Mèo",
+    "item_scarf": "Khăn Len",
+    "item_pearls": "Chuỗi Ngọc Trai",
+    "item_aodai": "Áo Dài",
+    "item_party": "Dạ Tiệc",
+    "item_school": "Đồng Phục",
+    "item_knit": "Áo Len Tim",
+    "item_pajama": "Đồ Ngủ"
   }
 }

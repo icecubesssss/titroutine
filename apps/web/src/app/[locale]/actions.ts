@@ -5,6 +5,7 @@ export * from "./actions/profile";
 export * from "./actions/character";
 export * from "./actions/habits";
 export * from "./actions/shop";
+export * from "./actions/wardrobe";
 export * from "./actions/social";
 export * from "./actions/social_neighbors";
 export * from "./actions/visits";

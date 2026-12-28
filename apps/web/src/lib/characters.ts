@@ -3,12 +3,10 @@
 // dropping sheets into `public/assets/characters/<id>/` and adding one entry to
 // CHARACTERS; no component needs to change, and the user can swap with one tap.
 //
-// Sheet convention: transparent PNG, frame height 768, laid out left-to-right
-// then top-to-bottom. Frame WIDTH varies by art batch, so every sheet declares
-// its own grid rather than assuming one:
-//   Panda Girl idle/working  563.2 × 768 · 5 × 2 · sheet 2816 × 1536
-//   Tiger Boy idle           550.4 × 768 · 5 × 2 · sheet 2752 × 1536
-//   wave (both characters)     550 × 768 · 2 × 1 · sheet 1100 × 768
+// Sheet convention: logical frame 563.2 × 768, laid out left-to-right then
+// top-to-bottom. idle/working are 5 × 2, wave is 2 × 1. The shipped files are
+// `<id>/wear/<action>_<outfit>.webp`, generated from the raw `<id>/<action>.png`
+// art by scripts/build-wardrobe.mjs (which also cleans and re-centres frames).
 // Duo sheets (two characters drawn in one image) set `duo: true` so the renderer
 // knows not to also draw a partner sprite next to it. None exist yet — co-op
 // falls back to both companions playing a solo action in sync (see lib/coop.ts).
@@ -42,6 +40,8 @@ export type CharacterAction =
 
 export interface SpriteSheetConfig {
   spriteUrl: string;
+  /** The same sheet in another outfit (an "outfit" id from lib/wardrobe.ts). */
+  outfitUrl?: (outfit: string) => string;
   frameWidth: number;
   frameHeight: number;
   cols: number;
@@ -81,21 +81,20 @@ const SHEET_H = 1536;
 const COLS = 5;
 const ROWS = 2;
 const FRAME_H = SHEET_H / ROWS; // 768
-/** Panda Girl's original batch: 2816 wide over 5 columns. */
 const FRAME_W = 2816 / COLS; // 563.2
-/** Tiger Boy's batch came out 2752 wide over the same 5 columns. */
-const TIGER_FRAME_W = 2752 / COLS; // 550.4
-/** The wave sheets were cut to a flat 550 per frame, 2 frames on one row. */
-const WAVE_FRAME_W = 550;
 
-/** Build a standard-geometry sheet config from a character folder + file name. */
+const wearUrl = (id: CharacterId, action: CharacterAction, outfit: string) =>
+  `/assets/characters/${id}/wear/${action}_${outfit}.webp`;
+
+/** Build a standard-geometry sheet config from a character folder + action name. */
 function sheet(
   characterId: CharacterId,
-  file: string,
+  action: CharacterAction,
   overrides: Partial<SpriteSheetConfig> = {}
 ): SpriteSheetConfig {
   return {
-    spriteUrl: `/assets/characters/${characterId}/${file}`,
+    spriteUrl: wearUrl(characterId, action, "base"),
+    outfitUrl: (outfit) => wearUrl(characterId, action, outfit),
     frameWidth: FRAME_W,
     frameHeight: FRAME_H,
     cols: COLS,
@@ -107,8 +106,7 @@ function sheet(
 
 /** A two-frame wave loop (arm raised → arm down), cut from the greeting art. */
 function waveSheet(characterId: CharacterId): SpriteSheetConfig {
-  return sheet(characterId, "wave.png", {
-    frameWidth: WAVE_FRAME_W,
+  return sheet(characterId, "wave", {
     cols: 2,
     rows: 1,
     totalFrames: 2,
@@ -126,16 +124,16 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     available: true,
     fallbackAction: "idle",
     actions: {
-      idle: sheet("pandagirl", "idle.png"),
-      working: sheet("pandagirl", "working.png"),
+      idle: sheet("pandagirl", "idle"),
+      working: sheet("pandagirl", "working"),
       wave: waveSheet("pandagirl"),
       // Sheets still to be drawn (see the asset list). Uncomment as they land:
-      // walk: sheet("pandagirl", "walk_side.png"),
-      // sit: sheet("pandagirl", "sit_floor.png"),
-      // duo_sleep: sheet("pandagirl", "duo_sleep.png", { duo: true, fps: 4 }),
-      // duo_hug: sheet("pandagirl", "duo_hug.png", { duo: true }),
-      // duo_kiss: sheet("pandagirl", "duo_kiss.png", { duo: true }),
-      // duo_hold_hands: sheet("pandagirl", "duo_hold_hands.png", { duo: true }),
+      // walk: sheet("pandagirl", "walk_side"),
+      // sit: sheet("pandagirl", "sit_floor"),
+      // duo_sleep: sheet("pandagirl", "duo_sleep", { duo: true, fps: 4 }),
+      // duo_hug: sheet("pandagirl", "duo_hug", { duo: true }),
+      // duo_kiss: sheet("pandagirl", "duo_kiss", { duo: true }),
+      // duo_hold_hands: sheet("pandagirl", "duo_hold_hands", { duo: true }),
     },
   },
   tigerboy: {
@@ -147,8 +145,8 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     available: true,
     fallbackAction: "idle",
     actions: {
-      idle: sheet("tigerboy", "idle.png", { frameWidth: TIGER_FRAME_W }),
-      working: sheet("tigerboy", "working.png"),
+      idle: sheet("tigerboy", "idle"),
+      working: sheet("tigerboy", "working"),
       wave: waveSheet("tigerboy"),
     },
   },
@@ -181,18 +179,19 @@ export function hasSheet(id: string | null | undefined, action: CharacterAction)
 export function resolveSheet(
   id: string | null | undefined,
   action: CharacterAction
-): { sheet: SpriteSheetConfig; resolvedAction: CharacterAction } | null {
+): { sheet: SpriteSheetConfig; characterId: CharacterId; resolvedAction: CharacterAction } | null {
   const character = getCharacter(id);
   const direct = character.actions[action];
-  if (direct) return { sheet: direct, resolvedAction: action };
+  if (direct) return { sheet: direct, characterId: character.id, resolvedAction: action };
 
   const fallback = character.actions[character.fallbackAction];
-  if (fallback) return { sheet: fallback, resolvedAction: character.fallbackAction };
+  if (fallback) return { sheet: fallback, characterId: character.id, resolvedAction: character.fallbackAction };
 
   // Character has no drawn sheets at all (e.g. Tiger Boy before its assets land).
   const base = CHARACTERS[DEFAULT_CHARACTER_ID];
-  const baseSheet = base.actions[action] ?? base.actions[base.fallbackAction];
-  return baseSheet ? { sheet: baseSheet, resolvedAction: base.fallbackAction } : null;
+  const baseAction = base.actions[action] ? action : base.fallbackAction;
+  const baseSheet = base.actions[baseAction];
+  return baseSheet ? { sheet: baseSheet, characterId: base.id, resolvedAction: baseAction } : null;
 }
 
 /** The companion's display name: the user's custom name, else the default. */

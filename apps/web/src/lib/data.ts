@@ -1,3 +1,4 @@
+import { wornFrom } from "./wardrobe";
 import "server-only";
 
 import { createClient } from "@/utils/supabase/server";
@@ -286,10 +287,14 @@ export async function getDashboard(targetDateStr?: string): Promise<DashboardDat
   // all point at profiles), which is far easier to get wrong.
   let activeVisit: ActiveVisit | null = null;
   if (visitRow) {
-    const { data: participantRows } = await supabase
-      .from("profiles")
-      .select("id, username, character_id, character_name")
-      .in("id", [visitRow.visitor_id, visitRow.host_id]);
+    const participantIds = [visitRow.visitor_id, visitRow.host_id];
+    const [{ data: participantRows }, { data: clothesRows }] = await Promise.all([
+      supabase
+        .from("profiles")
+        .select("id, username, character_id, character_name")
+        .in("id", participantIds),
+      supabase.from("inventory").select("user_id, equipped_items").in("user_id", participantIds),
+    ]);
 
     const toParticipant = (id: string): VisitParticipant => {
       const row = (participantRows ?? []).find((p) => p.id === id);
@@ -298,6 +303,7 @@ export async function getDashboard(targetDateStr?: string): Promise<DashboardDat
         username: row?.username ?? null,
         characterId: getCharacter(row?.character_id).id,
         characterName: characterDisplayName(row?.character_id, row?.character_name),
+        worn: wornFrom((clothesRows ?? []).find((c) => c.user_id === id)?.equipped_items),
       };
     };
 
@@ -326,9 +332,9 @@ export async function getDashboard(targetDateStr?: string): Promise<DashboardDat
         const mode = npcVisit.mode;
 
         const npcProfiles: Record<string, VisitParticipant> = {
-          mochi: { id: "mochi", username: "Mochi 🍡", characterId: "pandagirl", characterName: "Mochi 🍡" },
-          biscuit: { id: "biscuit", username: "Biscuit 🍪", characterId: "tigerboy", characterName: "Biscuit 🍪" },
-          luna: { id: "luna", username: "Luna 🌙", characterId: "pandagirl", characterName: "Luna 🌙" },
+          mochi: { id: "mochi", username: "Mochi 🍡", characterId: "pandagirl", characterName: "Mochi 🍡", worn: {} },
+          biscuit: { id: "biscuit", username: "Biscuit 🍪", characterId: "tigerboy", characterName: "Biscuit 🍪", worn: {} },
+          luna: { id: "luna", username: "Luna 🌙", characterId: "pandagirl", characterName: "Luna 🌙", worn: {} },
         };
 
         const npcParticipant = npcProfiles[npcId] || npcProfiles.mochi;
@@ -337,6 +343,7 @@ export async function getDashboard(targetDateStr?: string): Promise<DashboardDat
           username: profile?.username ?? "Tôi",
           characterId: getCharacter(profile?.character_id).id,
           characterName: characterDisplayName(profile?.character_id, profile?.character_name),
+          worn: wornFrom(inventoryData?.equipped_items),
         };
 
         const isHost = mode === "invite_over";

@@ -12,6 +12,7 @@ import {
 } from "@/app/[locale]/actions";
 import { NeighborTaskCard } from "@/components/tasks/NeighborTaskCard";
 import { CharacterCompanion } from "@/components/pet/CharacterCompanion";
+import { wornFrom } from "@/lib/wardrobe";
 
 interface NeighborVisitModalProps {
   isOpen: boolean;
@@ -235,6 +236,7 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
                     <CharacterCompanion
                       characterId={neighborData.profile.characterId}
                       action="idle"
+                      worn={wornFrom(neighborData.equippedItems)}
                     />
                   </div>
                   <span className="mt-1 text-[11px] font-bold text-stone-600">

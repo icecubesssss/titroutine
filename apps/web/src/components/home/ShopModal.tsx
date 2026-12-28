@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useTransition, useEffect, useRef } from "react";
-import { X, CheckCircle, Lock, Sparkles, Volume2, Square, Snowflake, Award } from "lucide-react";
+import { X, CheckCircle, Lock, Sparkles, Volume2, Square, Snowflake, Award, Shirt } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
@@ -24,6 +24,8 @@ import {
   buyFocusUnlockAction,
   buyFreezeAction,
 } from "@/app/[locale]/actions";
+import type { Wearable, WearSlot, WearableId, Worn } from "@/lib/wardrobe";
+import { WardrobeTab } from "./WardrobeTab";
 
 export interface ShopModalProps {
   isOpen: boolean;
@@ -32,6 +34,13 @@ export interface ShopModalProps {
   focusTokens?: number;
   streakFreezes?: number;
   unlockedItems: string[];
+  /** The companion being dressed, and what it has on right now. */
+  characterId: string;
+  worn: Worn;
+  onBuyWearableOptimistic: (item: Wearable) => void;
+  onWearOptimistic: (slot: WearSlot, id: WearableId | null) => void;
+  /** Undo an optimistic wardrobe change. `refund` is set when a purchase failed. */
+  onWardrobeRollback: (worn: Worn, refund?: Wearable) => void;
   /** Current streak, gates which badges can be bought. */
   currentStreak?: number;
   /** Badge keys already purchased (see lib/badges.ts). */
@@ -52,6 +61,11 @@ export const ShopModal: React.FC<ShopModalProps> = ({
   focusTokens = 0,
   streakFreezes = 0,
   unlockedItems,
+  characterId,
+  worn,
+  onBuyWearableOptimistic,
+  onWearOptimistic,
+  onWardrobeRollback,
   currentStreak = 0,
   ownedBadgeKeys = [],
   onBuyFocusUnlockOptimistic,
@@ -63,7 +77,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
   onApplyPomodoroTheme,
 }) => {
   const t = useTranslations("Shop");
-  const [activeTab, setActiveTab] = useState<"focus" | "habits">("focus");
+  const [activeTab, setActiveTab] = useState<"wardrobe" | "focus" | "habits">("wardrobe");
   const [, startTransition] = useTransition();
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -247,6 +261,20 @@ export const ShopModal: React.FC<ShopModalProps> = ({
         <div className="flex px-6 pt-3 gap-5 border-b border-stone-100 bg-white shadow-sm overflow-x-auto">
           <button
             type="button"
+            onClick={() => {
+              stopSoundPreview();
+              setActiveTab("wardrobe");
+            }}
+            className={`pb-2.5 px-1 font-bold text-sm flex items-center gap-1.5 border-b-4 transition-colors shrink-0 ${
+              activeTab === "wardrobe"
+                ? "border-orange-500 text-orange-600"
+                : "border-transparent text-stone-400 hover:text-stone-600"
+            }`}
+          >
+            <Shirt size={15} /> {t("tabWardrobe")}
+          </button>
+          <button
+            type="button"
             onClick={() => setActiveTab("focus")}
             className={`pb-2.5 px-1 font-bold text-sm flex items-center gap-1.5 border-b-4 transition-colors shrink-0 ${
               activeTab === "focus"
@@ -278,6 +306,18 @@ export const ShopModal: React.FC<ShopModalProps> = ({
             <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-600">
               {error}
             </div>
+          )}
+
+          {activeTab === "wardrobe" && (
+            <WardrobeTab
+              characterId={characterId}
+              worn={worn}
+              coins={coins}
+              unlockedItems={unlockedItems}
+              onBuyOptimistic={onBuyWearableOptimistic}
+              onWearOptimistic={onWearOptimistic}
+              onRollback={onWardrobeRollback}
+            />
           )}
 
           {activeTab === "focus" && (

@@ -288,7 +288,8 @@
     "badge_badge_streak_120_desc": "A true 120-day streak legend!",
     "notEnough": "Not enough coins 🥲",
     "buyFailed": "Purchase failed, please try again",
-    "equipFailed": "Equip failed, please try again"
+    "equipFailed": "Equip failed, please try again",
+    "tabWardrobe": "Wardrobe"
   },
   "Memory": {
     "title": "Memory Album",
@@ -810,5 +811,45 @@
       "failed": "Couldn't draw it. Please try again later.",
       "copy": "The browser blocked copying the prompt."
     }
+  },
+  "Wardrobe": {
+    "slot_outfit": "Outfits",
+    "slot_head": "Headwear",
+    "slot_face": "Face",
+    "slot_neck": "Neck",
+    "buy": "Buy & wear",
+    "resetTry": "Back to my look",
+    "hint": "Tap anything to try it on. Coins are only spent when you buy.",
+    "wearing": "Wearing",
+    "trying": "Trying on",
+    "needMore": "{count} coins short",
+    "original": "Original",
+    "none": "Nothing",
+    "saveFailed": "Couldn't save that, please try again",
+    "item_mint": "Mint",
+    "item_sakura": "Cherry Blossom",
+    "item_ocean": "Ocean",
+    "item_choco": "Chocolate",
+    "item_lavender": "Lavender",
+    "item_strawberry": "Strawberry",
+    "item_galaxy": "Galaxy",
+    "item_bow": "Pink Bow",
+    "item_beret": "Beret",
+    "item_flower_crown": "Flower Crown",
+    "item_santa_hat": "Santa Hat",
+    "item_headphones": "Headphones",
+    "item_crown": "Crown",
+    "item_blush": "Rosy Cheeks",
+    "item_sunglasses": "Sunglasses",
+    "item_heart_glasses": "Heart Glasses",
+    "item_bow_tie": "Bow Tie",
+    "item_bell": "Cat Bell",
+    "item_scarf": "Wool Scarf",
+    "item_pearls": "Pearl Necklace",
+    "item_aodai": "Ao Dai",
+    "item_party": "Party Night",
+    "item_school": "School Uniform",
+    "item_knit": "Heart Sweater",
+    "item_pajama": "Pajamas"
   }
 }

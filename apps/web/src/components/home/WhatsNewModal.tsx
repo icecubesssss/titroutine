@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
@@ -13,11 +13,17 @@ interface WhatsNewModalProps {
   onClose: () => void;
 }
 
+const noSubscription = () => () => {};
+
 /** One-time "what's new" popup listing the latest batch of changes. */
 export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ isOpen, onClose }) => {
   const t = useTranslations("WhatsNew");
 
-  if (!isOpen) return null;
+  // Often open on the very first render, and the server has no document.body to
+  // render into: wait until we are in the browser.
+  const isInBrowser = useSyncExternalStore(noSubscription, () => true, () => false);
+
+  if (!isOpen || !isInBrowser) return null;
 
   return createPortal(
     <ModalShell className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200" onClose={onClose} label={t("title")}>

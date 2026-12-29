@@ -5,7 +5,7 @@
 // When a feature's behaviour changes, update its guide text in the same change.
 
 export const GUIDES = {
-  home: { emoji: "🏠", steps: ["✅", "🐾", "☰", "🍅"] },
+  home: { emoji: "🏠", steps: ["✅", "🐾", "🧭", "🍅"] },
   habits: { emoji: "🌱", steps: ["➕", "✅", "⋯", "🚫"] },
   streak: { emoji: "🔥", steps: ["🔥", "❄️", "🎁", "🏖️"] },
   tasks: { emoji: "📋", steps: ["➕", "👉", "🍅", "🎯"] },

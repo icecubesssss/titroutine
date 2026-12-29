@@ -98,7 +98,7 @@ export async function updateTaskStatusAction(
   // Fetch the existing task to verify status change
   const { data: task, error: fetchTaskErr } = await supabase
     .from("tasks")
-    .select("status, focus_duration, deadline")
+    .select("status, focus_duration, deadline, updated_at")
     .eq("id", taskId)
     .eq("user_id", userId)
     .maybeSingle();
@@ -150,7 +150,24 @@ export async function updateTaskStatusAction(
         })
         .eq("id", userId);
     }
-
+  } else if (oldStatus === "done" && status !== "done") {
+    // Un-ticking takes back exactly what ticking gave, so a mis-tap costs nothing
+    // and ticking twice earns nothing.
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("focus_tokens, affection_level")
+      .eq("id", userId)
+      .maybeSingle();
+    if (profile) {
+      const wasLate = task.deadline && new Date(task.deadline) < new Date(task.updated_at);
+      await supabase
+        .from("profiles")
+        .update({
+          focus_tokens: Math.max(0, (profile.focus_tokens ?? 0) - (task.focus_duration ?? 25)),
+          affection_level: Math.min(100, (profile.affection_level ?? 0) + (wasLate ? 5 : 0)),
+        })
+        .eq("id", userId);
+    }
   }
 
   revalidatePath("/", "layout");

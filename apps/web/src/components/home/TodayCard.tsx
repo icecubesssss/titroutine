@@ -7,7 +7,7 @@ import type { HabitWithLog } from "@/lib/types";
 
 /**
  * Phones only: today's progress and the next habit, on top of the room, so the
- * main job of the app is one tap away instead of hidden behind the ☰ menu.
+ * main job of the app is one tap away instead of hidden behind a menu.
  */
 export function TodayCard({
   habits,

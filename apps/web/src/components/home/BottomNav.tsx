@@ -1,59 +1,62 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Home, ListTodo, ShoppingBag, BarChart3, Settings, type LucideIcon } from "lucide-react";
+import { Home, LayoutGrid, ListTodo, Sprout, type LucideIcon } from "lucide-react";
+
+export type PhoneScreen = "home" | "habits" | "tasks";
 
 /**
- * The app's single bottom navigation. Home is the pet + habits screen (always the
- * active base); the other four launch their module (shop / collection / stats /
- * settings). Keeping every destination here lets the header stay clean — one clear
- * place for navigation, so the header can be just streak + coins.
- *
- * Uses one consistent lucide icon set (unified weight/size) rather than the old mix
- * of coloured emoji/icons.
+ * Phone navigation: the three places used every day, and "More" for the rest
+ * (see MoreSheet). Keep it at four.
  */
 export function BottomNav({
-  activeTab = "habits",
-  onHome,
-  onTasks,
-  onShop,
-  onAnalytics,
-  onSettings,
+  screen,
+  isMoreOpen,
+  hasNews,
+  onSelect,
+  onMore,
 }: {
-  activeTab?: "habits" | "tasks";
-  onHome: () => void;
-  onTasks: () => void;
-  onShop: () => void;
-  onAnalytics: () => void;
-  onSettings: () => void;
+  screen: PhoneScreen;
+  isMoreOpen: boolean;
+  /** Something new behind "More" (a badge that can be bought). */
+  hasNews: boolean;
+  onSelect: (screen: PhoneScreen) => void;
+  onMore: () => void;
 }) {
   const t = useTranslations("Home");
-
-  const items: { key: string; label: string; Icon: LucideIcon; onClick: () => void; active?: boolean }[] = [
-    { key: "home", label: t("home"), Icon: Home, onClick: onHome, active: activeTab === "habits" },
-    { key: "tasks", label: t("tasks"), Icon: ListTodo, onClick: onTasks, active: activeTab === "tasks" },
-    { key: "shop", label: t("shop"), Icon: ShoppingBag, onClick: onShop },
-    { key: "stats", label: t("analytics"), Icon: BarChart3, onClick: onAnalytics },
-    { key: "settings", label: t("settings"), Icon: Settings, onClick: onSettings },
+  const places: { key: PhoneScreen; Icon: LucideIcon }[] = [
+    { key: "home", Icon: Home },
+    { key: "habits", Icon: Sprout },
+    { key: "tasks", Icon: ListTodo },
   ];
+  const item = (active: boolean) =>
+    `relative flex min-h-12 flex-1 flex-col items-center justify-center gap-1 rounded-xl transition-colors ${
+      active ? "text-earth-brown" : "text-stone-500"
+    }`;
 
   return (
-    <nav className="shrink-0 border-t border-black/[0.06] bg-white/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-md items-stretch justify-around px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
-        {items.map(({ key, label, Icon, onClick, active }) => (
-          <button
-            key={key}
-            type="button"
-            aria-label={label}
-            onClick={onClick}
-            className={`flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1 transition-colors ${
-              active ? "text-earth-brown" : "text-earth-brown/45 hover:text-earth-brown/70"
-            }`}
-          >
-            <Icon className="h-[22px] w-[22px]" strokeWidth={active ? 2.4 : 2} />
-            <span className="text-[10px] font-bold leading-none">{label}</span>
-          </button>
-        ))}
+    <nav className="shrink-0 border-t border-black/[0.06] bg-white/95 backdrop-blur-md">
+      <div className="mx-auto flex max-w-md items-stretch px-2 pb-[max(0.375rem,env(safe-area-inset-bottom))] pt-1.5">
+        {places.map(({ key, Icon }) => {
+          const active = screen === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              aria-current={active ? "page" : undefined}
+              onClick={() => onSelect(key)}
+              className={item(active)}
+            >
+              <Icon className="h-6 w-6" strokeWidth={active ? 2.5 : 2} aria-hidden />
+              <span className="text-[11px] font-bold leading-none">{t(key)}</span>
+            </button>
+          );
+        })}
+        <button type="button" aria-haspopup="dialog" aria-expanded={isMoreOpen} onClick={onMore} className={item(isMoreOpen)}>
+          <LayoutGrid className="h-6 w-6" aria-hidden />
+          <span className="text-[11px] font-bold leading-none">{t("more")}</span>
+          {hasNews && <span className="absolute right-[calc(50%-1rem)] top-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-rose-500" />}
+        </button>
       </div>
     </nav>
   );

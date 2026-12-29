@@ -49,6 +49,7 @@ import { FloatingPomodoro } from "@/components/focus/FloatingPomodoro";
 import type { PomodoroThemeId } from "@/lib/pomodoroThemes";
 import { WHATS_NEW_VERSION } from "@/lib/announcements";
 import { TodayCard } from "@/components/home/TodayCard";
+import { MoreSheet, type MoreItem } from "@/components/home/MoreSheet";
 import { WelcomeBack } from "@/components/home/WelcomeBack";
 import { Onboarding } from "@/components/home/Onboarding";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -276,7 +277,7 @@ export function HomeView({
   };
 
   // Mobile only: the habits/tasks panel is a full-screen overlay over the room,
-  // opened from the room's ☰ menu or the bottom nav. Desktop always shows both
+  // opened from the bottom nav or the Today card. Desktop always shows both
   // side-by-side and ignores this flag entirely.
   const [isMobilePanelOpen, setIsMobilePanelOpen] = useState(false);
 
@@ -511,6 +512,7 @@ export function HomeView({
     !celebration.isOpen &&
     !showWhatsNew &&
     data.profile.lastCheckinDate === data.today &&
+    !isMenuOpen &&
     activeOverlay === null;
 
   // Capture the user's real timezone once so streaks roll over on their local day.
@@ -699,6 +701,15 @@ export function HomeView({
     });
   };
 
+  const handleMore = (item: MoreItem) => {
+    if (item === "shop") setIsShopOpen(true);
+    else if (item === "neighbor") setIsNeighborVisitOpen(true);
+    else if (item === "settings") setIsSettingsOpen(true);
+    else if (item === "guides") setOpenGuide("center");
+    else if (item === "focusMusic") setIsPomodoroOpen(true);
+    else router.push(`/${locale}/${item}`);
+  };
+
   const isEvolved = data.profile.petStage >= 1;
   const pendingHabitIds = new Set(
     Array.from(pendingIds)
@@ -758,7 +769,7 @@ export function HomeView({
               aria-valuemin={0}
               aria-valuemax={100}
               title={`${tHome("affection")}: ${data.profile.affection}%`}
-              className="w-full bg-stone-200/50 h-2.5 relative overflow-hidden z-30"
+              className="hidden md:block w-full bg-stone-200/50 h-2.5 relative overflow-hidden z-30"
             >
               <div
                 className="bg-emerald-500 h-full transition-all duration-500 rounded-r-full shadow-xs"
@@ -789,14 +800,14 @@ export function HomeView({
               })}
 
             {/* Top Bar 2: Official Study Bunny HUD Bar (Glassmorphism card, clean & no overlapping) */}
-            <div className="mx-3 mt-2 z-30 pointer-events-auto flex items-center justify-between px-3.5 py-2 bg-white/85 backdrop-blur-md rounded-2xl border border-white/60 shadow-sm">
+            <div className="mx-3 mt-2 z-30 pointer-events-auto flex items-center justify-between md:px-3.5 md:py-2 md:bg-white/85 md:backdrop-blur-md rounded-2xl md:border md:border-white/60 md:shadow-sm">
               {/* Left Side: Currencies + Streak */}
               <div className="flex items-center gap-2 text-xs font-black text-stone-800">
                 <button
                   onClick={() => setIsShopOpen(true)}
                   aria-label={tHome("coinsLabel", { count: coins })}
                   title={tHome("coinsLabel", { count: coins })}
-                  className="relative flex items-center gap-1 bg-amber-100/80 px-2.5 py-1 rounded-full border border-amber-200/60 text-amber-900 shadow-xs hover:bg-amber-100 active:scale-95 transition-all"
+                  className="relative flex items-center gap-1 bg-amber-100 md:bg-amber-100/80 min-h-10 md:min-h-0 px-3 md:px-2.5 py-1 text-sm md:text-xs rounded-full border border-amber-200/60 text-amber-900 shadow-xs hover:bg-amber-100 active:scale-95 transition-all"
                 >
                   🪙 {coins} <span className="text-[10px] text-amber-600 font-normal">+</span>
                   {hasUnpurchasedBadge && (
@@ -808,15 +819,16 @@ export function HomeView({
                   onClick={() => setOpenGuide("streak")}
                   aria-label={tHome("streakLabel", { count: data.profile.currentStreak })}
                   title={tHome("streakLabel", { count: data.profile.currentStreak })}
-                  className="flex items-center gap-1 bg-red-100/80 px-2.5 py-1 rounded-full border border-red-200/60 text-red-900 shadow-xs hover:bg-red-100 active:scale-95 transition-all"
+                  className="flex items-center gap-1 bg-red-100 md:bg-red-100/80 min-h-10 md:min-h-0 px-3 md:px-2.5 py-1 text-sm md:text-xs rounded-full border border-red-200/60 text-red-900 shadow-xs hover:bg-red-100 active:scale-95 transition-all"
                 >
                   🔥 {data.profile.currentStreak}
                 </button>
-                <div className="relative">
+                {/* Phones: only when there is something to decide. Freezes are sold in the shop. */}
+                <div className={`relative ${data.profile.streakFreezesPending > 0 || data.streakRepair ? "" : "hidden md:block"}`}>
                   <button
                     onClick={() => { setFreezeError(null); setIsFreezeOpen((v) => !v); }}
                     title={tHome("freezeTitle")}
-                    className={`relative flex items-center gap-1 bg-sky-100/80 px-2.5 py-1 rounded-full border border-sky-200/60 text-sky-900 shadow-xs hover:bg-sky-100 active:scale-95 transition-all ${
+                    className={`relative flex items-center gap-1 bg-sky-100 md:bg-sky-100/80 min-h-10 md:min-h-0 px-3 md:px-2.5 py-1 text-sm md:text-xs rounded-full border border-sky-200/60 text-sky-900 shadow-xs hover:bg-sky-100 active:scale-95 transition-all ${
                       data.profile.streakFreezesPending > 0 ? "ring-2 ring-sky-400" : ""
                     }`}
                   >
@@ -870,18 +882,19 @@ export function HomeView({
               </div>
 
               {/* Center: Companion Name (user-renameable, see Settings) */}
-              <div className="text-sm font-black text-amber-950 tracking-wide">
+              <div className="hidden md:block text-sm font-black text-amber-950 tracking-wide">
                 {data.profile.characterName}
               </div>
 
               {/* Right Side: Menu Button (≡) */}
               <button
-                onClick={() => { playSwoosh(); setIsMenuOpen(!isMenuOpen); }}
-                aria-label={tHome(isMenuOpen ? "freezeClose" : "menu")}
+                onClick={() => { playSwoosh(); setIsMenuOpen(true); }}
+                aria-label={tHome("more")}
+                aria-haspopup="dialog"
                 aria-expanded={isMenuOpen}
-                className="w-11 h-11 rounded-full bg-white border border-stone-200 shadow-xs flex items-center justify-center text-stone-800 font-bold hover:bg-stone-100 active:scale-95 transition-all"
+                className="w-11 h-11 rounded-full bg-white border border-stone-200 shadow-xs hidden md:flex items-center justify-center text-stone-800 font-bold hover:bg-stone-100 active:scale-95 transition-all"
               >
-                {isMenuOpen ? "✕" : "☰"}
+                ☰
               </button>
             </div>
 
@@ -894,42 +907,6 @@ export function HomeView({
               onDoIt={handleDoIt}
               onIncrement={handleIncrementCounter}
             />
-
-            {/* Official Study Bunny Dropdown Icon Stack (When Menu (≡) is Tapped) */}
-            {isMenuOpen && (
-              <div className="absolute top-16 right-4 z-40 flex max-h-[calc(100dvh-10rem)] flex-col items-end gap-2 overflow-y-auto p-1 animate-in fade-in slide-in-from-top-4 duration-200 pointer-events-auto">
-                {(
-                  [
-                    { key: "habits", emoji: "🌱", bg: "bg-lime-100", run: () => { selectTab("habits"); setIsMobilePanelOpen(true); } },
-                    { key: "tasks", emoji: "📋", bg: "bg-emerald-100", run: () => { selectTab("tasks"); setIsMobilePanelOpen(true); } },
-                    { key: "shop", emoji: "🛒", bg: "bg-amber-100", run: () => setIsShopOpen(true) },
-                    { key: "analytics", emoji: "📊", bg: "bg-blue-100", run: () => router.push(`/${locale}/analytics`) },
-                    { key: "meditation", emoji: "🪷", bg: "bg-teal-100", run: () => router.push(`/${locale}/meditation`) },
-                    { key: "health", emoji: "⚖️", bg: "bg-emerald-100", run: () => router.push(`/${locale}/health`) },
-                    { key: "sos", emoji: "🛟", bg: "bg-rose-100", run: () => router.push(`/${locale}/sos`) },
-                    { key: "chibi", emoji: "🪄", bg: "bg-violet-100", run: () => router.push(`/${locale}/chibi`) },
-                    { key: "neighbor", emoji: "🏡", bg: "bg-orange-100", run: () => setIsNeighborVisitOpen(true) },
-                    { key: "settings", emoji: "⚙️", bg: "bg-stone-100", run: () => setIsSettingsOpen(true) },
-                    { key: "guides", emoji: "❔", bg: "bg-sky-100", run: () => setOpenGuide("center") },
-                  ] as const
-                ).map(({ key, emoji, bg, run }) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => { setIsMenuOpen(false); run(); }}
-                    className="flex min-h-11 shrink-0 items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-stone-200 shadow-md text-xs font-bold text-stone-700 hover:bg-amber-50 active:scale-95 transition-all"
-                  >
-                    <span>{tHome(key)}</span>
-                    <span aria-hidden className={`relative w-7 h-7 rounded-full ${bg} flex items-center justify-center text-sm`}>
-                      {emoji}
-                      {key === "shop" && hasUnpurchasedBadge && (
-                        <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 border-2 border-white animate-pulse" />
-                      )}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
 
             {/* Center Area: Focus Timer Ring (Overlay when Timer Active) */}
             <div className="w-full flex-1 relative flex flex-col items-center justify-center">
@@ -1051,14 +1028,6 @@ export function HomeView({
         ref={mobileScrollRef}
         className={`${isMobilePanelOpen ? "flex" : "hidden"} md:flex fixed md:static inset-0 md:inset-auto z-40 md:z-auto flex-col overflow-y-auto md:overflow-visible md:flex-1 md:min-w-0 md:h-full bg-earth-bg md:bg-transparent`}
       >
-        <button
-          type="button"
-          onClick={() => setIsMobilePanelOpen(false)}
-          className="md:hidden sticky top-0 z-10 flex items-center gap-1.5 px-4 py-3 bg-earth-bg/95 backdrop-blur-md text-xs font-bold text-theme-text/70 active:scale-95 transition-transform"
-        >
-          <span aria-hidden>←</span>
-          <span>{tHome("backToRoom")}</span>
-        </button>
         <HabitsPanel
           scrollRef={habitsRef}
           data={data}
@@ -1096,12 +1065,15 @@ export function HomeView({
         showToolbars ? "translate-y-0" : "translate-y-full"
       }`}>
         <BottomNav
-          activeTab={activeTab}
-          onHome={() => { playSwoosh(); selectTab("habits"); setIsMobilePanelOpen(false); }}
-          onTasks={() => { playSwoosh(); selectTab("tasks"); setIsMobilePanelOpen(true); }}
-          onShop={() => { playSwoosh(); setIsShopOpen(true); }}
-          onAnalytics={() => { playSwoosh(); router.push(`/${locale}/analytics`); }}
-          onSettings={() => setIsSettingsOpen(true)}
+          screen={isMobilePanelOpen ? activeTab : "home"}
+          isMoreOpen={isMenuOpen}
+          hasNews={hasUnpurchasedBadge}
+          onSelect={(screen) => {
+            playSwoosh();
+            if (screen !== "home") selectTab(screen);
+            setIsMobilePanelOpen(screen !== "home");
+          }}
+          onMore={() => { playSwoosh(); setIsMenuOpen(true); }}
         />
       </div>
 
@@ -1190,17 +1162,18 @@ export function HomeView({
         unlockedItems={unlockedItems}
         characterId={data.profile.characterId}
         worn={worn}
-        onBuyWearableOptimistic={(item) => {
-          setCoins((c) => Math.max(0, c - item.price));
-          setUnlockedItems((prev) => [...prev, wearShopKey(item.id)]);
-          setWorn((prev) => ({ ...prev, [item.slot]: item.id }));
+        onBuyWearablesOptimistic={(items) => {
+          setCoins((c) => Math.max(0, c - items.reduce((sum, i) => sum + i.price, 0)));
+          setUnlockedItems((prev) => [...prev, ...items.map((i) => wearShopKey(i.id))]);
+          setWorn((prev) => ({ ...prev, ...Object.fromEntries(items.map((i) => [i.slot, i.id])) }));
         }}
-        onWearOptimistic={(slot, id) => setWorn((prev) => ({ ...prev, [slot]: id ?? undefined }))}
+        onWearOptimistic={setWorn}
         onWardrobeRollback={(previous, refund) => {
           setWorn(previous);
           if (!refund) return;
-          setCoins((c) => c + refund.price);
-          setUnlockedItems((prev) => prev.filter((id) => id !== wearShopKey(refund.id)));
+          const keys = refund.map((i) => wearShopKey(i.id));
+          setCoins((c) => c + refund.reduce((sum, i) => sum + i.price, 0));
+          setUnlockedItems((prev) => prev.filter((id) => !keys.includes(id)));
         }}
         currentStreak={data.profile.currentStreak}
         ownedBadgeKeys={badges.map((b) => b.key)}
@@ -1275,6 +1248,15 @@ export function HomeView({
           }}
         />
       )}
+      {isMenuOpen && (
+        <MoreSheet
+          companionName={data.profile.characterName}
+          affection={data.profile.affection}
+          hasShopNews={hasUnpurchasedBadge}
+          onSelect={handleMore}
+          onClose={() => setIsMenuOpen(false)}
+        />
+      )}
       {openGuide === "center" && <GuideCenter onClose={() => setOpenGuide(null)} />}
       {openGuide && openGuide !== "center" && <GuideDialog id={openGuide} onClose={() => setOpenGuide(null)} />}
       {slipHabit && (
@@ -1292,6 +1274,7 @@ export function HomeView({
       )}
       <Toaster />
 
+      {/* On phones it is opened from "More" or from a task. */}
       {/* Floating Pomodoro + Hybrid Audio (YouTube + Ambient Mixer) */}
       {!isPomodoroOpen && (
         <button
@@ -1300,7 +1283,7 @@ export function HomeView({
             playSwoosh();
             setIsPomodoroOpen(true);
           }}
-          className="fixed z-40 bottom-20 left-1/2 -translate-x-1/2 md:translate-x-0 md:bottom-6 md:left-24 flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#fdfaf6]/95 hover:bg-white border-2 border-[#ebdcc5] text-[#5c4033] text-xs font-black shadow-lg active:scale-95 transition-all"
+          className="fixed z-40 bottom-6 left-24 hidden md:flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#fdfaf6]/95 hover:bg-white border-2 border-[#ebdcc5] text-[#5c4033] text-xs font-black shadow-lg active:scale-95 transition-all"
           title={tHome("focusMusic")}
         >
           <span>🍅</span>

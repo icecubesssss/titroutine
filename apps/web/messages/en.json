@@ -79,7 +79,6 @@
     "viewYear": "Year",
     "habits": "Habits",
     "guides": "Guides",
-    "menu": "Open menu",
     "todayHeading": "Today",
     "otherDayHeading": "Selected day",
     "nextUp": "Next:",
@@ -110,9 +109,15 @@
     "streakLabel": "{count}-day streak, see how it works",
     "badgeHide": "{count}-day streak badge. Tap to hide",
     "working": "Working...",
-    "backToRoom": "Back to the room",
     "focusMusic": "Focus & Music",
-    "repairOpen": "Get the {count}-day streak back"
+    "repairOpen": "Get the {count}-day streak back",
+    "more": "More",
+    "calendarTools": "Calendar and views",
+    "moreGroups": {
+      "care": "Self-care",
+      "fun": "Fun",
+      "you": "You"
+    }
   },
   "HabitModal": {
     "newTitle": "New Habit",
@@ -386,37 +391,21 @@
     "close": "Close",
     "gotIt": "Got it, let's go!",
     "items": {
+      "simplePhone": {
+        "title": "Simpler on your phone",
+        "body": "The bottom bar has 4 buttons, and everything else is under “More”. Finish a habit or a task by tapping its circle."
+      },
+      "fairStreak": {
+        "title": "Fairer streaks",
+        "body": "Days with nothing scheduled no longer break a streak. Fill in a day you forgot to tick, or repair up to 3 missed days with coins."
+      },
+      "kindTimer": {
+        "title": "A kinder focus timer",
+        "body": "Leaving the app for under 30 seconds is fine. After that, Normal mode pauses and waits for you."
+      },
       "feedback": {
         "title": "Chat with the developer",
         "body": "Tap the 💬 button to send a message directly: report a bug, suggest a feature or just say hi. Replies show up right in the chat window."
-      },
-      "freeze": {
-        "title": "Streak freezes ❄️",
-        "body": "Tap the ❄️ chip next to 🔥 to see and buy freezes (50 coins). Miss a day and a freeze keeps your streak when you come back; the streak number is also more accurate now."
-      },
-      "neighborHabits": {
-        "title": "See your neighbours' habits",
-        "body": "In Visit neighbours → Habits: see what they did today, each habit's streak and the last 7 days. The neighbourhood now connects every resident automatically."
-      },
-      "mobileForms": {
-        "title": "Better forms on mobile",
-        "body": "Long task and habit forms now scroll, and the Create/Save button always stays at the bottom of the screen."
-      },
-      "habitFail": {
-        "title": "Mark a habit as \"Fail\"",
-        "body": "On days you couldn't do it, mark it as Fail to keep an honest record — no coins lost, no streak broken."
-      },
-      "maximize": {
-        "title": "Maximize the lists",
-        "body": "On desktop you can maximize the task board or habit list and hide the pet room for a cleaner view."
-      },
-      "taskFilter": {
-        "title": "Filter tasks by status",
-        "body": "Quickly filter To do / In progress / Done, including when browsing a neighbour's tasks."
-      },
-      "badges": {
-        "title": "Streak milestone badges",
-        "body": "Reach streak milestones to unlock badges in the Shop, then hang them in your room and drag them around."
       }
     }
   },
@@ -618,7 +607,7 @@
     "slot_neck": "Neck",
     "buy": "Buy & wear",
     "resetTry": "Back to my look",
-    "hint": "Tap anything to try it on. Coins are only spent when you buy.",
+    "hint": "Tap to try things on and mix as many as you like. Coins are only spent when you buy.",
     "wearing": "Wearing",
     "trying": "Trying on",
     "needMore": "{count} coins short",
@@ -649,7 +638,22 @@
     "item_party": "Party Night",
     "item_school": "School Uniform",
     "item_knit": "Heart Sweater",
-    "item_pajama": "Pajamas"
+    "item_pajama": "Pajamas",
+    "slot_print": "Prints",
+    "slot_bottom": "Pants",
+    "buyMany": "Buy all {count}",
+    "fullBody": "{outfit} is a full outfit, so prints and pants can't go with it. Pick another top under Outfits to mix them.",
+    "noPrint": "No extra",
+    "item_print_dot": "Polka Dots",
+    "item_print_stripe": "Stripes",
+    "item_print_heart": "Hearts",
+    "item_print_star": "Stars",
+    "item_pants_denim": "Denim",
+    "item_pants_cream": "Cream Pants",
+    "item_pants_olive": "Olive Pants",
+    "item_pants_rose": "Pink Pants",
+    "item_pants_wine": "Wine Pants",
+    "item_pants_lilac": "Lilac Pants"
   },
   "Onboarding": {
     "label": "Welcome to Titroutine",
@@ -687,7 +691,7 @@
       },
       "help": {
         "title": "Not sure? Tap “?”",
-        "body": "Every feature has a short guide. Find them all in the ☰ menu or in Settings."
+        "body": "Every feature has a short guide. Find them all in Settings."
       }
     },
     "continue": "Continue"
@@ -705,17 +709,17 @@
         "title": "Main screen",
         "purpose": "Your room and your companion, where each day starts.",
         "s1": "On a phone, the “Today” card shows your next habit. Tap the button to do it, or the heading for the full list.",
-        "s2": "Drag your companion around the room, or tap it to open the shop. The green bar at the top is your affection level.",
-        "s3": "On a phone, ☰ opens every feature. On a computer, use the bar on the left.",
-        "s4": "“Focus & Music” opens the Pomodoro timer and background sound.",
-        "tip": "Tap 🔥 or ❄️ to see how streaks and streak freezes work."
+        "s2": "Drag your companion around the room, or tap it to open the shop.",
+        "s3": "On a phone, “More” in the bottom corner holds every other feature and your affection level. On a computer, use the bar on the left.",
+        "s4": "“Focus & Music” opens the Pomodoro timer and background sound. On a phone it is under “More”.",
+        "tip": "Tap 🔥 to see how streaks work. ❄️ appears when a missed day needs covering."
       },
       "habits": {
         "title": "Habits",
         "purpose": "The things you want to do regularly.",
         "s1": "Tap + to add one. There are 4 types: daily, timed, counted, and things you want to quit.",
-        "s2": "When you finish, tap “Done”, “Start” (timed) or + (counted). Each habit finished today earns 10 coins.",
-        "s3": "Tap ⋯ on a card to edit it, mark that you can't do it today, or hide it from neighbors.",
+        "s2": "When you finish, tap the circle (or “Done”), “Start” (timed) or + (counted). Each habit finished today earns 10 coins.",
+        "s3": "Tap ⋯ on a card to edit it, see its history, mark that you can't do it today, or hide it from neighbors.",
         "s4": "For something you want to quit, tap “Slipped” only if you did it. It costs 10 coins and resets your streak.",
         "tip": "Forgot to tick a past day? Tap that day in the week bar. Past days don't earn coins."
       },
@@ -732,8 +736,8 @@
         "title": "Tasks",
         "purpose": "One-off things to do, with a deadline if you need one.",
         "s1": "Add a task with a name, priority, deadline and the minutes of focus it needs.",
-        "s2": "Move it from To do to In progress to Done with the buttons on the card, or by dragging.",
-        "s3": "For a task in progress, open Pomodoro from the card for a timer and music.",
+        "s2": "On a phone, tap the circle when it's done, and again to undo. On a computer, use the buttons on the card or drag between columns.",
+        "s3": "Tap 🎧 on a task for a focus timer and music.",
         "s4": "A finished task earns 🎯 equal to its focus minutes. Use them to unlock items in the shop.",
         "tip": "Finishing after the deadline costs 5% affection. If you can't make it, move the deadline first."
       },
@@ -825,5 +829,21 @@
     "startFresh": "Not now",
     "repaired": "Your {count}-day streak is back 🔥",
     "error": "Couldn't save. Check your connection and try again."
+  },
+  "TaskList": {
+    "add": "Add task",
+    "now": "Do now",
+    "later": "Coming up",
+    "someday": "No deadline",
+    "done": "Done ({count})",
+    "allDone": "All done. Time to rest!",
+    "empty": "No tasks yet. Add your first one.",
+    "inProgress": "In progress",
+    "late": "Overdue since {date}",
+    "dueToday": "Due today",
+    "due": "Due {date}",
+    "urgent": "Urgent",
+    "steps": "Steps {progress}",
+    "focus": "Focus on: {title}"
   }
 }

@@ -185,10 +185,12 @@ export const CharacterAccessories: React.FC<{
   // Glasses, scarves and headphones are drawn front-on, so they sit out a side view.
   const front = view === "front";
   const bare = hatDrop !== undefined;
-  const neck = front && worn.neck;
+  const { head, hair, neck, charm } = worn;
+  const ears = front && worn.ears;
   const face = front && worn.face;
-  const head = (front || worn.head !== "headphones") && worn.head;
-  if (!neck && !face && !head) return null;
+  const cheek = front && worn.cheek;
+  const collar = front && (neck || charm);
+  if (!head && !hair && !ears && !face && !cheek && !collar) return null;
   return (
     <svg
       viewBox={`0 0 ${frameWidth} ${frameHeight}`}
@@ -197,9 +199,24 @@ export const CharacterAccessories: React.FC<{
     >
       <g transform={`translate(${x} ${y}) scale(${scale})`}>
         {/* Without the hood the head is lower, and the face and collar are narrower. */}
-        {neck && <g transform={bare ? "translate(0 36) scale(.88)" : undefined}>{ART[neck]}</g>}
-        {face && <g transform={bare && face === "blush" ? "translate(0 28) scale(.88)" : undefined}>{ART[face]}</g>}
-        {head && <g transform={bare ? `translate(0 ${hatDrop + 16}) scale(.88)` : undefined}>{ART[head]}</g>}
+        {collar && (
+          <g transform={bare ? "translate(0 36) scale(.88)" : undefined}>
+            {/* A bell hangs below the scarf or pearls; a bow tie sits on top of them. */}
+            {charm === "bell" && <g transform={neck ? "translate(0 28)" : undefined}>{ART.bell}</g>}
+            {neck && <g transform={neck === "pearls" && charm === "bow_tie" ? "translate(0 24)" : undefined}>{ART[neck]}</g>}
+            {charm && charm !== "bell" && ART[charm]}
+          </g>
+        )}
+        {cheek && <g transform={bare ? "translate(0 28) scale(.88)" : undefined}>{ART[cheek]}</g>}
+        {face && ART[face]}
+        {(head || hair || ears) && (
+          <g transform={bare ? `translate(0 ${hatDrop + 16}) scale(.88)` : undefined}>
+            {ears && ART[ears]}
+            {head && ART[head]}
+            {/* The bow slides down the side of the head to make room for a hat. */}
+            {hair && <g transform={head ? "translate(38 62)" : undefined}>{ART[hair]}</g>}
+          </g>
+        )}
       </g>
     </svg>
   );

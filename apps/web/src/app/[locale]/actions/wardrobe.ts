@@ -1,16 +1,19 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { findWearable, isWearSlot, wearShopKey, wearSlotKey, type WearSlot } from "@/lib/wardrobe";
+import { WEAR_SLOTS, findWearable, wearShopKey, withWorn, wornFrom, type LookChange } from "@/lib/wardrobe";
 import { getUserId, type ActionResult } from "./_shared";
 
-/** Buy a wearable with coins and put it on. The price comes from the catalogue, never the client. */
-export async function buyWearableAction(itemId: string): Promise<ActionResult> {
+/** Buy one or more wearables (one per slot) and put them on. Prices come from the catalogue, never the client. */
+export async function buyWearablesAction(itemIds: string[]): Promise<ActionResult> {
   const { supabase, userId } = await getUserId();
   if (!userId) return { error: "unauthorized" };
 
-  const item = findWearable(itemId);
-  if (!item) return { error: "invalid_item" };
+  if (!Array.isArray(itemIds) || itemIds.length === 0) return { error: "invalid_item" };
+  const items = itemIds.flatMap((id) => findWearable(id) ?? []);
+  if (items.length !== itemIds.length || new Set(items.map((i) => i.slot)).size !== items.length)
+    return { error: "invalid_item" };
+  const total = items.reduce((sum, i) => sum + i.price, 0);
 
   const [{ data: profile, error: profileError }, { data: inventory, error: invError }] = await Promise.all([
     supabase.from("profiles").select("coins").eq("id", userId).maybeSingle(),
@@ -21,16 +24,16 @@ export async function buyWearableAction(itemId: string): Promise<ActionResult> {
   if (!profile) return { error: "profile_not_found" };
 
   const unlocked = (inventory?.unlocked_items as string[]) || [];
-  const shopKey = wearShopKey(item.id);
-  if (unlocked.includes(shopKey)) return { error: "already_owned" };
+  const shopKeys = items.map((i) => wearShopKey(i.id));
+  if (shopKeys.some((key) => unlocked.includes(key))) return { error: "already_owned" };
 
   const coins = profile.coins ?? 0;
-  if (coins < item.price) return { error: "not_enough_coins" };
+  if (coins < total) return { error: "not_enough_coins" };
 
   // Only charge if the balance is still what we read, so a double tap can't pay twice.
   const { data: charged, error: chargeError } = await supabase
     .from("profiles")
-    .update({ coins: coins - item.price })
+    .update({ coins: coins - total })
     .eq("id", userId)
     .eq("coins", coins)
     .select("id");
@@ -40,18 +43,18 @@ export async function buyWearableAction(itemId: string): Promise<ActionResult> {
   const { error: saveError } = await supabase.from("inventory").upsert(
     {
       user_id: userId,
-      unlocked_items: [...unlocked, shopKey],
-      equipped_items: {
-        ...((inventory?.equipped_items as Record<string, string>) || {}),
-        [wearSlotKey(item.slot)]: item.id,
-      },
+      unlocked_items: [...unlocked, ...shopKeys],
+      equipped_items: withWorn(inventory?.equipped_items, {
+        ...wornFrom(inventory?.equipped_items),
+        ...Object.fromEntries(items.map((i) => [i.slot, i.id])),
+      }),
       updated_at: new Date().toISOString(),
     },
     { onConflict: "user_id" }
   );
   if (saveError) {
-    // Didn't get the item: give the coins back.
-    await supabase.from("profiles").update({ coins }).eq("id", userId).eq("coins", coins - item.price);
+    // Didn't get the items: give the coins back.
+    await supabase.from("profiles").update({ coins }).eq("id", userId).eq("coins", coins - total);
     return { error: saveError.message };
   }
 
@@ -59,11 +62,10 @@ export async function buyWearableAction(itemId: string): Promise<ActionResult> {
   return {};
 }
 
-/** Put on an owned wearable, or pass null to take off whatever is in the slot. */
-export async function wearItemAction(slot: WearSlot, itemId: string | null): Promise<ActionResult> {
+/** Put on owned wearables, or take a slot's item off with null. Slots left out keep what they have. */
+export async function wearItemsAction(change: LookChange): Promise<ActionResult> {
   const { supabase, userId } = await getUserId();
   if (!userId) return { error: "unauthorized" };
-  if (!isWearSlot(slot)) return { error: "invalid_slot" };
 
   const { data: inventory, error: invError } = await supabase
     .from("inventory")
@@ -72,20 +74,24 @@ export async function wearItemAction(slot: WearSlot, itemId: string | null): Pro
     .maybeSingle();
   if (invError) return { error: invError.message };
 
-  const equipped = { ...((inventory?.equipped_items as Record<string, string>) || {}) };
-  if (itemId === null) {
-    delete equipped[wearSlotKey(slot)];
-  } else {
-    const item = findWearable(itemId);
+  const unlocked = (inventory?.unlocked_items as string[]) || [];
+  const worn = wornFrom(inventory?.equipped_items);
+  for (const slot of WEAR_SLOTS) {
+    const id = change?.[slot];
+    if (id === undefined) continue;
+    if (id === null) {
+      delete worn[slot];
+      continue;
+    }
+    const item = findWearable(id);
     if (!item || item.slot !== slot) return { error: "invalid_item" };
-    if (!((inventory?.unlocked_items as string[]) || []).includes(wearShopKey(item.id)))
-      return { error: "item_not_owned" };
-    equipped[wearSlotKey(slot)] = item.id;
+    if (!unlocked.includes(wearShopKey(item.id))) return { error: "item_not_owned" };
+    worn[slot] = item.id;
   }
 
   const { error } = await supabase
     .from("inventory")
-    .update({ equipped_items: equipped, updated_at: new Date().toISOString() })
+    .update({ equipped_items: withWorn(inventory?.equipped_items, worn), updated_at: new Date().toISOString() })
     .eq("user_id", userId);
   if (error) return { error: error.message };
 

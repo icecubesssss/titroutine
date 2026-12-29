@@ -36,7 +36,7 @@
     "nextDay": "Ngày tiếp theo",
     "shop": "Cửa hàng",
     "analytics": "Thống kê",
-    "home": "Trang chủ",
+    "home": "Nhà",
     "tasks": "Công việc",
     "meditation": "Thiền định",
     "sos": "Lọ SOS",
@@ -79,7 +79,6 @@
     "viewYear": "Năm",
     "habits": "Thói quen",
     "guides": "Hướng dẫn",
-    "menu": "Mở menu",
     "todayHeading": "Hôm nay",
     "otherDayHeading": "Ngày đang xem",
     "nextUp": "Tiếp theo:",
@@ -110,9 +109,15 @@
     "streakLabel": "Chuỗi {count} ngày, xem cách tính",
     "badgeHide": "Huy hiệu chuỗi {count} ngày. Bấm để ẩn",
     "working": "Đang làm việc...",
-    "backToRoom": "Về phòng",
     "focusMusic": "Tập trung & Nhạc",
-    "repairOpen": "Nối lại chuỗi {count} ngày"
+    "repairOpen": "Nối lại chuỗi {count} ngày",
+    "more": "Thêm",
+    "calendarTools": "Lịch và chế độ xem",
+    "moreGroups": {
+      "care": "Chăm sóc bản thân",
+      "fun": "Vui chơi",
+      "you": "Của bạn"
+    }
   },
   "HabitModal": {
     "newTitle": "Thói quen mới",
@@ -386,37 +391,21 @@
     "close": "Đóng",
     "gotIt": "Đã hiểu, vào chơi thôi!",
     "items": {
+      "simplePhone": {
+        "title": "Gọn hơn trên điện thoại",
+        "body": "Thanh dưới còn 4 nút, mọi thứ khác nằm trong “Thêm”. Thói quen và công việc chỉ cần chạm vòng tròn là xong."
+      },
+      "fairStreak": {
+        "title": "Chuỗi ngày công bằng hơn",
+        "body": "Ngày không có lịch không làm đứt chuỗi. Quên đánh dấu thì ghi bù được, lỡ tối đa 3 ngày thì nối lại được bằng xu."
+      },
+      "kindTimer": {
+        "title": "Đồng hồ dễ chịu hơn",
+        "body": "Rời ứng dụng dưới 30 giây không sao. Lâu hơn thì chế độ Thường tạm dừng chờ bạn."
+      },
       "feedback": {
         "title": "Chat góp ý với nhà phát triển",
         "body": "Bấm nút 💬 để nhắn trực tiếp: báo lỗi, gợi ý tính năng hay chỉ muốn tâm sự. Bạn sẽ thấy câu trả lời ngay trong cửa sổ chat."
-      },
-      "freeze": {
-        "title": "Thẻ đóng băng chuỗi ❄️",
-        "body": "Bấm chip ❄️ cạnh 🔥 để xem và mua thẻ (50 xu). Lỡ một ngày thì thẻ tự giữ chuỗi cho bạn khi quay lại; số chuỗi giờ cũng hiển thị chính xác hơn."
-      },
-      "neighborHabits": {
-        "title": "Xem thói quen của hàng xóm",
-        "body": "Trong Ghé thăm hàng xóm → Thói quen: thấy hôm nay họ đã làm gì, streak từng thói quen và 7 ngày gần nhất. Khu phố giờ tự động kết nối mọi cư dân."
-      },
-      "mobileForms": {
-        "title": "Form gọn hơn trên điện thoại",
-        "body": "Tạo/sửa công việc và thói quen dài giờ cuộn được, nút Tạo/Lưu luôn nằm ở cuối màn hình."
-      },
-      "habitFail": {
-        "title": "Đánh dấu \"Fail\" cho thói quen",
-        "body": "Hôm nào không làm được, đánh dấu Fail để ghi nhận thật lòng — không bị trừ xu hay mất chuỗi."
-      },
-      "maximize": {
-        "title": "Phóng to danh sách",
-        "body": "Trên máy tính có thể phóng to bảng công việc hoặc danh sách thói quen, ẩn tạm phòng thú cưng cho đỡ rối."
-      },
-      "taskFilter": {
-        "title": "Lọc công việc theo trạng thái",
-        "body": "Lọc nhanh Cần làm / Đang làm / Đã xong, kể cả khi xem task của hàng xóm."
-      },
-      "badges": {
-        "title": "Huy hiệu mốc streak",
-        "body": "Đạt mốc streak để mở khoá huy hiệu trong Cửa hàng, mua về treo và kéo thả trong phòng."
       }
     }
   },
@@ -618,7 +607,7 @@
     "slot_neck": "Cổ",
     "buy": "Mua & mặc",
     "resetTry": "Thôi, mặc lại như cũ",
-    "hint": "Chạm vào món bất kỳ để mặc thử, chưa ưng thì chưa mất xu.",
+    "hint": "Chạm để mặc thử, ghép bao nhiêu món cũng được. Chưa mua thì chưa mất xu.",
     "wearing": "Đang mặc",
     "trying": "Đang thử",
     "needMore": "Thiếu {count} xu",
@@ -649,7 +638,22 @@
     "item_party": "Dạ Tiệc",
     "item_school": "Đồng Phục",
     "item_knit": "Áo Len Tim",
-    "item_pajama": "Đồ Ngủ"
+    "item_pajama": "Đồ Ngủ",
+    "slot_print": "Hoạ tiết áo",
+    "slot_bottom": "Quần",
+    "buyMany": "Mua cả {count} món",
+    "fullBody": "{outfit} là đồ liền bộ nên không ghép được với hoạ tiết và quần. Chọn một áo khác trong mục Bộ đồ để ghép nhé.",
+    "noPrint": "Không thêm",
+    "item_print_dot": "Chấm Bi",
+    "item_print_stripe": "Kẻ Ngang",
+    "item_print_heart": "Trái Tim",
+    "item_print_star": "Ngôi Sao",
+    "item_pants_denim": "Quần Bò",
+    "item_pants_cream": "Quần Kem",
+    "item_pants_olive": "Quần Rêu",
+    "item_pants_rose": "Quần Hồng",
+    "item_pants_wine": "Quần Đỏ Rượu",
+    "item_pants_lilac": "Quần Tím"
   },
   "Onboarding": {
     "label": "Làm quen với Titroutine",
@@ -687,7 +691,7 @@
       },
       "help": {
         "title": "Không rõ chỗ nào, bấm “?”",
-        "body": "Tính năng nào cũng có hướng dẫn ngắn. Xem lại tất cả trong menu ☰ hoặc Cài đặt."
+        "body": "Tính năng nào cũng có hướng dẫn ngắn. Xem lại tất cả trong Cài đặt."
       }
     },
     "continue": "Tiếp tục"
@@ -705,17 +709,17 @@
         "title": "Màn hình chính",
         "purpose": "Phòng của bạn và bạn đồng hành, nơi bắt đầu mỗi ngày.",
         "s1": "Trên điện thoại, thẻ “Hôm nay” hiện việc tiếp theo. Bấm nút bên phải để làm, bấm vào tiêu đề để xem cả danh sách.",
-        "s2": "Kéo bạn đồng hành để đi quanh phòng, bấm vào để mở cửa hàng. Thanh xanh trên cùng là độ thân thiết.",
-        "s3": "Trên điện thoại, nút ☰ mở mọi tính năng. Trên máy tính, dùng thanh bên trái.",
-        "s4": "Nút “Tập trung & Nhạc” mở đồng hồ Pomodoro và nhạc nền.",
-        "tip": "Bấm vào 🔥 hoặc ❄️ để xem chuỗi ngày và thẻ giữ chuỗi hoạt động thế nào."
+        "s2": "Kéo bạn đồng hành để đi quanh phòng, bấm vào để mở cửa hàng.",
+        "s3": "Trên điện thoại, nút “Thêm” ở góc dưới chứa mọi tính năng còn lại và độ thân thiết. Trên máy tính, dùng thanh bên trái.",
+        "s4": "“Tập trung & Nhạc” mở đồng hồ Pomodoro và nhạc nền. Trên điện thoại, mục này nằm trong “Thêm”.",
+        "tip": "Bấm vào 🔥 để xem chuỗi ngày hoạt động thế nào. ❄️ hiện ra khi có ngày lỡ cần giữ chuỗi."
       },
       "habits": {
         "title": "Thói quen",
         "purpose": "Những việc bạn muốn làm đều đặn.",
         "s1": "Bấm + để thêm. Có 4 loại: hằng ngày, hẹn giờ, đếm số lần, và việc muốn bỏ.",
-        "s2": "Làm xong thì bấm “Xong”, “Bắt đầu” (hẹn giờ) hoặc + (đếm). Mỗi thói quen xong hôm nay được 10 xu.",
-        "s3": "Bấm ⋯ trên thẻ để sửa, ghi là hôm nay không làm được, hoặc ẩn với hàng xóm.",
+        "s2": "Làm xong thì chạm vòng tròn (hoặc “Xong”), “Bắt đầu” (hẹn giờ) hay + (đếm). Mỗi thói quen xong hôm nay được 10 xu.",
+        "s3": "Bấm ⋯ trên thẻ để sửa, xem lịch sử, ghi là hôm nay không làm được, hoặc ẩn với hàng xóm.",
         "s4": "Với việc muốn bỏ, chỉ bấm “Vi phạm” khi lỡ làm. Bạn bị trừ 10 xu và chuỗi về 0.",
         "tip": "Quên đánh dấu hôm trước? Bấm vào ngày đó trên thanh tuần để ghi bù. Ghi bù không được xu."
       },
@@ -732,8 +736,8 @@
         "title": "Công việc",
         "purpose": "Việc làm một lần, có thể kèm hạn chót.",
         "s1": "Bấm “Thêm việc”, đặt tên, độ ưu tiên, hạn chót và số phút cần tập trung.",
-        "s2": "Chuyển việc từ Cần làm sang Đang làm rồi Đã xong bằng nút trên thẻ, hoặc kéo thả.",
-        "s3": "Với việc đang làm, mở Pomodoro ngay từ thẻ để bấm giờ và nghe nhạc.",
+        "s2": "Trên điện thoại, chạm vòng tròn là xong, chạm lại để bỏ. Trên máy tính, dùng nút trên thẻ hoặc kéo thả giữa các cột.",
+        "s3": "Bấm 🎧 ở một việc để bấm giờ tập trung và nghe nhạc.",
         "s4": "Xong một việc, bạn nhận 🎯 bằng số phút tập trung đã đặt, dùng để mở khoá đồ trong cửa hàng.",
         "tip": "Hoàn thành sau hạn chót bị trừ 5% thân thiết. Không kịp thì dời hạn trước."
       },
@@ -825,5 +829,21 @@
     "startFresh": "Để sau",
     "repaired": "Đã nối lại chuỗi {count} ngày 🔥",
     "error": "Chưa lưu được. Kiểm tra mạng rồi thử lại nhé."
+  },
+  "TaskList": {
+    "add": "Thêm việc",
+    "now": "Cần làm ngay",
+    "later": "Sắp tới",
+    "someday": "Không có hạn",
+    "done": "Đã xong ({count})",
+    "allDone": "Xong hết rồi, nghỉ ngơi thôi!",
+    "empty": "Chưa có việc nào. Thêm việc đầu tiên nhé.",
+    "inProgress": "Đang làm",
+    "late": "Quá hạn từ {date}",
+    "dueToday": "Hạn hôm nay",
+    "due": "Hạn {date}",
+    "urgent": "Gấp",
+    "steps": "Bước {progress}",
+    "focus": "Tập trung làm: {title}"
   }
 }

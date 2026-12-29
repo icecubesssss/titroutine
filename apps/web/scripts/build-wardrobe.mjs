@@ -49,6 +49,22 @@ const OUTFITS = {
   choco: { main: [196, 146, 108], dark: [108, 70, 50], shorts: [82, 54, 42], pattern: "dot", ink: [250, 232, 208] },
 };
 
+// Mix-and-match layers: transparent sheets stacked on top of any hoodie.
+const PRINTS = {
+  print_heart: { pattern: "heart", ink: [255, 104, 146] },
+  print_star: { pattern: "star", ink: [255, 200, 50] },
+  print_stripe: { pattern: "stripe", ink: [92, 142, 214] },
+  print_dot: { pattern: "dot", ink: [48, 172, 150] },
+};
+const PANTS = {
+  pants_denim: [78, 116, 176],
+  pants_rose: [232, 132, 160],
+  pants_cream: [232, 214, 180],
+  pants_olive: [118, 134, 84],
+  pants_wine: [150, 48, 66],
+  pants_lilac: [168, 144, 220],
+};
+
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 /** 4-connected components of a boolean mask → [{ pixels, minY, maxY, minX, maxX }]. */
@@ -235,6 +251,25 @@ function dress(px, m, outfit, id, head, view) {
   return out;
 }
 
+/** Only the print, or only the shorts, on a transparent frame. */
+function layer(px, m, id, head, view, { print, pants }) {
+  const out = new Uint8ClampedArray(FW * FH * 4);
+  const k = head.width / 338;
+  for (let i = 0; i < FW * FH; i++) {
+    const hi = Math.max(px[i * 4], px[i * 4 + 1], px[i * 4 + 2]);
+    let col, shade, a = 0;
+    if (pants && m.shorts[i]) [col, shade, a] = [pants, clamp(hi / 54, 0.5, 1.25), 1];
+    else if (print && m.main[i] && view === "front") {
+      const dx = ((i % FW) - head.cx) / k, dy = (((i / FW) | 0) - head.top) / k;
+      if (dy > 340 && inPattern(print.pattern, dx, dy)) [col, shade, a] = [print.ink, hi / 250, m.main[i]];
+    }
+    if (!a) continue;
+    for (let c = 0; c < 3; c++) out[i * 4 + c] = clamp(col[c] * shade, 0, 255);
+    out[i * 4 + 3] = a * px[i * 4 + 3];
+  }
+  return out;
+}
+
 async function writeSheet(frames, cols, rows, file) {
   const composites = await Promise.all(frames.map(async (f, i) => ({
     input: await sharp(Buffer.from(f.buffer), { raw: { width: FW, height: FH, channels: 4 } }).resize(OUT_W, OUT_H, { fit: "fill" }).png().toBuffer(),
@@ -288,9 +323,18 @@ await Promise.all(Object.entries(SHEETS).flatMap(([id, actions]) => Object.entri
   (anchors[id] ??= {})[action] = heads.map((h) => [Math.round(h.cx), h.top, +(width / 338).toFixed(3), h.view]);
   await writeSheet(frames, cfg.cols, cfg.rows, path.join(ART, id, "wear", `${action}_base.webp`));
   const masks = frames.map((f, i) => masksFor(f, id, heads[i], cfg));
-  for (const [name, outfit] of Object.entries(OUTFITS))
-    await writeSheet(frames.map((f, i) => dress(f, masks[i], outfit, id, heads[i], heads[i].view)), cfg.cols, cfg.rows,
-      path.join(ART, id, "wear", `${action}_${name}.webp`));
+  const write = (name, draw) =>
+    writeSheet(frames.map(draw), cfg.cols, cfg.rows, path.join(ART, id, "wear", `${action}_${name}.webp`));
+  for (const [name, outfit] of Object.entries(OUTFITS)) {
+    await write(name, (f, i) => dress(f, masks[i], outfit, id, heads[i], heads[i].view));
+    // Same colours without the built-in print, for when another print goes on top.
+    if (outfit.pattern)
+      await write(`${name}-plain`, (f, i) => dress(f, masks[i], { ...outfit, pattern: undefined }, id, heads[i], heads[i].view));
+  }
+  for (const [name, print] of Object.entries(PRINTS))
+    await write(name, (f, i) => layer(f, masks[i], id, heads[i], heads[i].view, { print }));
+  for (const [name, pants] of Object.entries(PANTS))
+    await write(name, (f, i) => layer(f, masks[i], id, heads[i], heads[i].view, { pants }));
 })));
 
 // Outfits drawn from scratch: different silhouette (no hood), so they carry their own anchors.

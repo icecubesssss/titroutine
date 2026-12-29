@@ -3,7 +3,7 @@
 import React from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
-import { Globe, Lock, Pencil, X } from "lucide-react";
+import { CalendarDays, Globe, Lock, Pencil, X } from "lucide-react";
 import { ModalShell } from "@/components/ui/ModalShell";
 import type { HabitWithLog } from "@/lib/types";
 
@@ -14,6 +14,8 @@ export function HabitActionsSheet({
   onClose,
   onEdit,
   onFail,
+  onHistory,
+  isHistoryOpen,
   onTogglePrivacy,
 }: {
   habit: HabitWithLog;
@@ -22,12 +24,18 @@ export function HabitActionsSheet({
   onEdit: () => void;
   /** Left out when marking a miss makes no sense (already done, or a "don't" habit). */
   onFail?: () => void;
+  /** Phones: the week and month of this habit are hidden until asked for. */
+  onHistory?: () => void;
+  isHistoryOpen?: boolean;
   onTogglePrivacy: () => void;
 }) {
   const t = useTranslations("Home");
   const items = [
     { key: "edit", Icon: Pencil, label: t("edit"), run: onEdit },
     ...(onFail ? [{ key: "fail", Icon: X, label: t("cannotToday"), hint: t("cannotTodayHint"), run: onFail }] : []),
+    ...(onHistory
+      ? [{ key: "history", Icon: CalendarDays, label: t(isHistoryOpen ? "collapseMonth" : "expandMonth"), run: onHistory }]
+      : []),
     {
       key: "privacy",
       Icon: isPrivate ? Globe : Lock,

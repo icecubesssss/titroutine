@@ -9,7 +9,7 @@ import {
   type CharacterId,
 } from "@/lib/characters";
 import { HEAD_ANCHORS, OUTFIT_ANCHORS } from "@/lib/wardrobeAnchors";
-import type { Worn } from "@/lib/wardrobe";
+import { spriteLayers, type Worn } from "@/lib/wardrobe";
 import { CharacterAccessories } from "./CharacterAccessories";
 
 export interface CharacterCompanionProps {
@@ -69,7 +69,9 @@ export const CharacterCompanion: React.FC<CharacterCompanionProps> = ({
   const character = getCharacter(characterId);
   const effectiveScale = scale ?? (sheet.duo ? character.duoScale : character.defaultScale);
 
-  const spriteUrl = sheet.outfitUrl && worn?.outfit ? sheet.outfitUrl(worn.outfit) : sheet.spriteUrl;
+  // CSS paints the first background on top, so the layers go in reverse.
+  const { outfitUrl } = sheet;
+  const urls = outfitUrl ? spriteLayers(worn).map(outfitUrl).reverse() : [sheet.spriteUrl];
 
   const frame = currentFrame % totalFrames;
   const { characterId: drawnId, resolvedAction } = resolved;
@@ -101,7 +103,7 @@ export const CharacterCompanion: React.FC<CharacterCompanionProps> = ({
       <div
         className="w-full h-full bg-no-repeat"
         style={{
-          backgroundImage: `url('${spriteUrl}')`,
+          backgroundImage: urls.map((url) => `url('${url}')`).join(", "),
           backgroundPosition: `${posX}px ${posY}px`,
           backgroundSize: `${scaledSheetWidth}px ${scaledSheetHeight}px`,
         }}

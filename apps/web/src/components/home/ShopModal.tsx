@@ -24,7 +24,7 @@ import {
   buyFocusUnlockAction,
   buyFreezeAction,
 } from "@/app/[locale]/actions";
-import type { Wearable, WearSlot, WearableId, Worn } from "@/lib/wardrobe";
+import type { Wearable, Worn } from "@/lib/wardrobe";
 import { WardrobeTab } from "./WardrobeTab";
 import { GuideButton } from "@/components/guide/GuideButton";
 import { ModalShell } from "@/components/ui/ModalShell";
@@ -39,10 +39,10 @@ export interface ShopModalProps {
   /** The companion being dressed, and what it has on right now. */
   characterId: string;
   worn: Worn;
-  onBuyWearableOptimistic: (item: Wearable) => void;
-  onWearOptimistic: (slot: WearSlot, id: WearableId | null) => void;
+  onBuyWearablesOptimistic: (items: Wearable[]) => void;
+  onWearOptimistic: (worn: Worn) => void;
   /** Undo an optimistic wardrobe change. `refund` is set when a purchase failed. */
-  onWardrobeRollback: (worn: Worn, refund?: Wearable) => void;
+  onWardrobeRollback: (worn: Worn, refund?: Wearable[]) => void;
   /** Current streak, gates which badges can be bought. */
   currentStreak?: number;
   /** Badge keys already purchased (see lib/badges.ts). */
@@ -65,7 +65,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
   unlockedItems,
   characterId,
   worn,
-  onBuyWearableOptimistic,
+  onBuyWearablesOptimistic,
   onWearOptimistic,
   onWardrobeRollback,
   currentStreak = 0,
@@ -317,7 +317,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
               worn={worn}
               coins={coins}
               unlockedItems={unlockedItems}
-              onBuyOptimistic={onBuyWearableOptimistic}
+              onBuyOptimistic={onBuyWearablesOptimistic}
               onWearOptimistic={onWearOptimistic}
               onRollback={onWardrobeRollback}
             />

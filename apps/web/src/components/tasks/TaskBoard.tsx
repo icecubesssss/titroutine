@@ -12,6 +12,7 @@ import { useIsMobile } from "@/hooks/useIsMobile";
 import { TimerModal } from "@/components/home/TimerModal";
 import { TaskDrawer } from "./TaskDrawer";
 import { TaskCalendarView } from "./TaskCalendarView";
+import { MobileTaskList } from "./MobileTaskList";
 
 // ── Toast ────────────────────────────────────────────────────────────────────
 interface ToastData {
@@ -62,6 +63,8 @@ interface TaskBoardProps {
   today?: string;
   /** Whether the first-time guide may open by itself right now. */
   autoGuide?: boolean;
+  /** Phones: a plain list instead of the board and its view switches. */
+  asList?: boolean;
   defaultTaskView?: "kanban" | "calendar" | "week" | "month";
   onTaskViewChange?: (mode: TaskViewMode) => void;
   onSelectDate?: (dateStr: string) => void;
@@ -77,6 +80,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
   currentDate,
   today,
   autoGuide = false,
+  asList = false,
   defaultTaskView = "kanban",
   onTaskViewChange,
   onOpenPomodoro,
@@ -320,7 +324,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
   return (
     <div className="space-y-6 select-none h-full flex flex-col relative">
       {/* Header bar */}
-      <div className="flex items-center justify-between flex-wrap gap-2">
+      {!asList && <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-3 flex-wrap">
           <h2 className="text-xl font-black text-theme-text flex items-center gap-2">
             📋 Bảng Công Việc
@@ -403,9 +407,26 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
             <Plus size={14} strokeWidth={2.5} /> Thêm việc
           </button>
         </div>
-      </div>
+      </div>}
 
-      {viewMode !== "kanban" ? (
+      {asList ? (
+        <MobileTaskList
+          tasks={optimisticTasks}
+          today={todayStr}
+          onAdd={() => {
+            setEditingTask(null);
+            setDefaultNewDeadline(null);
+            setIsDrawerOpen(true);
+          }}
+          onEdit={(task) => {
+            setEditingTask(task);
+            setDefaultNewDeadline(null);
+            setIsDrawerOpen(true);
+          }}
+          onToggleDone={(task) => moveTask(task.id, task.status === "done" ? "todo" : "done")}
+          onFocus={startFocusTask}
+        />
+      ) : viewMode !== "kanban" ? (
         <TaskCalendarView
           mode={viewMode}
           tasks={optimisticTasks}

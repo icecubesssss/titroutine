@@ -4,7 +4,7 @@ import { useState, useEffect, type RefObject } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { format, parseISO, subWeeks, addWeeks } from "date-fns";
-import { ChevronLeft, ChevronRight, ChevronDown, Pencil, CheckCircle, XCircle, MoreHorizontal, Lock, Maximize2, Minimize2 } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, ChevronDown, Pencil, CheckCircle, XCircle, MoreHorizontal, Lock, Maximize2, Minimize2 } from "lucide-react";
 import { DuoButton } from "@/components/ui/DuoButton";
 import { HabitActionsSheet } from "@/components/home/HabitActionsSheet";
 import { GuideButton } from "@/components/guide/GuideButton";
@@ -12,6 +12,7 @@ import { HabitMonthView } from "@/components/home/HabitMonthView";
 import { MonthOverviewCalendar } from "@/components/home/MonthOverviewCalendar";
 import { weeklyTarget } from "@/lib/habit_schedule";
 import { TaskBoard } from "@/components/tasks/TaskBoard";
+import { useIsPhone } from "@/hooks/useIsPhone";
 import type { DashboardData, HabitWithLog, Task, UserPreferences } from "@/lib/types";
 import { toggleHabitPrivacyAction } from "@/app/[locale]/actions";
 
@@ -81,9 +82,15 @@ export function HabitsPanel({
   const t = useTranslations("Home");
   const locale = useLocale();
   const effectivePreferences = preferences ?? data.profile.preferences;
-  const [calendarViewMode, setCalendarViewMode] = useState<"week" | "month" | "year">(
+  const isPhone = useIsPhone();
+  // Phones start with just the list; the 📅 button brings the calendar tools back.
+  const [showCalendar, setShowCalendar] = useState(false);
+  const isSimple = isPhone && !showCalendar;
+  const [savedCalendarView, setCalendarViewMode] = useState<"week" | "month" | "year">(
     effectivePreferences?.calendarView ?? "week"
   );
+
+  const calendarViewMode = isSimple ? "week" : savedCalendarView;
 
   useEffect(() => {
     if (effectivePreferences?.calendarView) {
@@ -147,8 +154,41 @@ export function HabitsPanel({
   // Shared weekly header: week navigation + day strip. Rendered above both tabs
   // so tasks get the same week bar; the completion badge is habits-only.
   const weekHeader = (
-    <div className="mb-6 flex flex-col gap-4">
-      <div className="flex items-center justify-between flex-wrap gap-2">
+    <div className="mb-4 flex flex-col gap-3 md:mb-6 md:gap-4">
+      {isPhone && (
+        <div className="flex items-center gap-2">
+          <h2 className="min-w-0 flex-1 truncate text-2xl font-black text-theme-text">
+            {activeTab === "tasks"
+              ? t("tasks")
+              : data.isToday
+              ? t("todayHeading")
+              : format(parseISO(data.currentDate), "dd/MM")}
+            {activeTab === "habits" && totalCount > 0 && (
+              <span className="ml-2 text-base font-bold tabular-nums text-theme-text/60">
+                {completedCount}/{totalCount}
+              </span>
+            )}
+          </h2>
+          {!data.isToday && activeTab === "habits" && (
+            <button type="button" onClick={onToday} className="min-h-11 rounded-full px-3 text-sm font-bold text-theme-accent">
+              {t("todayHeading")}
+            </button>
+          )}
+          {(activeTab === "habits" || isSimple) && <GuideButton key={activeTab} id={activeTab} auto={autoGuide} />}
+          <button
+            type="button"
+            aria-label={t("calendarTools")}
+            aria-pressed={showCalendar}
+            onClick={() => setShowCalendar((v) => !v)}
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
+              showCalendar ? "bg-theme-accent text-white" : "text-theme-text/70"
+            }`}
+          >
+            <CalendarDays className="h-5 w-5" />
+          </button>
+        </div>
+      )}
+      <div className={`${isSimple ? "hidden" : "flex"} items-center justify-between flex-wrap gap-2`}>
         <div className="flex items-center gap-2 flex-wrap">
           <div className="flex items-center gap-1 bg-theme-card-bg px-2 py-1 rounded-full shadow-sm border border-theme-card-border">
             <button
@@ -210,7 +250,7 @@ export function HabitsPanel({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="hidden items-center gap-2 md:flex">
           {!data.isToday && (
             <button
               type="button"
@@ -225,7 +265,7 @@ export function HabitsPanel({
               {t("completed", { completed: completedCount, total: totalCount })}
             </span>
           )}
-          {activeTab === "habits" && <GuideButton id="habits" auto={autoGuide} />}
+          {!isPhone && activeTab === "habits" && <GuideButton id="habits" auto={autoGuide} />}
           <button
             type="button"
             onClick={onToggleMaximized}
@@ -239,7 +279,7 @@ export function HabitsPanel({
       </div>
 
       {/* DailyBean Mood Grid: Days of Week row */}
-      {data.weekDates && (
+      {data.weekDates && !(isSimple && activeTab === "tasks") && (
         <div className="flex justify-between bg-theme-card-bg p-2 rounded-3xl shadow-sm border border-theme-card-border">
           {data.weekDates.map((dateStr, i) => {
             const dateObj = parseISO(dateStr);
@@ -343,7 +383,7 @@ export function HabitsPanel({
   );
 
   return (
-    <section ref={scrollRef} className={`flex-[1.3] min-h-0 bg-earth-bg p-6 md:p-8 pb-28 overflow-y-visible md:overflow-y-auto transition-opacity duration-300 ${isNavigating ? "opacity-50 pointer-events-none" : ""}`}>
+    <section ref={scrollRef} className={`flex-[1.3] min-h-0 bg-earth-bg px-4 pt-4 md:p-8 pb-28 overflow-y-visible md:overflow-y-auto transition-opacity duration-300 ${isNavigating ? "opacity-50 pointer-events-none" : ""}`}>
       {weekHeader}
 
       {activeTab === "habits" && calendarViewMode === "month" ? (
@@ -440,7 +480,7 @@ export function HabitsPanel({
               </div>
             </>
           ) : (
-            <div className="space-y-8">
+            <div className="space-y-5 md:space-y-8">
               {taskReminderBanner}
               {[
               { id: "morning", label: t("morning"), items: habits.filter(h => h.timeOfDay === "morning") },
@@ -450,8 +490,8 @@ export function HabitsPanel({
             ].map(section => {
               if (section.items.length === 0) return null;
               return (
-                <div key={section.id} className="space-y-3">
-                  <h3 className="text-lg font-bold text-earth-brown flex items-center gap-2">
+                <div key={section.id} className="space-y-2 md:space-y-3">
+                  <h3 className="text-sm md:text-lg font-bold text-earth-brown flex items-center gap-2">
                     {section.label}
                   </h3>
                   {/* Maximized (desktop): the extra width becomes a card grid. */}
@@ -459,7 +499,7 @@ export function HabitsPanel({
                   {section.items.map((habit) => (
                     <div
                       key={habit.id}
-                      className={`bg-theme-card-bg p-4 rounded-3xl border flex flex-col transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 ${
+                      className={`bg-theme-card-bg px-4 py-2.5 md:p-4 rounded-3xl border flex flex-col transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 ${
                         habit.isCompleted
                           ? "border-theme-card-border opacity-60"
                           : habit.isFailed
@@ -470,13 +510,13 @@ export function HabitsPanel({
                       }`}
                     >
                       <div className="flex items-center justify-between w-full">
-                        <div className="flex items-center gap-4 min-w-0">
+                        <div className="flex items-center gap-4 min-w-0 flex-1">
                         <button
                           type="button"
                           aria-label={t("edit")}
                           title={t("edit")}
                           onClick={() => onEditHabit(habit)}
-                          className={`w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0 transition-colors group relative ${
+                          className={`w-12 h-12 rounded-xl hidden md:flex items-center justify-center text-2xl shrink-0 transition-colors group relative ${
                             habit.type === "negative" ? "bg-red-100 hover:bg-red-200" : "bg-theme-accent-light hover:bg-theme-border/20"
                           }`}
                         >
@@ -490,7 +530,7 @@ export function HabitsPanel({
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
                             <h3
-                              className={`font-bold truncate ${
+                              className={`font-bold break-words md:truncate ${
                                 habit.isCompleted ? "line-through text-gray-400" : habit.isFailed ? "line-through text-red-400" : habit.type === "negative" ? "text-red-600" : "text-earth-text"
                               }`}
                             >
@@ -503,7 +543,8 @@ export function HabitsPanel({
                             )}
                           </div>
                            <p className={`text-sm font-medium ${habit.type === "negative" ? "text-red-400" : "text-gray-400"} flex items-center gap-1.5 flex-wrap`}>
-                            <span>
+                            {/* Plain daily habits need no label on a phone. */}
+                            <span className={habit.type === "boolean" && weeklyTarget(habit.frequency) === 0 ? "hidden md:inline" : ""}>
                               {habit.type === "timer" && habit.config.target_time
                                 ? t("minutes", { count: Math.round(habit.config.target_time / 60) })
                                 : habit.type === "counter" && habit.config.target_count
@@ -516,7 +557,7 @@ export function HabitsPanel({
                             </span>
                             {habit.streak !== undefined && habit.streak > 0 && (
                               <>
-                                <span className="text-gray-300">•</span>
+                                <span className={habit.type === "boolean" && weeklyTarget(habit.frequency) === 0 ? "hidden text-gray-300 md:inline" : "text-gray-300"}>•</span>
                                 <span className="flex items-center gap-0.5 text-orange-600 font-semibold text-xs">
                                   🔥 {weeklyTarget(habit.frequency) > 0
                                     ? t("streakWeeks", { count: habit.streak })
@@ -526,8 +567,8 @@ export function HabitsPanel({
                             )}
                             {habit.strength !== undefined && habit.strength > 0 && (
                               <>
-                                <span className="text-gray-300">•</span>
-                                <span className="text-xs font-semibold text-theme-accent" title={t("strengthHint")}>
+                                <span className="hidden text-gray-300 md:inline">•</span>
+                                <span className="hidden text-xs font-semibold text-theme-accent md:inline" title={t("strengthHint")}>
                                   💪 {habit.strength}%
                                 </span>
                               </>
@@ -544,7 +585,7 @@ export function HabitsPanel({
                           title={t("undo")}
                           disabled={pendingIds.has(habit.id)}
                           onClick={() => onToggle(habit)}
-                          className="shrink-0 disabled:opacity-50"
+                          className="flex h-11 w-11 shrink-0 items-center justify-center disabled:opacity-50"
                         >
                           <CheckCircle className={`w-8 h-8 ${habit.type === "negative" ? "text-red-500" : "text-green-500"}`} />
                         </button>
@@ -555,7 +596,7 @@ export function HabitsPanel({
                           title={t("undoFail")}
                           disabled={pendingIds.has(habit.id)}
                           onClick={() => onFail(habit)}
-                          className="shrink-0 disabled:opacity-50"
+                          className="flex h-11 w-11 shrink-0 items-center justify-center disabled:opacity-50"
                         >
                           <XCircle className="w-8 h-8 text-red-500" />
                         </button>
@@ -567,7 +608,7 @@ export function HabitsPanel({
                             type="button"
                             disabled={pendingIds.has(habit.id)}
                             onClick={() => onIncrement(habit, -1)}
-                            className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center font-bold hover:bg-gray-200 text-gray-600 disabled:opacity-50"
+                            className={`${habit.value ? "" : "invisible md:visible"} w-10 h-10 md:w-8 md:h-8 rounded-full bg-gray-100 flex items-center justify-center font-bold hover:bg-gray-200 text-gray-600 disabled:opacity-50`}
                           >
                             -
                           </button>
@@ -578,7 +619,7 @@ export function HabitsPanel({
                             type="button"
                             disabled={pendingIds.has(habit.id)}
                             onClick={() => onIncrement(habit, 1)}
-                            className="w-8 h-8 rounded-full bg-fire-orange flex items-center justify-center font-bold text-white hover:bg-orange-600 shadow-sm disabled:opacity-50"
+                            className="w-10 h-10 md:w-8 md:h-8 rounded-full bg-fire-orange flex items-center justify-center font-bold text-white hover:bg-orange-600 shadow-sm disabled:opacity-50"
                           >
                             +
                           </button>
@@ -591,6 +632,17 @@ export function HabitsPanel({
                           className="shrink-0 bg-red-100 text-red-600 border-2 border-red-200 hover:bg-red-200 font-bold px-4 py-2 rounded-xl transition-colors disabled:opacity-50"
                         >
                           {t("violate")}
+                        </button>
+                      ) : isPhone && habit.type === "boolean" ? (
+                        // Same spot and size as the green tick it turns into.
+                        <button
+                          type="button"
+                          aria-label={`${t("markDone")}: ${habit.title}`}
+                          disabled={pendingIds.has(habit.id)}
+                          onClick={() => onDoIt(habit)}
+                          className="flex h-11 w-11 shrink-0 items-center justify-center disabled:opacity-50"
+                        >
+                          <span className="h-8 w-8 rounded-full border-[3px] border-theme-text/30" />
                         </button>
                       ) : (
                         <DuoButton
@@ -618,7 +670,7 @@ export function HabitsPanel({
                       </div>
 
                       {/* Mini Weekly Beans Progress */}
-                      {data.weekDates && (
+                      {data.weekDates && (!isPhone || expandedIds.has(habit.id)) && (
                         <div className="mt-3 pt-2.5 border-t border-black/[0.03] flex items-center justify-between gap-2">
                           <span className="min-w-0 truncate text-[10px] font-bold text-theme-text/40 uppercase tracking-wider">{t("weeklyPerformance")}</span>
                           <div className="flex shrink-0 items-center gap-1.5">
@@ -701,6 +753,7 @@ export function HabitsPanel({
             onSelectDate={onSelectDate}
             onOpenPomodoro={onOpenPomodoro}
             autoGuide={autoGuide}
+            asList={isSimple}
           />
         </div>
       )}
@@ -715,6 +768,8 @@ export function HabitsPanel({
               ? undefined
               : () => onFail(menuHabit)
           }
+          onHistory={isPhone ? () => toggleExpanded(menuHabit.id) : undefined}
+          isHistoryOpen={expandedIds.has(menuHabit.id)}
           onTogglePrivacy={() => handleTogglePrivacy(menuHabit)}
         />
       )}

@@ -51,32 +51,6 @@ export function daysBetween(fromISO: string, toISO: string): number {
   return Math.round((to - from) / 86_400_000);
 }
 
-/**
- * Given the previous streak + last active date, compute the streak after the
- * user is active again on `today`. Activity on a day already counted is a no-op.
- */
-export function nextStreak(
-  previousStreak: number,
-  lastActiveDate: string | null,
-  today: string,
-  availableFreezes: number = 0
-): { newStreak: number; freezesUsed: number } {
-  if (!lastActiveDate) return { newStreak: 1, freezesUsed: 0 };
-  const diff = daysBetween(lastActiveDate, today);
-  if (diff <= 0) return { newStreak: previousStreak, freezesUsed: 0 }; // same day (or clock skew) — already counted
-  if (diff === 1) return { newStreak: previousStreak + 1, freezesUsed: 0 }; // consecutive day
-  
-  // A gap broke the streak. Check if we have enough freezes to cover the gap.
-  // E.g., if lastActive is Monday and today is Wednesday, diff is 2. The missed day is Tuesday (gap = 1).
-  const gap = diff - 1;
-  if (availableFreezes >= gap) {
-    // Used freezes to keep the streak alive. The completion today increments the streak.
-    return { newStreak: previousStreak + 1, freezesUsed: gap };
-  }
-  
-  return { newStreak: 1, freezesUsed: 0 }; // Not enough freezes, streak resets
-}
-
 /** Coins for one streak freeze (buyFreezeAction). */
 export const STREAK_FREEZE_COST = 50;
 
@@ -106,10 +80,9 @@ export function evaluateFreezeMilestones(
 }
 
 /**
- * The stored streak only changes when a habit is completed, so after missed days
- * it would keep showing a number that no longer exists. This is what the streak
- * really is right now: still alive while the missed days are covered by freezes
- * (they get spent on the next completion, see nextStreak), otherwise broken (0).
+ * Reads the streak from a profile row alone, for people whose history we can't see
+ * (neighbours). `lastActiveDate` is the last day the streak was safe through, as
+ * cached by lib/streak_server.ts. For the user themselves use `loadStreak`.
  */
 export function effectiveStreak(
   storedStreak: number,

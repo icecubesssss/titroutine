@@ -3,11 +3,9 @@
 import { revalidatePath } from "next/cache";
 import {
   COINS_PER_HABIT,
-  nextStreak,
-  ratchetStage,
   todayInTimezone,
-  evaluateFreezeMilestones,
 } from "@/lib/game";
+import { checkpointStreak, settleStreak } from "@/lib/streak_server";
 import { sanitizeFrequency } from "@/lib/habit_schedule";
 import type { HabitType } from "@/lib/types";
 import { getUserId, type ActionResult } from "./_shared";
@@ -100,6 +98,8 @@ export async function updateHabitAction(input: {
     patch.time_of_day = input.timeOfDay;
   }
 
+  if (input.type != null || input.frequency != null) await checkpointStreak(supabase, userId);
+
   const { error } = await supabase
     .from("habits")
     .update(patch)
@@ -144,7 +144,7 @@ export async function toggleHabitAction(input: {
   const [{ data: profile, error: profileError }, { data: habitData }] = await Promise.all([
     supabase
       .from("profiles")
-      .select("timezone, coins, total_exp, current_streak, last_active_date, streak_freezes, last_checkin_date, pet_stage, preferences")
+      .select("timezone, coins")
       .eq("id", userId)
       .maybeSingle(),
     supabase.from("habits").select("type").eq("id", input.habitId).single(),
@@ -190,93 +190,19 @@ export async function toggleHabitAction(input: {
       ? Math.max(0, (profile?.coins ?? 0) + delta * COINS_PER_HABIT)
       : (profile?.coins ?? 0);
 
-  // Streak only advances on the first completion of a new day; the pet stage is
-  // derived from the streak so the stored value always matches what's shown.
-  let newStreak = profile?.current_streak ?? 0;
-  let remainingFreezes = profile?.streak_freezes ?? 0;
-  let newPrefs: Record<string, unknown> | null = null;
-
-  if (targetDate === today) {
-    if (willComplete && !isNegative) {
-      const streakResult = nextStreak(
-        profile?.current_streak ?? 0,
-        profile?.last_active_date ?? null,
-        today,
-        profile?.streak_freezes ?? 0
-      );
-      newStreak = streakResult.newStreak;
-      remainingFreezes -= streakResult.freezesUsed;
-
-      // Reward +1 streak freeze when hitting milestones (e.g. 3, 7, 14, 30, 60, 100...)
-      const prefs = (profile?.preferences as Record<string, unknown>) || {};
-      const claimedMilestones = (prefs.claimed_freeze_milestones as number[]) || [];
-      const freezeReward = evaluateFreezeMilestones(newStreak, claimedMilestones);
-      if (freezeReward.freezesGranted > 0) {
-        remainingFreezes += freezeReward.freezesGranted;
-        newPrefs = {
-          ...prefs,
-          claimed_freeze_milestones: [...claimedMilestones, ...freezeReward.newlyClaimed],
-        };
-      }
-    } else if (willComplete && isNegative) {
-      // Violated negative habit -> Reset streak
-      newStreak = 0;
-    }
+  if (coins !== (profile?.coins ?? 0)) {
+    const { error: updateError } = await supabase
+      .from("profiles")
+      .update({ coins, updated_at: new Date().toISOString() })
+      .eq("id", userId);
+    if (updateError) return { error: updateError.message };
   }
 
-  const patch: Record<string, unknown> = {
-    coins,
-    // Evolution never reverses: a broken streak keeps the stage already reached.
-    pet_stage: targetDate === today ? ratchetStage(profile?.pet_stage, newStreak) : profile?.pet_stage,
-    updated_at: new Date().toISOString(),
-  };
-
-  if (newPrefs) {
-    patch.preferences = newPrefs;
-  }
-
-  if (willComplete && targetDate === today) {
-    patch.current_streak = newStreak;
-    if (!isNegative) {
-      patch.last_active_date = today;
-      patch.streak_freezes = remainingFreezes;
-    }
-  } else if (targetDate < today && willComplete && !isNegative) {
-    // Recalculate streak if backfill bridges previous missed days
-    const { data: logsData } = await supabase
-      .from("habit_logs")
-      .select("date")
-      .eq("user_id", userId)
-      .eq("is_completed", true)
-      .order("date", { ascending: false });
-
-    if (logsData && logsData.length > 0) {
-      const dates = Array.from(new Set(logsData.map((l) => l.date))).sort().reverse();
-      let streakCount = 0;
-      let checkDate = dates.includes(today) ? today : new Date(Date.parse(`${today}T00:00:00Z`) - 86400000).toISOString().slice(0, 10);
-      for (const d of dates) {
-        if (d === checkDate) {
-          streakCount++;
-          checkDate = new Date(Date.parse(`${checkDate}T00:00:00Z`) - 86400000).toISOString().slice(0, 10);
-        } else if (d < checkDate) {
-          break;
-        }
-      }
-      if (streakCount > newStreak) {
-        newStreak = streakCount;
-        patch.current_streak = newStreak;
-        patch.pet_stage = ratchetStage(profile?.pet_stage, newStreak);
-        patch.last_active_date = today;
-      }
-    }
-  }
-
-  const { error: updateError } = await supabase
-    .from("profiles")
-    .update(patch)
-    .eq("id", userId);
-  if (updateError) return { error: updateError.message };
-
+  // Slipping today ends the streak, un-marking it brings the streak back. A slip
+  // recorded for a past day is only a record.
+  await settleStreak(supabase, userId, {
+    slippedToday: isNegative && targetDate === today ? willComplete : undefined,
+  });
 
   revalidatePath("/", "layout");
   return {};
@@ -338,7 +264,7 @@ export async function incrementCounterHabitAction(input: {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("timezone, coins, total_exp, current_streak, last_active_date, streak_freezes, pet_stage, preferences")
+    .select("timezone, coins")
     .eq("id", userId)
     .maybeSingle();
 
@@ -375,39 +301,13 @@ export async function incrementCounterHabitAction(input: {
     // Coins only — pet EXP now comes from feeding, not habits.
     const coins = Math.max(0, (profile?.coins ?? 0) + COINS_PER_HABIT);
 
-    const streakResult = nextStreak(
-      profile?.current_streak ?? 0,
-      profile?.last_active_date ?? null,
-      today,
-      profile?.streak_freezes ?? 0
-    );
-
-    let updatedFreezes = profile?.streak_freezes ? profile.streak_freezes - streakResult.freezesUsed : 0;
-    const prefs = (profile?.preferences as Record<string, unknown>) || {};
-    const claimedMilestones = (prefs.claimed_freeze_milestones as number[]) || [];
-    const freezeReward = evaluateFreezeMilestones(streakResult.newStreak, claimedMilestones);
-    if (freezeReward.freezesGranted > 0) {
-      updatedFreezes += freezeReward.freezesGranted;
-    }
-
-    const updatePayload: Record<string, unknown> = {
-      coins,
-      current_streak: streakResult.newStreak,
-      streak_freezes: updatedFreezes,
-      pet_stage: ratchetStage(profile?.pet_stage, streakResult.newStreak),
-      last_active_date: today,
-      updated_at: new Date().toISOString(),
-    };
-
-    if (freezeReward.freezesGranted > 0) {
-      updatePayload.preferences = {
-        ...prefs,
-        claimed_freeze_milestones: [...claimedMilestones, ...freezeReward.newlyClaimed],
-      };
-    }
-
-    await supabase.from("profiles").update(updatePayload).eq("id", userId);
-
+    await supabase
+      .from("profiles")
+      .update({ coins, updated_at: new Date().toISOString() })
+      .eq("id", userId);
+  }
+  if (willComplete) {
+    await settleStreak(supabase, userId);
   }
 
   revalidatePath("/", "layout");

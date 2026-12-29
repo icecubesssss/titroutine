@@ -8,6 +8,7 @@ is all in `apps/web` (Next.js 16 App Router, React 19, Supabase, Tailwind).
 ```bash
 npm run dev                       # turbo -> next dev (all workspaces)
 cd apps/web && npm run build      # build + typecheck (the real verification)
+cd apps/web && npm test           # streak rules (tests/*.test.ts, plain node)
 ```
 
 - `npm run lint` is **broken** (`next lint` was removed in Next 16). Rely on
@@ -23,6 +24,13 @@ cd apps/web && npm run build      # build + typecheck (the real verification)
   runs next-intl routing, and gates routes (no session → `/<locale>/login`).
 - **Today/streaks are timezone-aware**: computed in the user's IANA timezone
   (captured client-side on first load), never UTC.
+- **The streak is derived from history, never incremented.** Rules are pure in
+  `lib/streak.ts`; `lib/streak_server.ts` reads/saves. Call `settleStreak` after
+  anything that adds or removes activity, and `checkpointStreak` before changing a
+  habit's schedule or type. State (base, frozen days, vacations, slips) is in
+  `profiles.preferences.streak_state`. `current_streak` and `last_active_date` are
+  only a cache; the latter is the last day the streak is *safe through*. Days with
+  nothing scheduled are not misses.
 - **Single source of truth for pet stage = `ratchetStage(stored, streak)`** in
   `lib/game.ts` (= `max(stored pet_stage, stageFromStreak(streak))`). The streak
   sets a floor via `STAGE_STREAK_THRESHOLDS`, but evolution **never reverses** — a
@@ -49,10 +57,11 @@ cd apps/web && npm run build      # build + typecheck (the real verification)
 | DB migrations | `packages/database/migrations/*.sql` | varies |
 | Server data fetch (`getDashboard`) | `apps/web/src/lib/data.ts` | ~250 |
 | All server mutations (barrel) | `apps/web/src/app/[locale]/actions.ts` | ~11 |
-| Server mutations by domain | `apps/web/src/app/[locale]/actions/{profile,character,habits,badges,shop,wardrobe,meditation,health,sos,feedback,social,social_neighbors,visits,memories,tasks}.ts` + `_shared.ts` | 30–335 ea |
+| Server mutations by domain | `apps/web/src/app/[locale]/actions/{profile,character,habits,badges,shop,wardrobe,meditation,health,streak,sos,feedback,social,social_neighbors,visits,memories,tasks}.ts` + `_shared.ts` | 30–335 ea |
 | Auth actions (signIn/signUp/signOut) | `apps/web/src/app/[locale]/login/actions.ts` | ~70 |
 | TypeScript types (`DashboardData`, `Task`, `ProfileSummary`, etc.) | `apps/web/src/lib/types.ts` | ~116 |
-| Pure game rules (streak, freezes, stage, coins) | `apps/web/src/lib/game.ts` | ~206 |
+| Streak rules (pure) / reading + saving them | `apps/web/src/lib/streak.ts` / `streak_server.ts` | ~240 / ~290 |
+| Pure game rules (freezes, stage, coins) | `apps/web/src/lib/game.ts` | ~206 |
 | Supabase client (browser) | `apps/web/src/utils/supabase/client.ts` | ~10 |
 | Supabase client (server) | `apps/web/src/utils/supabase/server.ts` | ~30 |
 
@@ -126,6 +135,7 @@ modal routing) and renders the companion's room inline.
 | Component | File | Purpose |
 |---|---|---|
 | Onboarding | `components/home/Onboarding.tsx` | First run: pick 1–3 habits + short tour (shown when never checked in, no habits, streak 0) |
+| WelcomeBack | `components/home/WelcomeBack.tsx` | First visit of the day: tick what was done yesterday, then offer to repair a streak that just broke |
 | TodayCard | `components/home/TodayCard.tsx` | Mobile room: today's progress + next habit |
 | HabitActionsSheet | `components/home/HabitActionsSheet.tsx` | "⋯" menu of a habit card |
 | GuideButton / GuideDialog / GuideCenter | `components/guide/*` | "?" button, one feature's guide, list of all guides |
@@ -154,7 +164,7 @@ modal routing) and renders the companion's room inline.
 ### Game Logic Libraries
 | Lib | File | Key Exports |
 |---|---|---|
-| game.ts | `lib/game.ts` | `ratchetStage`, `nextStreak`, `effectiveStreak`, `evaluateFreezeMilestones`, `STAGE_STREAK_THRESHOLDS` |
+| game.ts | `lib/game.ts` | `ratchetStage`, `effectiveStreak` (neighbours only), `evaluateFreezeMilestones`, `STAGE_STREAK_THRESHOLDS` |
 | characters.ts | `lib/characters.ts` | Companion registry: `CHARACTERS`, `resolveSheet`, `hasSheet`, `characterDisplayName` |
 | coop.ts | `lib/coop.ts` | Co-op kinds, rewards, daily caps, affection gates (`coopBlockReason`) |
 | coop_server.ts | `lib/coop_server.ts` | `countCoopsSentToday` — server-only, shared by loader + actions |
@@ -217,6 +227,8 @@ historical — grep the action name.
 | `toggleHabitAction` | 170 | Mark habit done (awards coins, updates streak) |
 | `incrementCounterHabitAction` | 290 | Increment counter-type habit |
 | `claimDailyCheckinAction` | 367 | Daily check-in bonus |
+| `recordYesterdayAction` | — | Tick yesterday's forgotten habits (no coins) |
+| `repairStreakAction` | — | Buy back a streak broken ≤ 3 days ago |
 | `buyFreezeAction` | 403 | Purchase streak freeze |
 | `sendVibeAction` | 1145 | Send social vibe |
 | `claimVibeAction` | 1161 | Claim received vibe |

@@ -102,7 +102,7 @@
     "toastFailed": "已记为错过：{title}",
     "saveFailed": "保存失败，请检查网络后重试。",
     "slipTitle": "记录“{title}”破戒？",
-    "slipBody": "会扣除 {coins} 金币，{streak} 天的连续记录将归零。之后取消标记可以拿回金币，但连续记录无法恢复。",
+    "slipBody": "会扣除 {coins} 金币，{streak} 天的连续记录将归零。如果点错了，今天内取消标记即可恢复。",
     "slipConfirm": "记录破戒",
     "slipCancel": "不，返回",
     "affection": "亲密度",
@@ -111,7 +111,8 @@
     "badgeHide": "连续 {count} 天徽章，点按隐藏",
     "working": "工作中...",
     "backToRoom": "回到房间",
-    "focusMusic": "专注与音乐"
+    "focusMusic": "专注与音乐",
+    "repairOpen": "恢复 {count} 天的连续记录"
   },
   "HabitModal": {
     "newTitle": "新习惯",
@@ -213,7 +214,7 @@
     "strictFocus": "严格专注模式。您需要将手机屏幕朝下贴在桌面上才能开始倒计时。",
     "startFocus": "开始专注",
     "failed": "失败！",
-    "failedSub": "您分心了（离开应用或将手机翻转朝上）。",
+    "failedSub": "你离开应用超过 30 秒，或屏幕朝上太久。",
     "quit": "退出",
     "giveUp": "放弃",
     "warning": "警告！",
@@ -234,11 +235,17 @@
     "modeStrict": "严格",
     "modeStrictSub": "手机朝下",
     "modeNormal": "普通",
-    "modeNormalSub": "勿离开应用",
-    "normalFocus": "普通模式。手机怎么放都行，只要在倒计时结束前不要离开应用。",
-    "desktopFocus": "专注模式。在倒计时结束前，请勿离开当前页面或切换标签页。",
+    "modeNormalSub": "离开时暂停",
+    "normalFocus": "普通模式。手机随意放。离开应用超过 30 秒，计时会暂停。",
+    "desktopFocus": "安心做你的事。离开页面超过 30 秒，计时会暂停。",
     "strictRunning": "屏幕已朝下",
-    "normalRunning": "请勿离开应用"
+    "normalRunning": "离开超过 30 秒会暂停",
+    "tryAgain": "再试一次",
+    "pausedTitle": "已暂停",
+    "pausedBody": "你离开了超过 30 秒，计时器停在这里等你，什么都没丢。",
+    "leaveTitle": "停止这次专注？",
+    "leaveBody": "还剩 {time}。现在停止，这次将不计入。",
+    "keepGoing": "继续"
   },
   "Settings": {
     "title": "设置",
@@ -715,11 +722,11 @@
       "streak": {
         "title": "连续天数",
         "purpose": "连续多少天至少完成了一件事。",
-        "s1": "今天完成一个习惯就够了。冥想满 1 分钟或记录当天体重也算。",
+        "s1": "今天完成一个习惯就够了。冥想满 1 分钟或记录当天体重也算。没有安排的日子算休息。",
         "s2": "错过一天时，等你回来完成习惯会自动使用一张 ❄️。每张 50 金币。",
         "s3": "达到 3、7、14、30、60、100 天及更高里程碑时会获赠 ❄️。",
         "s4": "要离开一段时间？在设置里打开度假模式，保留连续天数。",
-        "tip": "错过的天数超过保护卡数量时连续会中断，最好备一两张。"
+        "tip": "错过不超过 3 天又没有保护卡？回来的当天可以用金币恢复，或补记实际做过的日子。"
       },
       "tasks": {
         "title": "任务",
@@ -802,5 +809,21 @@
         "tip": "每次绘制使用付费的 Gemini API。想免费的话，可把提示词复制到其他工具。"
       }
     }
+  },
+  "WelcomeBack": {
+    "yesterdayTitle": "昨天做了这些吗？",
+    "yesterdayBody": "选出已经做了但忘记标记的。补记能保持连续天数，但不发金币。",
+    "awayTitle": "欢迎回来！",
+    "awayBody": "休息几天没关系。如果昨天做了其中哪项，在这里标记吧。",
+    "skip": "没有，进入今天",
+    "save": "保存 {count} 项",
+    "saving": "保存中...",
+    "repairTitle": "恢复 {count} 天的连续记录？",
+    "repairBody": "你错过了 {count} 天。今天还可以恢复，重新开始也没关系。",
+    "repairBuy": "恢复 · {cost} 金币",
+    "needCoins": "还差 {count} 金币。今天赚够后，点主屏幕上的 ❄️ 来恢复。",
+    "startFresh": "以后再说",
+    "repaired": "{count} 天的连续记录回来了 🔥",
+    "error": "保存失败，请检查网络后重试。"
   }
 }

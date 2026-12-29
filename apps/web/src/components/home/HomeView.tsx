@@ -49,6 +49,7 @@ import { FloatingPomodoro } from "@/components/focus/FloatingPomodoro";
 import type { PomodoroThemeId } from "@/lib/pomodoroThemes";
 import { WHATS_NEW_VERSION } from "@/lib/announcements";
 import { TodayCard } from "@/components/home/TodayCard";
+import { WelcomeBack } from "@/components/home/WelcomeBack";
 import { Onboarding } from "@/components/home/Onboarding";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Toaster, showToast } from "@/components/ui/Toaster";
@@ -429,6 +430,17 @@ export function HomeView({
     () => data.profile.lastCheckinDate === null && data.profile.currentStreak === 0 && data.habits.length === 0
   );
 
+  // First visit of the day: ask about yesterday before anything else. Later in the
+  // day the ❄️ popover opens it again for the repair alone.
+  const [welcomeBack, setWelcomeBack] = useState<"review" | "repair" | null>(() =>
+    !isOnboarding &&
+    data.isToday &&
+    data.profile.lastCheckinDate !== data.today &&
+    (data.yesterdayOpen.length > 0 || data.streakRepair !== null)
+      ? "review"
+      : null
+  );
+
   const [celebration, setCelebration] = useState<{
     isOpen: boolean;
     type: "streak" | "checkin" | "badge";
@@ -445,14 +457,14 @@ export function HomeView({
 
   // Auto-trigger daily checkin popup
   useEffect(() => {
-    if (!isOnboarding && data.profile.lastCheckinDate !== data.today) {
+    if (!isOnboarding && !welcomeBack && data.profile.lastCheckinDate !== data.today) {
       setCelebration({
         isOpen: true,
         type: "checkin",
         coinsAwarded: 15,
       });
     }
-  }, [data.profile.lastCheckinDate, data.today, isOnboarding]);
+  }, [data.profile.lastCheckinDate, data.today, isOnboarding, welcomeBack]);
 
   // Auto-trigger the "you unlocked a badge!" popup once per newly-reached milestone.
   useEffect(() => {
@@ -475,6 +487,7 @@ export function HomeView({
     !whatsNewDismissed &&
     data.profile.whatsNewSeen !== WHATS_NEW_VERSION &&
     data.profile.lastCheckinDate === data.today &&
+    !welcomeBack &&
     !celebration.isOpen;
   const handleCloseWhatsNew = () => {
     setWhatsNewDismissed(true);
@@ -494,6 +507,7 @@ export function HomeView({
   // Guides may open by themselves only once every other popup is out of the way.
   const canAutoGuide =
     !isOnboarding &&
+    !welcomeBack &&
     !celebration.isOpen &&
     !showWhatsNew &&
     data.profile.lastCheckinDate === data.today &&
@@ -830,6 +844,15 @@ export function HomeView({
                         <p className="mt-1 text-[11px] font-semibold text-sky-700 leading-snug">
                           {tHome("freezePending", { count: data.profile.streakFreezesPending })}
                         </p>
+                      )}
+                      {data.streakRepair && (
+                        <button
+                          type="button"
+                          onClick={() => { setIsFreezeOpen(false); setWelcomeBack("repair"); }}
+                          className="mt-2 min-h-11 w-full rounded-xl bg-orange-100 px-3 text-xs font-bold text-orange-900 hover:bg-orange-200"
+                        >
+                          🔥 {tHome("repairOpen", { count: data.streakRepair.streak })}
+                        </button>
                       )}
                       {freezeError && (
                         <p className="mt-1 text-[11px] font-semibold text-red-600">{freezeError}</p>
@@ -1236,6 +1259,20 @@ export function HomeView({
           characterId={data.profile.characterId}
           characterName={data.profile.characterName}
           onFinish={handleFinishOnboarding}
+        />
+      )}
+      {welcomeBack && (
+        <WelcomeBack
+          startWithRepair={welcomeBack === "repair"}
+          habits={data.yesterdayOpen}
+          daysAway={data.daysAway}
+          repair={data.streakRepair}
+          coins={coins}
+          characterId={data.profile.characterId}
+          onDone={() => {
+            setWelcomeBack(null);
+            router.refresh();
+          }}
         />
       )}
       {openGuide === "center" && <GuideCenter onClose={() => setOpenGuide(null)} />}

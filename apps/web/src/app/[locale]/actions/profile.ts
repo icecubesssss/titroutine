@@ -1,11 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { format, addDays, parseISO } from "date-fns";
 import {
   STREAK_FREEZE_COST,
   todayInTimezone,
 } from "@/lib/game";
+import { setStreakPause, settleStreak } from "@/lib/streak_server";
 import { getUserId, type ActionResult } from "./_shared";
 
 /**
@@ -27,35 +27,13 @@ export async function updateTimezoneAction(timezone: string): Promise<ActionResu
   return {};
 }
 
-/**
- * Bật/tắt Chế độ đi nghỉ (vacation mode): đóng băng streak. Kéo last_active_date
- * lên hôm qua ở cả hai chiều để streak sống sót qua ranh giới chuyến nghỉ.
- */
+/** Bật/tắt Chế độ đi nghỉ: những ngày trong kỳ nghỉ không làm đứt chuỗi. */
 export async function setVacationModeAction(enabled: boolean): Promise<ActionResult> {
   const { supabase, userId } = await getUserId();
   if (!userId) return { error: "unauthorized" };
 
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
-    .select("timezone, last_active_date")
-    .eq("id", userId)
-    .maybeSingle();
-  if (profileError) return { error: profileError.message };
-
-  const timezone = profile?.timezone || "UTC";
-  const today = todayInTimezone(timezone);
-  const yesterday = format(addDays(parseISO(today), -1), "yyyy-MM-dd");
-
-  const patch: Record<string, unknown> = {
-    vacation_mode: enabled,
-    updated_at: new Date().toISOString(),
-  };
-  if (profile?.last_active_date && profile.last_active_date < yesterday) {
-    patch.last_active_date = yesterday;
-  }
-
-  const { error } = await supabase.from("profiles").update(patch).eq("id", userId);
-  if (error) return { error: error.message };
+  const { error } = await setStreakPause(supabase, userId, enabled);
+  if (error) return { error };
 
   revalidatePath("/", "layout");
   return {};
@@ -140,6 +118,9 @@ export async function buyFreezeAction(): Promise<ActionResult> {
     .eq("id", userId);
     
   if (updateError) return { error: updateError.message };
+
+  // Bought after coming back and ticking something: use it for the gap right away.
+  await settleStreak(supabase, userId);
 
   revalidatePath("/", "layout");
   return {};

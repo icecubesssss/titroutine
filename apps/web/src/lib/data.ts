@@ -13,6 +13,7 @@ import { characterDisplayName, getCharacter } from "./characters";
 import { isCoopKind } from "./coop";
 import { countCoopsSentToday } from "./coop_server";
 import { isScheduledDay, weeklyQuotaStreak, weeklyTarget } from "./habit_schedule";
+import { loadStreak } from "./streak_server";
 import { habitStrength } from "./habit_strength";
 import type {
   ActiveVisit,
@@ -110,22 +111,8 @@ export async function getDashboard(targetDateStr?: string): Promise<DashboardDat
   const today = todayInTimezone(timezone);
   const targetDate = targetDateStr || today;
   const isToday = targetDate === today;
-  // Vacation keeps the gap closed (the anchor is bumped below), so it never breaks.
-  const { streak: currentStreak, freezesPending: streakFreezesPending } = effectiveStreak(
-    profile?.current_streak ?? 0,
-    profile?.vacation_mode ? null : profile?.last_active_date ?? null,
-    today,
-    profile?.streak_freezes ?? 0
-  );
-
-  // Vacation: pull the streak anchor forward lazily — no cron needed, the first
-  // load after (or during) the trip closes the gap. Never moves it backwards past
-  // a completion that already happened today.
   const vacationMode = Boolean(profile?.vacation_mode);
   const yesterday = format(addDays(parseISO(today), -1), "yyyy-MM-dd");
-  if (vacationMode && profile?.last_active_date && profile.last_active_date < yesterday) {
-    await supabase.from("profiles").update({ last_active_date: yesterday }).eq("id", user.id);
-  }
 
   const targetDateObj = parseISO(targetDate);
   const weekStart = startOfWeek(targetDateObj, { weekStartsOn: 1 });
@@ -144,7 +131,9 @@ export async function getDashboard(targetDateStr?: string): Promise<DashboardDat
     { data: badgeRows },
     { data: whatsNewRow },
     { data: preferencesRow },
-    coopUsedToday
+    coopUsedToday,
+    streakSummary,
+    { data: yesterdayRows }
   ] = await Promise.all([
     supabase
       .from("habits")
@@ -227,8 +216,21 @@ export async function getDashboard(targetDateStr?: string): Promise<DashboardDat
       .select("preferences")
       .eq("id", user.id)
       .maybeSingle(),
-    countCoopsSentToday(supabase, user.id, timezone)
+    countCoopsSentToday(supabase, user.id, timezone),
+    loadStreak(supabase, user.id),
+    // "*": see the weekly logs above.
+    supabase.from("habit_logs").select("*").eq("user_id", user.id).eq("date", yesterday)
   ]);
+
+  // Without history (e.g. migration 17 missing) fall back to the stored counter.
+  const stored = effectiveStreak(
+    profile?.current_streak ?? 0,
+    vacationMode ? null : profile?.last_active_date ?? null,
+    today,
+    profile?.streak_freezes ?? 0
+  );
+  const currentStreak = streakSummary?.streak ?? stored.streak;
+  const streakFreezesPending = streakSummary?.freezesPending ?? stored.freezesPending;
 
   // Both sides of the visit, fetched in one go. Kept as a separate round trip
   // rather than a triple self-join hint on visit_sessions (visitor/host/initiator
@@ -408,6 +410,27 @@ export async function getDashboard(targetDateStr?: string): Promise<DashboardDat
       return true; // daily and x_times_a_week show up every day
     });
 
+  // Yesterday's habits with neither a tick nor a "couldn't do it": maybe forgotten.
+  const settledYesterday = new Set(
+    ((yesterdayRows ?? []) as LogRow[]).filter((l) => l.is_completed || l.is_failed).map((l) => l.habit_id)
+  );
+  const yesterdayOpen = vacationMode
+    ? []
+    : ((habitRows ?? []) as HabitRow[])
+        .filter((h) => {
+          const freq = h.frequency ?? { type: "daily" };
+          return (
+            h.type !== "negative" &&
+            // A weekly quota is not tied to a day, so there is nothing to ask.
+            weeklyTarget(freq) === 0 &&
+            isScheduledDay(parseISO(yesterday), freq) &&
+            h.created_at !== null &&
+            calendarDateIn(timezone, h.created_at) <= yesterday &&
+            !settledYesterday.has(h.id)
+          );
+        })
+        .map((h) => ({ id: h.id, title: h.title }));
+
   const emailPrefix = user.email ? user.email.split("@")[0] : null;
   const username = profile?.username || emailPrefix;
   if (profile && !profile.username && emailPrefix) {
@@ -415,6 +438,9 @@ export async function getDashboard(targetDateStr?: string): Promise<DashboardDat
   }
 
   return {
+    yesterdayOpen,
+    streakRepair: streakSummary?.repair ?? null,
+    daysAway: streakSummary?.daysAway ?? 0,
     profile: {
       id: user.id,
       coins: profile?.coins ?? 0,

@@ -6,9 +6,16 @@ import { Play, X, Smartphone, AlertTriangle, Music, Lock, Eye } from "lucide-rea
 import { DuoButton } from "@/components/ui/DuoButton";
 import { ModalShell } from "@/components/ui/ModalShell";
 import { claimKeepsakeAction } from "@/app/[locale]/actions";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { acquireWakeLock } from "@/lib/meditationBell";
 import { useIsMobile } from "@/hooks/useIsMobile";
 
 type FocusMode = "strict" | "normal";
+
+/** Leaving the app for less than this (a call, a message) costs nothing. */
+const AWAY_GRACE_SECONDS = 30;
+/** Time to put the phone face down again in strict mode. */
+const FLIP_GRACE_SECONDS = 15;
 
 interface TimerModalProps {
   /** Session title shown in the header (habit or task name). */
@@ -36,6 +43,15 @@ export const TimerModal: React.FC<TimerModalProps> = ({ title, durationSeconds, 
   const [hasStarted, setHasStarted] = useState(false);
   const [finished, setFinished] = useState(false);
   const [failed, setFailed] = useState(false);
+  // Normal mode: away for too long. Nothing is lost, the clock just waits.
+  const [paused, setPaused] = useState(false);
+  const [isAway, setIsAway] = useState(false);
+  const [isLeaving, setIsLeaving] = useState(false);
+  const isRunning = hasStarted && !finished && !failed;
+  const awaySince = useRef<number | null>(null);
+  const remainingRef = useRef(remaining);
+  remainingRef.current = remaining;
+  const faceDownRef = useRef(false);
 
   // Strict = must flip phone face-down. Normal = just don't leave the app.
   const [focusMode, setFocusMode] = useState<FocusMode>(defaultFocusMode);
@@ -74,9 +90,9 @@ export const TimerModal: React.FC<TimerModalProps> = ({ title, durationSeconds, 
       audioRef.current.loop = true;
     }
 
-    const isRunning = hasStarted && !finished && !failed && (!requiresFlip || isFaceDown);
+    const shouldPlay = isRunning && !paused && (!requiresFlip || isFaceDown);
 
-    if (isRunning && audioVibe !== "none") {
+    if (shouldPlay && audioVibe !== "none") {
       audioRef.current.src =
         audioVibe === "lofi"
           ? "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
@@ -85,7 +101,7 @@ export const TimerModal: React.FC<TimerModalProps> = ({ title, durationSeconds, 
     } else {
       audioRef.current.pause();
     }
-  }, [hasStarted, finished, failed, isFaceDown, audioVibe, requiresFlip]);
+  }, [isRunning, paused, isFaceDown, audioVibe, requiresFlip]);
 
   // Audio cleanup on unmount
   useEffect(() => {
@@ -143,14 +159,34 @@ export const TimerModal: React.FC<TimerModalProps> = ({ title, durationSeconds, 
       // Beta range [-180, 180]. Face down means beta is close to 180 or -180, and gamma is near 0.
       if (beta !== null && gamma !== null) {
         const flipped = (beta > 140 || beta < -140) && (gamma > -45 && gamma < 45);
+        faceDownRef.current = flipped;
         setIsFaceDown(flipped);
       }
     };
 
     const handleVisibilityChange = () => {
       if (document.hidden) {
-        // Both modes fail if you leave the app mid-session.
+        awaySince.current = Date.now();
+        setIsAway(true);
+        return;
+      }
+      setIsAway(false);
+      if (awaySince.current === null) return;
+      const seconds = Math.round((Date.now() - awaySince.current) / 1000);
+      awaySince.current = null;
+      if (paused) return;
+
+      // Face down when the screen went off: the phone locked itself, which is
+      // exactly what strict mode asks for, so all of that time counts.
+      const lockedWhileFocusing = requiresFlip && faceDownRef.current;
+      if (lockedWhileFocusing || seconds <= AWAY_GRACE_SECONDS) {
+        const left = Math.max(0, remainingRef.current - seconds);
+        setRemaining(left);
+        if (left === 0) setFinished(true);
+      } else if (requiresFlip) {
         setFailed(true);
+      } else {
+        setPaused(true);
       }
     };
 
@@ -163,18 +199,35 @@ export const TimerModal: React.FC<TimerModalProps> = ({ title, durationSeconds, 
       window.removeEventListener("deviceorientation", handleOrientation);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [hasStarted, finished, failed, requiresFlip]);
+  }, [hasStarted, finished, failed, requiresFlip, paused]);
+
+  // Keep the screen on, or the phone would lock itself mid-session. The browser
+  // drops the lock whenever the page is hidden, so ask again on return.
+  useEffect(() => {
+    if (!isRunning || paused || isAway) return;
+    let cancelled = false;
+    let release: (() => void) | null = null;
+    void acquireWakeLock().then((r) => {
+      if (cancelled) r?.();
+      else release = r;
+    });
+    return () => {
+      cancelled = true;
+      release?.();
+    };
+  }, [isRunning, paused, isAway]);
 
   // Timer logic
   useEffect(() => {
-    if (!hasStarted || finished || failed) return;
+    // While away the clock stands still; the time is settled on return.
+    if (!hasStarted || finished || failed || paused || isAway || isLeaving) return;
 
     let timerId: NodeJS.Timeout;
 
     if (requiresFlip && !isFaceDown) {
       // Penalty mode: strict session with the phone facing up.
       if (penaltySeconds === null) {
-        setPenaltySeconds(5);
+        setPenaltySeconds(FLIP_GRACE_SECONDS);
       }
 
       timerId = setInterval(() => {
@@ -204,7 +257,7 @@ export const TimerModal: React.FC<TimerModalProps> = ({ title, durationSeconds, 
     }
 
     return () => clearInterval(timerId);
-  }, [hasStarted, finished, failed, isFaceDown, penaltySeconds, requiresFlip]);
+  }, [hasStarted, finished, failed, paused, isAway, isLeaving, isFaceDown, penaltySeconds, requiresFlip]);
 
   useEffect(() => {
     if (progressRef.current) {
@@ -226,7 +279,7 @@ export const TimerModal: React.FC<TimerModalProps> = ({ title, durationSeconds, 
           <button
             aria-label={t("cancel")}
             title={t("cancel")}
-            onClick={onClose}
+            onClick={isRunning ? () => setIsLeaving(true) : onClose}
             className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors text-gray-500 shrink-0"
           >
             <X size={20} />
@@ -324,7 +377,19 @@ export const TimerModal: React.FC<TimerModalProps> = ({ title, durationSeconds, 
               <p className="text-stone-600 font-medium text-xs">
                 {t("failedSub")}
               </p>
-              <DuoButton variant="danger" fullWidth size="lg" onClick={onClose}>
+              <DuoButton
+                fullWidth
+                size="lg"
+                onClick={() => {
+                  setFailed(false);
+                  setHasStarted(false);
+                  setRemaining(total);
+                  setPenaltySeconds(null);
+                }}
+              >
+                {t("tryAgain")}
+              </DuoButton>
+              <DuoButton variant="ghost" fullWidth onClick={onClose}>
                 {t("quit")}
               </DuoButton>
             </div>
@@ -373,7 +438,16 @@ export const TimerModal: React.FC<TimerModalProps> = ({ title, durationSeconds, 
             </div>
           ) : (
             <div className="space-y-8 w-full">
-              {penaltySeconds !== null ? (
+              {paused ? (
+                <div className="flex flex-col items-center gap-4 py-4">
+                  <div className="text-5xl font-black tabular-nums text-earth-text">{format(remaining)}</div>
+                  <h3 className="text-lg font-bold">{t("pausedTitle")}</h3>
+                  <p className="text-sm text-stone-600">{t("pausedBody")}</p>
+                  <DuoButton fullWidth size="lg" onClick={() => setPaused(false)}>
+                    {t("resume")}
+                  </DuoButton>
+                </div>
+              ) : penaltySeconds !== null ? (
                 <div className="bg-red-50 border-2 border-red-200 rounded-2xl p-4 animate-pulse">
                   <h3 className="text-red-600 font-bold text-lg mb-1">{t("warning")}</h3>
                   <p className="text-red-500 font-medium mb-2 text-xs">{t("warningSub")}</p>
@@ -425,7 +499,7 @@ export const TimerModal: React.FC<TimerModalProps> = ({ title, durationSeconds, 
 
               <button
                 type="button"
-                onClick={() => setFailed(true)}
+                onClick={() => setIsLeaving(true)}
                 className="w-full py-3 text-sm font-bold text-gray-400 hover:text-red-500 transition-colors"
               >
                 {t("giveUp")}
@@ -434,6 +508,16 @@ export const TimerModal: React.FC<TimerModalProps> = ({ title, durationSeconds, 
           )}
         </div>
       </div>
+      {isLeaving && (
+        <ConfirmDialog
+          title={t("leaveTitle")}
+          body={t("leaveBody", { time: format(remaining) })}
+          confirmLabel={t("giveUp")}
+          cancelLabel={t("keepGoing")}
+          onCancel={() => setIsLeaving(false)}
+          onConfirm={onClose}
+        />
+      )}
     </ModalShell>
   );
 };

@@ -102,7 +102,7 @@
     "toastFailed": "Đã ghi là lỡ: {title}",
     "saveFailed": "Chưa lưu được. Kiểm tra mạng rồi thử lại nhé.",
     "slipTitle": "Ghi nhận vi phạm “{title}”?",
-    "slipBody": "Bạn sẽ bị trừ {coins} xu và chuỗi {streak} ngày sẽ về 0. Có thể bỏ đánh dấu để lấy lại xu, nhưng không lấy lại được chuỗi.",
+    "slipBody": "Bạn sẽ bị trừ {coins} xu và chuỗi {streak} ngày sẽ về 0. Nếu bấm nhầm, bỏ đánh dấu trong hôm nay để lấy lại.",
     "slipConfirm": "Ghi nhận vi phạm",
     "slipCancel": "Không, quay lại",
     "affection": "Độ thân thiết",
@@ -111,7 +111,8 @@
     "badgeHide": "Huy hiệu chuỗi {count} ngày. Bấm để ẩn",
     "working": "Đang làm việc...",
     "backToRoom": "Về phòng",
-    "focusMusic": "Tập trung & Nhạc"
+    "focusMusic": "Tập trung & Nhạc",
+    "repairOpen": "Nối lại chuỗi {count} ngày"
   },
   "HabitModal": {
     "newTitle": "Thói quen mới",
@@ -213,7 +214,7 @@
     "strictFocus": "Chế độ Tập Trung Nghiêm Ngặt. Bạn sẽ cần úp màn hình điện thoại xuống mặt bàn để đếm giờ.",
     "startFocus": "Bắt Đầu Tập Trung",
     "failed": "Thất bại!",
-    "failedSub": "Bạn đã mất tập trung (rời khỏi ứng dụng hoặc lật màn hình lên).",
+    "failedSub": "Bạn đã rời ứng dụng quá 30 giây hoặc lật màn hình lên quá lâu.",
     "quit": "Thoát",
     "giveUp": "Bỏ Cuộc",
     "warning": "Cảnh Báo!",
@@ -234,11 +235,17 @@
     "modeStrict": "Nghiêm ngặt",
     "modeStrictSub": "Úp điện thoại",
     "modeNormal": "Thường",
-    "modeNormalSub": "Không thoát app",
-    "normalFocus": "Chế độ Thường. Cứ để điện thoại thoải mái, chỉ cần đừng rời khỏi ứng dụng cho tới khi hết giờ nhé.",
-    "desktopFocus": "Chế độ Tập trung. Vui lòng không rời khỏi trang hoặc chuyển tab khác cho tới khi hết giờ nhé.",
+    "modeNormalSub": "Rời đi thì tạm dừng",
+    "normalFocus": "Chế độ Thường. Cứ để điện thoại thoải mái. Rời ứng dụng quá 30 giây thì đồng hồ tạm dừng.",
+    "desktopFocus": "Cứ làm việc của bạn. Rời trang quá 30 giây thì đồng hồ tạm dừng.",
     "strictRunning": "Đang úp màn hình",
-    "normalRunning": "Đừng rời khỏi ứng dụng nhé"
+    "normalRunning": "Rời quá 30 giây sẽ tạm dừng",
+    "tryAgain": "Thử lại",
+    "pausedTitle": "Đang tạm dừng",
+    "pausedBody": "Bạn đã rời đi hơn 30 giây nên đồng hồ chờ ở đây. Không mất gì cả.",
+    "leaveTitle": "Dừng phiên này?",
+    "leaveBody": "Còn {time} nữa. Dừng bây giờ thì phiên này không được tính.",
+    "keepGoing": "Làm tiếp"
   },
   "Settings": {
     "title": "Cài đặt",
@@ -715,11 +722,11 @@
       "streak": {
         "title": "Chuỗi ngày",
         "purpose": "Số ngày liên tiếp bạn hoàn thành ít nhất một việc.",
-        "s1": "Xong một thói quen là đủ cho hôm nay. Thiền từ 1 phút hoặc ghi cân nặng trong ngày cũng được tính.",
+        "s1": "Xong một thói quen là đủ cho hôm nay. Thiền từ 1 phút hoặc ghi cân nặng trong ngày cũng được tính. Ngày không có lịch thì được nghỉ.",
         "s2": "Lỡ một ngày thì một thẻ ❄️ tự động được dùng khi bạn quay lại hoàn thành thói quen. Mua thẻ với giá 50 xu.",
         "s3": "Bạn được tặng thẻ ❄️ khi đạt các mốc 3, 7, 14, 30, 60, 100 ngày và xa hơn.",
         "s4": "Đi xa dài ngày thì bật Chế độ đi nghỉ trong Cài đặt để giữ nguyên chuỗi.",
-        "tip": "Lỡ nhiều ngày hơn số thẻ đang có thì chuỗi sẽ đứt, nên giữ sẵn một hai thẻ."
+        "tip": "Lỡ tối đa 3 ngày và hết thẻ? Ngay hôm quay lại, bạn có thể dùng xu để nối chuỗi, hoặc ghi bù nếu thật ra đã làm."
       },
       "tasks": {
         "title": "Công việc",
@@ -802,5 +809,21 @@
         "tip": "Mỗi lần vẽ dùng Gemini API có tính phí. Muốn miễn phí thì chép prompt sang công cụ khác."
       }
     }
+  },
+  "WelcomeBack": {
+    "yesterdayTitle": "Hôm qua bạn có làm không?",
+    "yesterdayBody": "Chọn những việc đã làm mà quên đánh dấu. Ghi bù giữ được chuỗi, nhưng không được xu.",
+    "awayTitle": "Mừng bạn quay lại!",
+    "awayBody": "Nghỉ vài hôm không sao cả. Nếu hôm qua có làm việc nào thì đánh dấu ở đây nhé.",
+    "skip": "Không có, sang hôm nay",
+    "save": "Lưu {count} việc",
+    "saving": "Đang lưu...",
+    "repairTitle": "Nối lại chuỗi {count} ngày?",
+    "repairBody": "Bạn đã lỡ {count} ngày. Hôm nay vẫn còn nối lại được, hoặc bắt đầu chuỗi mới cũng không sao.",
+    "repairBuy": "Nối lại · {cost} xu",
+    "needCoins": "Còn thiếu {count} xu. Kiếm thêm trong hôm nay rồi bấm vào ❄️ trên màn hình chính để nối.",
+    "startFresh": "Để sau",
+    "repaired": "Đã nối lại chuỗi {count} ngày 🔥",
+    "error": "Chưa lưu được. Kiểm tra mạng rồi thử lại nhé."
   }
 }

@@ -102,7 +102,7 @@
     "toastFailed": "Marked as missed: {title}",
     "saveFailed": "Couldn't save. Check your connection and try again.",
     "slipTitle": "Record a slip for “{title}”?",
-    "slipBody": "You'll lose {coins} coins and your {streak}-day streak goes back to 0. Unmarking it later returns the coins, but not the streak.",
+    "slipBody": "You'll lose {coins} coins and your {streak}-day streak goes back to 0. If this was a mistake, unmark it today to get both back.",
     "slipConfirm": "Record the slip",
     "slipCancel": "No, go back",
     "affection": "Affection",
@@ -111,7 +111,8 @@
     "badgeHide": "{count}-day streak badge. Tap to hide",
     "working": "Working...",
     "backToRoom": "Back to the room",
-    "focusMusic": "Focus & Music"
+    "focusMusic": "Focus & Music",
+    "repairOpen": "Get the {count}-day streak back"
   },
   "HabitModal": {
     "newTitle": "New Habit",
@@ -213,7 +214,7 @@
     "strictFocus": "Strict Focus Mode. You will need to place your phone screen-down on the table to start the countdown.",
     "startFocus": "Start Focusing",
     "failed": "Failed!",
-    "failedSub": "You got distracted (left the app or flipped the screen up).",
+    "failedSub": "You left the app for more than 30 seconds, or kept the screen facing up too long.",
     "quit": "Quit",
     "giveUp": "Give Up",
     "warning": "Warning!",
@@ -234,11 +235,17 @@
     "modeStrict": "Strict",
     "modeStrictSub": "Phone face-down",
     "modeNormal": "Normal",
-    "modeNormalSub": "Stay in the app",
-    "normalFocus": "Normal mode. Hold your phone however you like — just don’t leave the app until the timer ends.",
-    "desktopFocus": "Focus mode. Please do not leave the tab or switch windows until the timer ends.",
+    "modeNormalSub": "Pauses if you leave",
+    "normalFocus": "Normal mode. Use your phone as you like. If you leave the app for more than 30 seconds, the timer pauses.",
+    "desktopFocus": "Get on with your work. If you leave this page for more than 30 seconds, the timer pauses.",
     "strictRunning": "Screen is face-down",
-    "normalRunning": "Stay in the app"
+    "normalRunning": "Pauses if you leave for over 30 seconds",
+    "tryAgain": "Try again",
+    "pausedTitle": "Paused",
+    "pausedBody": "You were away for more than 30 seconds, so the timer waited here. Nothing is lost.",
+    "leaveTitle": "Stop this session?",
+    "leaveBody": "There's {time} left. If you stop now, this session won't count.",
+    "keepGoing": "Keep going"
   },
   "Settings": {
     "title": "Settings",
@@ -715,11 +722,11 @@
       "streak": {
         "title": "Streak",
         "purpose": "How many days in a row you finished at least one thing.",
-        "s1": "One finished habit is enough for today. Meditating for 1 minute or logging today's weight counts too.",
+        "s1": "One finished habit is enough for today. Meditating for 1 minute or logging today's weight counts too. Days with nothing scheduled are days off.",
         "s2": "If you miss a day, a ❄️ is used automatically when you come back and finish a habit. One costs 50 coins.",
         "s3": "You get a free ❄️ at 3, 7, 14, 30, 60 and 100 days, and beyond.",
         "s4": "Going away for a while? Turn on vacation mode in Settings to keep your streak.",
-        "tip": "Missing more days than you have freezes breaks the streak, so keep one or two in reserve."
+        "tip": "Missed up to 3 days with no freezes left? On the day you return you can repair the streak with coins, or fill in a day you actually did."
       },
       "tasks": {
         "title": "Tasks",
@@ -802,5 +809,21 @@
         "tip": "Each drawing uses the paid Gemini API. To do it for free, copy the prompt into another tool."
       }
     }
+  },
+  "WelcomeBack": {
+    "yesterdayTitle": "Did you do these yesterday?",
+    "yesterdayBody": "Pick anything you did but forgot to tick. It keeps your streak, but earns no coins.",
+    "awayTitle": "Good to see you again!",
+    "awayBody": "A few days off is fine. If you did any of these yesterday, tick them here.",
+    "skip": "No, on to today",
+    "save": "Save {count}",
+    "saving": "Saving...",
+    "repairTitle": "Get your {count}-day streak back?",
+    "repairBody": "You missed {count, plural, one {# day} other {# days}}. You can still repair it today, or simply start a new one.",
+    "repairBuy": "Repair · {cost} coins",
+    "needCoins": "You need {count} more coins. Earn them today, then tap ❄️ on the main screen to repair it.",
+    "startFresh": "Not now",
+    "repaired": "Your {count}-day streak is back 🔥",
+    "error": "Couldn't save. Check your connection and try again."
   }
 }

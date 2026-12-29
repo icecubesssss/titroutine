@@ -179,7 +179,20 @@ export interface SocialVibe {
   vibeType: string;
 }
 
+/** A streak that just broke and can still be bought back today. */
+export interface StreakRepair {
+  streak: number;
+  missedDays: number;
+  freezesToBuy: number;
+  cost: number;
+}
+
 export interface DashboardData {
+  /** Habits due yesterday that were neither ticked nor marked as missed. */
+  yesterdayOpen: { id: string; title: string }[];
+  streakRepair: StreakRepair | null;
+  /** Full days without any activity before today. */
+  daysAway: number;
   profile: ProfileSummary;
   habits: HabitWithLog[];
   inventory: InventorySummary;

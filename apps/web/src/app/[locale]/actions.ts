@@ -3,6 +3,7 @@
 // path `@/app/[locale]/actions` working so no consumer needs to change.
 export * from "./actions/profile";
 export * from "./actions/guides";
+export * from "./actions/streak";
 export * from "./actions/character";
 export * from "./actions/habits";
 export * from "./actions/shop";

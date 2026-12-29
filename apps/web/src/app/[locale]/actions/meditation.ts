@@ -3,11 +3,9 @@
 import { revalidatePath } from "next/cache";
 import {
   COINS_PER_HABIT,
-  nextStreak,
-  ratchetStage,
   todayInTimezone,
-  evaluateFreezeMilestones,
 } from "@/lib/game";
+import { settleStreak } from "@/lib/streak_server";
 import { getUserId, type ActionResult } from "./_shared";
 
 const MAX_DAILY_REWARDED_SESSIONS = 2;
@@ -44,7 +42,7 @@ export async function completeMeditationSessionAction(input: {
   const { data: profile } = await supabase
     .from("profiles")
     .select(
-      "timezone, coins, current_streak, last_active_date, pet_stage, streak_freezes, affection_level, preferences"
+      "timezone, coins, current_streak, affection_level"
     )
     .eq("id", userId)
     .single();
@@ -91,49 +89,15 @@ export async function completeMeditationSessionAction(input: {
   let newStreak = profile?.current_streak ?? 0;
 
   if (eligibleForReward) {
-    const streakResult = nextStreak(
-      profile?.current_streak ?? 0,
-      profile?.last_active_date ?? null,
-      today,
-      profile?.streak_freezes ?? 0
-    );
-    newStreak = streakResult.newStreak;
-    let remainingFreezes = Math.max(
-      0,
-      (profile?.streak_freezes ?? 0) - streakResult.freezesUsed
-    );
-
-    const prefs = (profile?.preferences as Record<string, unknown>) || {};
-    const claimedMilestones =
-      (prefs.claimed_freeze_milestones as number[]) || [];
-    const freezeReward = evaluateFreezeMilestones(newStreak, claimedMilestones);
-    let newPrefs: Record<string, unknown> | null = null;
-    if (freezeReward.freezesGranted > 0) {
-      remainingFreezes += freezeReward.freezesGranted;
-      newPrefs = {
-        ...prefs,
-        claimed_freeze_milestones: [
-          ...claimedMilestones,
-          ...freezeReward.newlyClaimed,
-        ],
-      };
-    }
-
-    const patch: Record<string, unknown> = {
-      coins: (profile?.coins ?? 0) + coinsAwarded,
-      current_streak: newStreak,
-      last_active_date: today,
-      streak_freezes: remainingFreezes,
-      pet_stage: ratchetStage(profile?.pet_stage, newStreak),
-      affection_level: Math.min(100, (profile?.affection_level ?? 50) + 5),
-      updated_at: new Date().toISOString(),
-    };
-
-    if (newPrefs) {
-      patch.preferences = newPrefs;
-    }
-
-    await supabase.from("profiles").update(patch).eq("id", userId);
+    await supabase
+      .from("profiles")
+      .update({
+        coins: (profile?.coins ?? 0) + coinsAwarded,
+        affection_level: Math.min(100, (profile?.affection_level ?? 50) + 5),
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", userId);
+    newStreak = (await settleStreak(supabase, userId)).streak ?? newStreak;
   }
 
   revalidatePath("/", "layout");
@@ -157,6 +121,7 @@ export async function deleteMeditationSessionAction(
     .eq("user_id", userId);
 
   if (error) return { error: error.message };
+  await settleStreak(supabase, userId);
 
   revalidatePath("/", "layout");
   return {};

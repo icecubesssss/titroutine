@@ -55,6 +55,7 @@ cd apps/web && npm test           # streak rules (tests/*.test.ts, plain node)
 |---|---|---|
 | DB schema (source of truth) | `packages/database/schema.sql` | ~183 |
 | DB migrations | `packages/database/migrations/*.sql` | varies |
+| Manual clean-up (inactive accounts) | `packages/database/maintenance/*.sql` | run by hand in the SQL editor |
 | Server data fetch (`getDashboard`) | `apps/web/src/lib/data.ts` | ~250 |
 | All server mutations (barrel) | `apps/web/src/app/[locale]/actions.ts` | ~11 |
 | Server mutations by domain | `apps/web/src/app/[locale]/actions/{profile,character,habits,badges,shop,wardrobe,meditation,health,streak,sos,feedback,social,social_neighbors,visits,memories,tasks}.ts` + `_shared.ts` | 30–335 ea |
@@ -83,9 +84,12 @@ modal routing) and renders the companion's room inline.
 **Where to edit what**:
 - Habits list / week header / task board → `HabitsPanel.tsx`
 - Auto-hide toolbars, timezone capture, companion action → `components/home/hooks/use*.ts`
-- The room (sprite, HUD, ☰ menu, badges) is still inline in HomeView.
+- The room (sprite, HUD, badges) is still inline in HomeView. Features that are not
+  used daily live in `MoreSheet.tsx` (phone: "More" tab, desktop: the room's ☰).
 - Mobile: the room is the base screen; the habits/tasks panel is an overlay
-  (`isMobilePanelOpen`).
+  (`isMobilePanelOpen`). Phones get a deliberately reduced UI: 4 bottom tabs, one
+  circle to tick a habit or task, calendar tools behind the 📅 button (`isSimple` in
+  HabitsPanel). Don't add a control there without taking one away.
 
 ### Component Map (by feature)
 
@@ -107,6 +111,7 @@ modal routing) and renders the companion's room inline.
 | Component | File | Purpose |
 |---|---|---|
 | TaskBoard | `components/tasks/TaskBoard.tsx` | Kanban board (todo/in_progress/done) with drag-and-drop |
+| MobileTaskList | `components/tasks/MobileTaskList.tsx` | Phone view of the tasks: done / not done list, one tap to switch |
 | TaskDrawer | `components/tasks/TaskDrawer.tsx` | Create/edit task form (modal) |
 
 #### Other modules
@@ -146,7 +151,8 @@ modal routing) and renders the companion's room inline.
 | Component | File | Purpose |
 |---|---|---|
 | DesktopSidebar | `components/home/DesktopSidebar.tsx` | Left sidebar (desktop) |
-| BottomNav | `components/home/BottomNav.tsx` | Mobile bottom navigation |
+| BottomNav | `components/home/BottomNav.tsx` | Phone navigation: Home, Habits, Tasks, More |
+| MoreSheet | `components/home/MoreSheet.tsx` | Every other feature, grouped |
 | SettingsModal | `components/home/SettingsModal.tsx` | Settings |
 
 #### Shop & Economy
@@ -173,6 +179,7 @@ modal routing) and renders the companion's room inline.
 ### Hooks
 | Hook | File | Purpose |
 |---|---|---|
+| useIsPhone | `hooks/useIsPhone.ts` | Phone-width layout (below `md`); `useIsMobile` = touch device |
 | useSound | `hooks/useSound.ts` | Sound effects (lazy-loaded, failure-tolerant) |
 | useAutoHideToolbars | `components/home/hooks/useAutoHideToolbars.ts` | Hide toolbars on scroll-down |
 | useCaptureTimezone | `components/home/hooks/useCaptureTimezone.ts` | Persist real IANA tz once |
@@ -266,7 +273,7 @@ historical — grep the action name.
   `counter` (`config.target_count`), `negative` (track bad habits).
 - Pet stage thresholds: `[0, 7, 21, 42, 70, 105, 120]` days of streak.
 - Pet evolution NEVER reverses. Use `ratchetStage()`.
-- Tasks: completing a task awards `focus_duration` focus tokens.
+- Tasks: completing a task awards `focus_duration` focus tokens; un-completing takes them back.
 - **Every feature has a guide**: list in `lib/guides.ts`, text in `Guide.items.<id>`.
   When a feature's behaviour or rewards change, update its guide in the same change.
   Seen guides are stored in `profiles.preferences.seen_guides`.

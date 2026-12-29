@@ -136,7 +136,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
   }, [addToast]);
 
   // 1. Move Status Optimistic Handler
-  const moveTask = useCallback(async (taskId: string, newStatus: "todo" | "in_progress" | "done") => {
+  const moveTask = useCallback(async (taskId: string, newStatus: "todo" | "in_progress" | "done", hasTimer = false) => {
     if (isTempTask(taskId)) return;
     const original = optimisticTasks.find((t) => t.id === taskId);
     if (!original || original.status === newStatus) return;
@@ -150,7 +150,8 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
 
     // Starting a task (todo → đang làm) opens the strict focus timer on phones.
     // Finishing the countdown only ends the session — the task stays "đang làm".
-    if (isMobile && original.status === "todo" && newStatus === "in_progress") {
+    // `hasTimer`: the caller already opened one.
+    if (!hasTimer && isMobile && original.status === "todo" && newStatus === "in_progress") {
       setFocusTask(original);
     }
 
@@ -170,13 +171,13 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
     if (onOpenPomodoro) {
       onOpenPomodoro(task);
       if (task.status === "todo") {
-        await moveTask(task.id, "in_progress");
+        await moveTask(task.id, "in_progress", true);
       }
       return;
     }
     setFocusTask(task);
     if (task.status === "todo") {
-      await moveTask(task.id, "in_progress");
+      await moveTask(task.id, "in_progress", true);
     }
   }, [isTempTask, moveTask, onOpenPomodoro]);
 

@@ -26,6 +26,7 @@ import {
 } from "@/app/[locale]/actions";
 import type { Wearable, WearSlot, WearableId, Worn } from "@/lib/wardrobe";
 import { WardrobeTab } from "./WardrobeTab";
+import { GuideButton } from "@/components/guide/GuideButton";
 import { ModalShell } from "@/components/ui/ModalShell";
 
 export interface ShopModalProps {
@@ -225,6 +226,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
         <div className="pt-5 pb-4 px-6 flex items-center justify-between border-b-2 border-[#ebdcc5] bg-white sticky top-0 z-10">
           <h2 className="text-xl font-black text-[#5c4033] flex items-center gap-2">
             🛒 {t("title")}
+            <GuideButton id="shop" auto />
           </h2>
           <div className="flex items-center gap-2">
             <div

@@ -21,6 +21,7 @@ import {
   Wind,
   Lock,
 } from "lucide-react";
+import { GuideButton } from "@/components/guide/GuideButton";
 import { DesktopSidebar } from "@/components/home/DesktopSidebar";
 import { CharacterCompanion } from "@/components/pet/CharacterCompanion";
 import {
@@ -377,13 +378,14 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
       <DesktopSidebar
         activeTab="meditation"
         onHome={() => router.push(`/${locale}`)}
-        onTasks={() => router.push(`/${locale}`)}
+        onTasks={() => router.push(`/${locale}?tab=tasks`)}
         onMeditation={() => {}}
         onSos={() => router.push(`/${locale}/sos`)}
         onHealth={() => router.push(`/${locale}/health`)}
-        onShop={() => router.push(`/${locale}`)}
+        onShop={() => router.push(`/${locale}?open=shop`)}
         onAnalytics={() => router.push(`/${locale}/analytics`)}
-        onSettings={() => router.push(`/${locale}`)}
+        onSettings={() => router.push(`/${locale}?open=settings`)}
+        onNeighbor={() => router.push(`/${locale}?open=neighbor`)}
       />
 
       {/* Main Scrollable Meditation Workspace */}
@@ -411,6 +413,7 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
           </div>
 
           <div className="flex items-center gap-2">
+            <GuideButton id="meditation" auto />
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200/80 text-xs font-black text-amber-800">
               <span>🪙</span>
               <span>{coins}</span>

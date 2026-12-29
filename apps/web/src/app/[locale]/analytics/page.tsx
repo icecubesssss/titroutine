@@ -5,6 +5,7 @@ import { HeatmapCalendar } from "@/components/analytics/HeatmapCalendar";
 import { MoodCalendar } from "@/components/analytics/MoodCalendar";
 import { HabitStatsTable, MoodInsights, WeekdayChart, WeekRecapCard } from "@/components/analytics/HabitInsights";
 import { ArrowLeft, Target, Flame, Trophy, Clock, CheckSquare, ListTodo } from "lucide-react";
+import { GuideButton } from "@/components/guide/GuideButton";
 import Link from "next/link";
 
 export default async function AnalyticsPage(props: {
@@ -34,6 +35,7 @@ export default async function AnalyticsPage(props: {
             </Link>
             <h1 className="text-xl font-black tracking-tight text-stone-800">{t("title")}</h1>
           </div>
+          <GuideButton id="analytics" auto />
         </div>
       </div>
 

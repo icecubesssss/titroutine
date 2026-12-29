@@ -41,13 +41,20 @@ import { NeighborVisitModal } from "@/components/social/NeighborVisitModal";
 import { VisitLayer } from "@/components/social/VisitLayer";
 import { COOP_KINDS, type CoopKind } from "@/lib/coop";
 import { getBadge, eligibleBadgeKeys, nextUncelebratedBadge } from "@/lib/badges";
-import { STREAK_FREEZE_COST } from "@/lib/game";
+import { COINS_PER_HABIT, STREAK_FREEZE_COST } from "@/lib/game";
 import { RoomBadge } from "@/components/home/RoomBadge";
 import { FeedbackChat } from "@/components/feedback/FeedbackChat";
 import { WhatsNewModal } from "@/components/home/WhatsNewModal";
 import { FloatingPomodoro } from "@/components/focus/FloatingPomodoro";
 import type { PomodoroThemeId } from "@/lib/pomodoroThemes";
 import { WHATS_NEW_VERSION } from "@/lib/announcements";
+import { TodayCard } from "@/components/home/TodayCard";
+import { Onboarding } from "@/components/home/Onboarding";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { Toaster, showToast } from "@/components/ui/Toaster";
+import { GuideCenter, GuideDialog } from "@/components/guide/GuideDialog";
+import { markGuidesSeen } from "@/components/guide/GuideButton";
+import type { GuideId } from "@/lib/guides";
 
 
 /** How long a co-op duo animation plays before both companions go back to idle. */
@@ -60,7 +67,17 @@ const MAXIMIZED_STORAGE_KEYS = {
 } as const;
 const VIEW_STATE_STORAGE_KEY = "titroutine:lastViewState";
 
-export function HomeView({ data }: { data: DashboardData }) {
+export function HomeView({
+  data,
+  initialOpen,
+  initialTab,
+}: {
+  data: DashboardData;
+  /** `?open=` from other pages' sidebars: shop, settings or neighbor. */
+  initialOpen?: string;
+  /** `?tab=tasks` from other pages' sidebars. */
+  initialTab?: string;
+}) {
   const locale = useLocale();
   const router = useRouter();
   const { playTing, playSwoosh } = useSound();
@@ -388,12 +405,35 @@ export function HomeView({ data }: { data: DashboardData }) {
   const isNeighborVisitOpen = activeOverlay === "neighbor";
   const setIsNeighborVisitOpen = (val: boolean) => setActiveOverlay(val ? "neighbor" : null);
 
+  const [openGuide, setOpenGuide] = useState<GuideId | "center" | null>(null);
+  // A "don't do this" habit about to be recorded as slipped (resets the streak).
+  const [slipHabit, setSlipHabit] = useState<HabitWithLog | null>(null);
+
+  // Other pages link here with ?open=… / ?tab=…: act on it once, then clean the
+  // URL so a reload does not reopen it.
+  useEffect(() => {
+    if (initialOpen === "shop" || initialOpen === "settings" || initialOpen === "neighbor") {
+      setActiveOverlay(initialOpen);
+    }
+    if (initialTab === "tasks") {
+      selectTab("tasks");
+      setIsMobilePanelOpen(true);
+    }
+    if (initialOpen || initialTab) window.history.replaceState(null, "", window.location.pathname);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- only on arrival
+  }, []);
+
+  // Brand-new account: never checked in and nothing created yet. Kept in state
+  // because creating the first habit refreshes `data` halfway through.
+  const [isOnboarding, setIsOnboarding] = useState(
+    () => data.profile.lastCheckinDate === null && data.profile.currentStreak === 0 && data.habits.length === 0
+  );
+
   const [celebration, setCelebration] = useState<{
     isOpen: boolean;
-    type: "streak" | "checkin" | "habit" | "badge";
+    type: "streak" | "checkin" | "badge";
     streakCount?: number;
     coinsAwarded?: number;
-    habitTitle?: string;
     badgeEmoji?: string;
     badgeDays?: number;
   }>({ isOpen: false, type: "streak" });
@@ -405,14 +445,14 @@ export function HomeView({ data }: { data: DashboardData }) {
 
   // Auto-trigger daily checkin popup
   useEffect(() => {
-    if (data.profile.lastCheckinDate !== data.today) {
+    if (!isOnboarding && data.profile.lastCheckinDate !== data.today) {
       setCelebration({
         isOpen: true,
         type: "checkin",
         coinsAwarded: 15,
       });
     }
-  }, [data.profile.lastCheckinDate, data.today]);
+  }, [data.profile.lastCheckinDate, data.today, isOnboarding]);
 
   // Auto-trigger the "you unlocked a badge!" popup once per newly-reached milestone.
   useEffect(() => {
@@ -443,6 +483,22 @@ export function HomeView({ data }: { data: DashboardData }) {
     });
   };
 
+  const handleFinishOnboarding = () => {
+    // The tour covered these, and "what's new" means nothing on day one.
+    markGuidesSeen(["home", "habits"]);
+    handleCloseWhatsNew();
+    setIsOnboarding(false);
+    router.refresh();
+  };
+
+  // Guides may open by themselves only once every other popup is out of the way.
+  const canAutoGuide =
+    !isOnboarding &&
+    !celebration.isOpen &&
+    !showWhatsNew &&
+    data.profile.lastCheckinDate === data.today &&
+    activeOverlay === null;
+
   // Capture the user's real timezone once so streaks roll over on their local day.
   useCaptureTimezone(data.profile.timezone, () => router.refresh());
 
@@ -460,6 +516,25 @@ export function HomeView({ data }: { data: DashboardData }) {
     }
   }, [completedCount, totalCount]);
 
+  const releaseHabit = (actionKey: string) => {
+    inFlight.current.delete(actionKey);
+    setPendingIds((prev) => {
+      const next = new Set(prev);
+      next.delete(actionKey);
+      return next;
+    });
+  };
+
+  const patchHabit = (id: string, patch: Partial<HabitWithLog>) =>
+    setHabits((prev) => prev.map((h) => (h.id === id ? { ...h, ...patch } : h)));
+
+  /** Confirmation with an undo, instead of a popup to dismiss after every tick. */
+  const toastCompleted = (habit: HabitWithLog, paysCoins: boolean) =>
+    showToast({
+      message: tHome(paysCoins ? "toastDoneCoins" : "toastDone", { title: habit.title, count: COINS_PER_HABIT }),
+      action: { label: tHome("undo"), onClick: () => commitToggle({ ...habit, isCompleted: true }) },
+    });
+
   const commitToggle = (habit: HabitWithLog, value?: number) => {
     const targetDate = data.currentDate;
     const actionKey = `${habit.id}:${targetDate}`;
@@ -469,38 +544,26 @@ export function HomeView({ data }: { data: DashboardData }) {
 
     const willComplete = !habit.isCompleted;
     const isNegative = habit.type === "negative";
-    const delta = (willComplete ? 1 : -1) * (isNegative ? -1 : 1);
+    const paysCoins = targetDate === data.today;
+    const delta = paysCoins ? (willComplete ? 1 : -1) * (isNegative ? -1 : 1) * COINS_PER_HABIT : 0;
 
     // Optimistic update.
-    setHabits((prev) =>
-      prev.map((h) => (h.id === habit.id ? { ...h, isCompleted: willComplete, value: value ?? null } : h))
-    );
-    if (targetDate === data.today) {
-      setCoins((c) => Math.max(0, c + delta * 10));
-    }
-    
-    if (willComplete && !isNegative) {
-      playTing();
-      if (targetDate === data.today) {
-        setCelebration({
-          isOpen: true,
-          type: "habit",
-          coinsAwarded: 10,
-        });
-      }
-    }
+    patchHabit(habit.id, { isCompleted: willComplete, value: value ?? null });
+    setCoins((c) => Math.max(0, c + delta));
+    if (willComplete && !isNegative) playTing();
 
     startTransition(async () => {
       try {
-        await toggleHabitAction({ habitId: habit.id, value, date: targetDate });
-        router.refresh();
+        const res = await toggleHabitAction({ habitId: habit.id, value, date: targetDate });
+        if (res?.error) throw new Error(res.error);
+        if (willComplete && !isNegative) toastCompleted(habit, paysCoins);
+      } catch {
+        patchHabit(habit.id, { isCompleted: habit.isCompleted, value: habit.value });
+        setCoins((c) => Math.max(0, c - delta));
+        showToast({ message: tHome("saveFailed"), tone: "error" });
       } finally {
-        inFlight.current.delete(actionKey);
-        setPendingIds((prev) => {
-          const next = new Set(prev);
-          next.delete(actionKey);
-          return next;
-        });
+        releaseHabit(actionKey);
+        router.refresh();
       }
     });
   };
@@ -515,23 +578,25 @@ export function HomeView({ data }: { data: DashboardData }) {
     setPendingIds((prev) => new Set(prev).add(actionKey));
 
     const willFail = !habit.isFailed;
-    setHabits((prev) => prev.map((h) => (h.id === habit.id ? { ...h, isFailed: willFail } : h)));
+    patchHabit(habit.id, { isFailed: willFail });
     playSwoosh();
 
     startTransition(async () => {
       try {
         const res = await failHabitAction({ habitId: habit.id, date: targetDate });
-        if (res?.error) {
-          setHabits((prev) => prev.map((h) => (h.id === habit.id ? { ...h, isFailed: !willFail } : h)));
+        if (res?.error) throw new Error(res.error);
+        if (willFail) {
+          showToast({
+            message: tHome("toastFailed", { title: habit.title }),
+            action: { label: tHome("undo"), onClick: () => commitFail({ ...habit, isFailed: true }) },
+          });
         }
-        router.refresh();
+      } catch {
+        patchHabit(habit.id, { isFailed: !willFail });
+        showToast({ message: tHome("saveFailed"), tone: "error" });
       } finally {
-        inFlight.current.delete(actionKey);
-        setPendingIds((prev) => {
-          const next = new Set(prev);
-          next.delete(actionKey);
-          return next;
-        });
+        releaseHabit(actionKey);
+        router.refresh();
       }
     });
   };
@@ -539,38 +604,35 @@ export function HomeView({ data }: { data: DashboardData }) {
   const handleIncrementCounter = (habit: HabitWithLog, amount: number) => {
     const targetDate = data.currentDate;
     const actionKey = `${habit.id}:${targetDate}`;
-    if (pendingIds.has(actionKey) || inFlight.current.has(actionKey)) return;
+    if (inFlight.current.has(actionKey)) return;
     const currentVal = habit.value || 0;
     const target = habit.config.target_count || 1;
-    if (currentVal + amount < 0) return;
-    
-    playSwoosh();
-    setPendingIds((prev) => new Set(prev).add(actionKey));
+    const nextVal = currentVal + amount;
+    if (nextVal < 0) return;
+
+    const completes = nextVal >= target;
     inFlight.current.add(actionKey);
+    setPendingIds((prev) => new Set(prev).add(actionKey));
+    patchHabit(habit.id, { value: nextVal, isCompleted: completes });
+    if (completes) playTing();
+    else playSwoosh();
 
     startTransition(async () => {
       try {
-        await incrementCounterHabitAction({ 
-          habitId: habit.id, 
-          incrementAmount: amount, 
+        const res = await incrementCounterHabitAction({
+          habitId: habit.id,
+          incrementAmount: amount,
           targetCount: target,
-          date: targetDate
+          date: targetDate,
         });
-        
-        // If it completes, play celebration
-        if (currentVal + amount >= target) {
-          playTing();
-          setCelebration({ isOpen: true, type: "habit", habitTitle: habit.title });
-        }
-        
-        router.refresh();
+        if (res?.error) throw new Error(res.error);
+        if (completes) toastCompleted(habit, targetDate === data.today);
+      } catch {
+        patchHabit(habit.id, { value: habit.value, isCompleted: habit.isCompleted });
+        showToast({ message: tHome("saveFailed"), tone: "error" });
       } finally {
-        inFlight.current.delete(actionKey);
-        setPendingIds((prev) => {
-          const next = new Set(prev);
-          next.delete(actionKey);
-          return next;
-        });
+        releaseHabit(actionKey);
+        router.refresh();
       }
     });
   };
@@ -600,6 +662,11 @@ export function HomeView({ data }: { data: DashboardData }) {
       setTimerHabit(habit);
       return;
     }
+    // Only today's slip costs coins and the streak; past days are just a record.
+    if (habit.type === "negative" && data.isToday) {
+      setSlipHabit(habit);
+      return;
+    }
     commitToggle(habit);
   };
 
@@ -619,6 +686,11 @@ export function HomeView({ data }: { data: DashboardData }) {
   };
 
   const isEvolved = data.profile.petStage >= 1;
+  const pendingHabitIds = new Set(
+    Array.from(pendingIds)
+      .filter((k) => k.endsWith(`:${data.currentDate}`))
+      .map((k) => k.split(":")[0])
+  );
 
   return (
     // App-shell: the shell is exactly one viewport tall (h-dvh) and never grows —
@@ -665,7 +737,15 @@ export function HomeView({ data }: { data: DashboardData }) {
           <MinimalCozyRoom bgImageUrl="/assets/user_room_vertical.png">
 
             {/* Top Bar 1: Happy Meter Progress Bar (Emerald Green Bar) */}
-            <div className="w-full bg-stone-200/50 h-2.5 relative overflow-hidden z-30">
+            <div
+              role="progressbar"
+              aria-label={tHome("affection")}
+              aria-valuenow={data.profile.affection}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              title={`${tHome("affection")}: ${data.profile.affection}%`}
+              className="w-full bg-stone-200/50 h-2.5 relative overflow-hidden z-30"
+            >
               <div
                 className="bg-emerald-500 h-full transition-all duration-500 rounded-r-full shadow-xs"
                 style={{ width: `${data.profile.affection}%` }}
@@ -686,7 +766,7 @@ export function HomeView({ data }: { data: DashboardData }) {
                     key={b.key}
                     badge={b}
                     emoji={cfg.emoji}
-                    title={`${cfg.requiredStreak} ngày streak — bấm để ẩn`}
+                    title={tHome("badgeHide", { count: cfg.requiredStreak })}
                     boundsRef={roomCanvasRef}
                     onMove={(x, y) => handleBadgeMove(b.key, x, y)}
                     onHide={() => handleBadgeHide(b.key)}
@@ -700,16 +780,24 @@ export function HomeView({ data }: { data: DashboardData }) {
               <div className="flex items-center gap-2 text-xs font-black text-stone-800">
                 <button
                   onClick={() => setIsShopOpen(true)}
+                  aria-label={tHome("coinsLabel", { count: coins })}
+                  title={tHome("coinsLabel", { count: coins })}
                   className="relative flex items-center gap-1 bg-amber-100/80 px-2.5 py-1 rounded-full border border-amber-200/60 text-amber-900 shadow-xs hover:bg-amber-100 active:scale-95 transition-all"
                 >
-                  🪙 {data.profile.coins} <span className="text-[10px] text-amber-600 font-normal">+</span>
+                  🪙 {coins} <span className="text-[10px] text-amber-600 font-normal">+</span>
                   {hasUnpurchasedBadge && (
                     <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 border-2 border-white animate-pulse" />
                   )}
                 </button>
-                <span className="flex items-center gap-1 bg-red-100/80 px-2.5 py-1 rounded-full border border-red-200/60 text-red-900 shadow-xs">
+                <button
+                  type="button"
+                  onClick={() => setOpenGuide("streak")}
+                  aria-label={tHome("streakLabel", { count: data.profile.currentStreak })}
+                  title={tHome("streakLabel", { count: data.profile.currentStreak })}
+                  className="flex items-center gap-1 bg-red-100/80 px-2.5 py-1 rounded-full border border-red-200/60 text-red-900 shadow-xs hover:bg-red-100 active:scale-95 transition-all"
+                >
                   🔥 {data.profile.currentStreak}
-                </span>
+                </button>
                 <div className="relative">
                   <button
                     onClick={() => { setFreezeError(null); setIsFreezeOpen((v) => !v); }}
@@ -766,90 +854,57 @@ export function HomeView({ data }: { data: DashboardData }) {
               {/* Right Side: Menu Button (≡) */}
               <button
                 onClick={() => { playSwoosh(); setIsMenuOpen(!isMenuOpen); }}
-                className="w-9 h-9 rounded-full bg-white border border-stone-200 shadow-xs flex items-center justify-center text-stone-800 font-bold hover:bg-stone-100 active:scale-95 transition-all"
+                aria-label={tHome(isMenuOpen ? "freezeClose" : "menu")}
+                aria-expanded={isMenuOpen}
+                className="w-11 h-11 rounded-full bg-white border border-stone-200 shadow-xs flex items-center justify-center text-stone-800 font-bold hover:bg-stone-100 active:scale-95 transition-all"
               >
                 {isMenuOpen ? "✕" : "☰"}
               </button>
             </div>
 
+            <TodayCard
+              habits={habits}
+              isToday={data.isToday}
+              pendingIds={pendingHabitIds}
+              onOpen={() => { playSwoosh(); selectTab("habits"); setIsMobilePanelOpen(true); }}
+              onAdd={() => setIsAddOpen(true)}
+              onDoIt={handleDoIt}
+              onIncrement={handleIncrementCounter}
+            />
+
             {/* Official Study Bunny Dropdown Icon Stack (When Menu (≡) is Tapped) */}
             {isMenuOpen && (
-              <div className="absolute top-16 right-4 z-40 flex flex-col items-end gap-2 animate-in fade-in slide-in-from-top-4 duration-200 pointer-events-auto">
-                <button
-                  onClick={() => { setIsMenuOpen(false); setIsShopOpen(true); }}
-                  className="relative flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-stone-200 shadow-md text-xs font-bold text-stone-700 hover:bg-amber-50 active:scale-95 transition-all"
-                >
-                  <span>Cửa Hàng</span>
-                  <span className="relative w-7 h-7 rounded-full bg-amber-100 flex items-center justify-center text-sm">
-                    🛒
-                    {hasUnpurchasedBadge && (
-                      <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 border-2 border-white animate-pulse" />
-                    )}
-                  </span>
-                </button>
-                <button
-                  onClick={() => { setIsMenuOpen(false); router.push(`/${locale}/analytics`); }}
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-stone-200 shadow-md text-xs font-bold text-stone-700 hover:bg-amber-50 active:scale-95 transition-all"
-                >
-                  <span>Thống Kê</span>
-                  <span className="w-7 h-7 rounded-full bg-blue-100 flex items-center justify-center text-sm">📊</span>
-                </button>
-                <button
-                  onClick={() => { setIsMenuOpen(false); selectTab("habits"); setIsMobilePanelOpen(true); }}
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-stone-200 shadow-md text-xs font-bold text-stone-700 hover:bg-amber-50 active:scale-95 transition-all"
-                >
-                  <span>Thói Quen</span>
-                  <span className="w-7 h-7 rounded-full bg-lime-100 flex items-center justify-center text-sm">🌱</span>
-                </button>
-                <button
-                  onClick={() => { setIsMenuOpen(false); selectTab("tasks"); setIsMobilePanelOpen(true); }}
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-stone-200 shadow-md text-xs font-bold text-stone-700 hover:bg-amber-50 active:scale-95 transition-all"
-                >
-                  <span>Task Board</span>
-                  <span className="w-7 h-7 rounded-full bg-emerald-100 flex items-center justify-center text-sm">📋</span>
-                </button>
-                <button
-                  onClick={() => { setIsMenuOpen(false); router.push(`/${locale}/meditation`); }}
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-stone-200 shadow-md text-xs font-bold text-stone-700 hover:bg-amber-50 active:scale-95 transition-all"
-                >
-                  <span>Thiền Định</span>
-                  <span className="w-7 h-7 rounded-full bg-teal-100 flex items-center justify-center text-sm">🪷</span>
-                </button>
-                <button
-                  onClick={() => { setIsMenuOpen(false); router.push(`/${locale}/health`); }}
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-stone-200 shadow-md text-xs font-bold text-stone-700 hover:bg-amber-50 active:scale-95 transition-all"
-                >
-                  <span>{tHome("health")}</span>
-                  <span className="w-7 h-7 rounded-full bg-emerald-100 flex items-center justify-center text-sm">⚖️</span>
-                </button>
-                <button
-                  onClick={() => { setIsMenuOpen(false); router.push(`/${locale}/sos`); }}
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-stone-200 shadow-md text-xs font-bold text-stone-700 hover:bg-amber-50 active:scale-95 transition-all"
-                >
-                  <span>{tHome("sos")}</span>
-                  <span className="w-7 h-7 rounded-full bg-rose-100 flex items-center justify-center text-sm">🛟</span>
-                </button>
-                <button
-                  onClick={() => { setIsMenuOpen(false); router.push(`/${locale}/chibi`); }}
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-stone-200 shadow-md text-xs font-bold text-stone-700 hover:bg-amber-50 active:scale-95 transition-all"
-                >
-                  <span>{tHome("chibi")}</span>
-                  <span className="w-7 h-7 rounded-full bg-violet-100 flex items-center justify-center text-sm">🪄</span>
-                </button>
-                <button
-                  onClick={() => { setIsMenuOpen(false); setIsNeighborVisitOpen(true); }}
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-stone-200 shadow-md text-xs font-bold text-stone-700 hover:bg-amber-50 active:scale-95 transition-all"
-                >
-                  <span>Hàng Xóm</span>
-                  <span className="w-7 h-7 rounded-full bg-orange-100 flex items-center justify-center text-sm">🏡</span>
-                </button>
-                <button
-                  onClick={() => { setIsMenuOpen(false); setIsSettingsOpen(true); }}
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-stone-200 shadow-md text-xs font-bold text-stone-700 hover:bg-amber-50 active:scale-95 transition-all"
-                >
-                  <span>Cài Đặt</span>
-                  <span className="w-7 h-7 rounded-full bg-stone-100 flex items-center justify-center text-sm">⚙️</span>
-                </button>
+              <div className="absolute top-16 right-4 z-40 flex max-h-[calc(100dvh-10rem)] flex-col items-end gap-2 overflow-y-auto p-1 animate-in fade-in slide-in-from-top-4 duration-200 pointer-events-auto">
+                {(
+                  [
+                    { key: "habits", emoji: "🌱", bg: "bg-lime-100", run: () => { selectTab("habits"); setIsMobilePanelOpen(true); } },
+                    { key: "tasks", emoji: "📋", bg: "bg-emerald-100", run: () => { selectTab("tasks"); setIsMobilePanelOpen(true); } },
+                    { key: "shop", emoji: "🛒", bg: "bg-amber-100", run: () => setIsShopOpen(true) },
+                    { key: "analytics", emoji: "📊", bg: "bg-blue-100", run: () => router.push(`/${locale}/analytics`) },
+                    { key: "meditation", emoji: "🪷", bg: "bg-teal-100", run: () => router.push(`/${locale}/meditation`) },
+                    { key: "health", emoji: "⚖️", bg: "bg-emerald-100", run: () => router.push(`/${locale}/health`) },
+                    { key: "sos", emoji: "🛟", bg: "bg-rose-100", run: () => router.push(`/${locale}/sos`) },
+                    { key: "chibi", emoji: "🪄", bg: "bg-violet-100", run: () => router.push(`/${locale}/chibi`) },
+                    { key: "neighbor", emoji: "🏡", bg: "bg-orange-100", run: () => setIsNeighborVisitOpen(true) },
+                    { key: "settings", emoji: "⚙️", bg: "bg-stone-100", run: () => setIsSettingsOpen(true) },
+                    { key: "guides", emoji: "❔", bg: "bg-sky-100", run: () => setOpenGuide("center") },
+                  ] as const
+                ).map(({ key, emoji, bg, run }) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => { setIsMenuOpen(false); run(); }}
+                    className="flex min-h-11 shrink-0 items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-stone-200 shadow-md text-xs font-bold text-stone-700 hover:bg-amber-50 active:scale-95 transition-all"
+                  >
+                    <span>{tHome(key)}</span>
+                    <span aria-hidden className={`relative w-7 h-7 rounded-full ${bg} flex items-center justify-center text-sm`}>
+                      {emoji}
+                      {key === "shop" && hasUnpurchasedBadge && (
+                        <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 border-2 border-white animate-pulse" />
+                      )}
+                    </span>
+                  </button>
+                ))}
               </div>
             )}
 
@@ -915,7 +970,7 @@ export function HomeView({ data }: { data: DashboardData }) {
                               {activeCoop
                                 ? `${COOP_KINDS[activeCoop].emoji} ${data.profile.characterName}`
                                 : isWorking
-                                ? "✍️ Đang làm việc..."
+                                ? `✍️ ${tHome("working")}`
                                 : data.profile.characterName}
                             </div>
                             <CharacterCompanion
@@ -979,7 +1034,7 @@ export function HomeView({ data }: { data: DashboardData }) {
           className="md:hidden sticky top-0 z-10 flex items-center gap-1.5 px-4 py-3 bg-earth-bg/95 backdrop-blur-md text-xs font-bold text-theme-text/70 active:scale-95 transition-transform"
         >
           <span aria-hidden>←</span>
-          <span>Về phòng</span>
+          <span>{tHome("backToRoom")}</span>
         </button>
         <HabitsPanel
           scrollRef={habitsRef}
@@ -989,13 +1044,9 @@ export function HomeView({ data }: { data: DashboardData }) {
           isNavigating={isNavigating}
           completedCount={completedCount}
           totalCount={totalCount}
-          pendingIds={
-            new Set(
-              Array.from(pendingIds)
-                .filter((k) => k.endsWith(`:${data.currentDate}`))
-                .map((k) => k.split(":")[0])
-            )
-          }
+          pendingIds={pendingHabitIds}
+          autoGuide={canAutoGuide}
+          onAddHabit={() => setIsAddOpen(true)}
           onSelectDate={(dateStr) => startNavigation(() => router.push(`/${locale}?date=${dateStr}`))}
           onToday={() => startNavigation(() => router.push(`/${locale}`))}
           onRefresh={() => router.refresh()}
@@ -1088,6 +1139,10 @@ export function HomeView({ data }: { data: DashboardData }) {
           petStage: isEvolved ? "rabbit" : "egg",
         }}
         email={data.email}
+        onOpenGuides={() => {
+          setIsSettingsOpen(false);
+          setOpenGuide("center");
+        }}
         username={data.profile.username}
         currentTheme={theme}
         onThemeChange={handleThemeChange}
@@ -1176,6 +1231,30 @@ export function HomeView({ data }: { data: DashboardData }) {
 
       <WhatsNewModal isOpen={showWhatsNew} onClose={handleCloseWhatsNew} />
 
+      {isOnboarding && (
+        <Onboarding
+          characterId={data.profile.characterId}
+          characterName={data.profile.characterName}
+          onFinish={handleFinishOnboarding}
+        />
+      )}
+      {openGuide === "center" && <GuideCenter onClose={() => setOpenGuide(null)} />}
+      {openGuide && openGuide !== "center" && <GuideDialog id={openGuide} onClose={() => setOpenGuide(null)} />}
+      {slipHabit && (
+        <ConfirmDialog
+          title={tHome("slipTitle", { title: slipHabit.title })}
+          body={tHome("slipBody", { coins: COINS_PER_HABIT, streak: data.profile.currentStreak })}
+          confirmLabel={tHome("slipConfirm")}
+          cancelLabel={tHome("slipCancel")}
+          onCancel={() => setSlipHabit(null)}
+          onConfirm={() => {
+            commitToggle(slipHabit);
+            setSlipHabit(null);
+          }}
+        />
+      )}
+      <Toaster />
+
       {/* Floating Pomodoro + Hybrid Audio (YouTube + Ambient Mixer) */}
       {!isPomodoroOpen && (
         <button
@@ -1185,10 +1264,10 @@ export function HomeView({ data }: { data: DashboardData }) {
             setIsPomodoroOpen(true);
           }}
           className="fixed z-40 bottom-20 left-1/2 -translate-x-1/2 md:translate-x-0 md:bottom-6 md:left-24 flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#fdfaf6]/95 hover:bg-white border-2 border-[#ebdcc5] text-[#5c4033] text-xs font-black shadow-lg active:scale-95 transition-all"
-          title="Mở Pomodoro & Nhạc nền"
+          title={tHome("focusMusic")}
         >
           <span>🍅</span>
-          <span>Focus &amp; Nhạc</span>
+          <span>{tHome("focusMusic")}</span>
           {(data.tasks || []).some((t) => t.status === "in_progress") && (
             <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
           )}

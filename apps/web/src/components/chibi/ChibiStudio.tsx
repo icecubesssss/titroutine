@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, Check, Copy, Download, Shuffle, Sparkles, WandSparkles } from "lucide-react";
+import { GuideButton } from "@/components/guide/GuideButton";
 import { DesktopSidebar } from "@/components/home/DesktopSidebar";
 import {
   CHIBI_DUO_POSES,
@@ -226,6 +227,8 @@ export function ChibiStudio() {
                 <p className="text-xs font-semibold text-theme-text/55">{t("subtitle")}</p>
               </div>
             </div>
+            <div className="flex shrink-0 items-center gap-1">
+              <GuideButton id="chibi" auto />
             <button
               type="button"
               onClick={shuffle}
@@ -234,6 +237,7 @@ export function ChibiStudio() {
               <Shuffle className="h-4 w-4" />
               {t("shuffle")}
             </button>
+            </div>
           </header>
 
           <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">

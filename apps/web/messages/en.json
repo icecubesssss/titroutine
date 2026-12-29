@@ -15,7 +15,6 @@
   "Home": {
     "title": "Today's Habits",
     "completed": "{completed} / {total} Completed",
-    "doIt": "Do it",
     "streakDays": "{count} Days",
     "settings": "Settings",
     "empty": "No habits yet. Add your first one!",
@@ -54,7 +53,6 @@
     "restoreBoard": "Restore, show the room",
     "maximizeHabits": "Maximize habit list",
     "restoreHabits": "Restore, show the room",
-    "fail": "Fail — couldn't do it today",
     "undoFail": "Unmark fail",
     "failedText": "Failed ✕",
     "notDone": "Not completed",
@@ -78,7 +76,42 @@
     "strengthHint": "Habit strength: a missed day only dents it, it never resets",
     "viewWeek": "Week",
     "viewMonth": "Month",
-    "viewYear": "Year"
+    "viewYear": "Year",
+    "habits": "Habits",
+    "guides": "Guides",
+    "menu": "Open menu",
+    "todayHeading": "Today",
+    "otherDayHeading": "Selected day",
+    "nextUp": "Next:",
+    "markDone": "Done",
+    "startTimer": "Start",
+    "allDone": "Everything's done for today! 🎉",
+    "tapToSee": "Tap to see the list",
+    "openHabits": "Open the habit list",
+    "addHabit": "Add a habit",
+    "emptyHint": "Start with something tiny you can finish in a few minutes.",
+    "moreActions": "More actions for {title}",
+    "cannotToday": "Can't do it today",
+    "cannotTodayHint": "Recorded as missed, no coins lost",
+    "makePrivate": "Only visible to me",
+    "makePublic": "Let neighbors see it",
+    "nowPrivate": "Hidden from neighbors",
+    "nowPublic": "Neighbors can see it",
+    "toastDone": "Done: {title}",
+    "toastDoneCoins": "Done: {title}. +{count} coins",
+    "toastFailed": "Marked as missed: {title}",
+    "saveFailed": "Couldn't save. Check your connection and try again.",
+    "slipTitle": "Record a slip for “{title}”?",
+    "slipBody": "You'll lose {coins} coins and your {streak}-day streak goes back to 0. Unmarking it later returns the coins, but not the streak.",
+    "slipConfirm": "Record the slip",
+    "slipCancel": "No, go back",
+    "affection": "Affection",
+    "coinsLabel": "{count} coins, open the shop",
+    "streakLabel": "{count}-day streak, see how it works",
+    "badgeHide": "{count}-day streak badge. Tap to hide",
+    "working": "Working...",
+    "backToRoom": "Back to the room",
+    "focusMusic": "Focus & Music"
   },
   "HabitModal": {
     "newTitle": "New Habit",
@@ -160,12 +193,10 @@
   "Celebration": {
     "streakTitle": "Awesome!",
     "checkinTitle": "Check-in!",
-    "habitTitle": "Done!",
     "evolutionTitle": "Evolved!",
     "streakBody": "You reached a streak of",
     "days": "Days",
     "checkinBody": "Good morning, grab your reward!",
-    "habitBody": "You're doing great!",
     "evolutionBody": "Your friend grew into",
     "evolutionSub": "Your habit journey paid off ✨",
     "badgeTitle": "Badge Unlocked!",
@@ -262,7 +293,9 @@
     "defaultTaskView": "Default Task Board View",
     "taskKanban": "Kanban (3 columns)",
     "taskCalendar": "Weekly Calendar",
-    "taskMonth": "Monthly Calendar"
+    "taskMonth": "Monthly Calendar",
+    "guides": "How to use Titroutine",
+    "guidesSub": "A short guide to every feature"
   },
   "Rooms": {
     "neighbors": "Neighbours"
@@ -610,5 +643,164 @@
     "item_school": "School Uniform",
     "item_knit": "Heart Sweater",
     "item_pajama": "Pajamas"
+  },
+  "Onboarding": {
+    "label": "Welcome to Titroutine",
+    "progress": "Step {step} of {total}",
+    "welcomeTitle": "Hi, I'm {name}!",
+    "welcomeBody": "You do a few small things each day, and I keep you company and show how far you've come. Setup takes less than a minute.",
+    "start": "Get started",
+    "pickTitle": "Where would you like to start?",
+    "pickBody": "Pick 1 to 3. Fewer is easier to keep up, and you can change or add habits any time.",
+    "presets": {
+      "water": "Drink 6 glasses of water",
+      "read": "Read for 10 minutes",
+      "walk": "Go for a walk",
+      "bed": "Make the bed",
+      "stretch": "Morning stretch",
+      "sleep": "Go to bed on time"
+    },
+    "saveError": "Couldn't save. Check your connection and tap again.",
+    "saving": "Saving...",
+    "skipPick": "I'll add my own later",
+    "tourTitle": "Four things to know",
+    "finish": "Enter the room",
+    "tour": {
+      "tick": {
+        "title": "Finished? Tap “Done”",
+        "body": "Your next habit is always on the main screen. If you tap by mistake, you can undo it."
+      },
+      "streak": {
+        "title": "One habit a day keeps your streak",
+        "body": "Finishing at least one habit is enough for the day."
+      },
+      "coins": {
+        "title": "Each habit earns 10 coins",
+        "body": "Spend them on clothes for your companion or on streak freezes."
+      },
+      "help": {
+        "title": "Not sure? Tap “?”",
+        "body": "Every feature has a short guide. Find them all in the ☰ menu or in Settings."
+      }
+    },
+    "continue": "Continue"
+  },
+  "Guide": {
+    "heading": "Guide",
+    "back": "Back",
+    "close": "Close",
+    "gotIt": "Got it",
+    "open": "Guide: {name}",
+    "centerTitle": "How to use Titroutine",
+    "centerSub": "Choose a feature to learn about.",
+    "items": {
+      "home": {
+        "title": "Main screen",
+        "purpose": "Your room and your companion, where each day starts.",
+        "s1": "On a phone, the “Today” card shows your next habit. Tap the button to do it, or the heading for the full list.",
+        "s2": "Drag your companion around the room, or tap it to open the shop. The green bar at the top is your affection level.",
+        "s3": "On a phone, ☰ opens every feature. On a computer, use the bar on the left.",
+        "s4": "“Focus & Music” opens the Pomodoro timer and background sound.",
+        "tip": "Tap 🔥 or ❄️ to see how streaks and streak freezes work."
+      },
+      "habits": {
+        "title": "Habits",
+        "purpose": "The things you want to do regularly.",
+        "s1": "Tap + to add one. There are 4 types: daily, timed, counted, and things you want to quit.",
+        "s2": "When you finish, tap “Done”, “Start” (timed) or + (counted). Each habit finished today earns 10 coins.",
+        "s3": "Tap ⋯ on a card to edit it, mark that you can't do it today, or hide it from neighbors.",
+        "s4": "For something you want to quit, tap “Slipped” only if you did it. It costs 10 coins and resets your streak.",
+        "tip": "Forgot to tick a past day? Tap that day in the week bar. Past days don't earn coins."
+      },
+      "streak": {
+        "title": "Streak",
+        "purpose": "How many days in a row you finished at least one thing.",
+        "s1": "One finished habit is enough for today. Meditating for 1 minute or logging today's weight counts too.",
+        "s2": "If you miss a day, a ❄️ is used automatically when you come back and finish a habit. One costs 50 coins.",
+        "s3": "You get a free ❄️ at 3, 7, 14, 30, 60 and 100 days, and beyond.",
+        "s4": "Going away for a while? Turn on vacation mode in Settings to keep your streak.",
+        "tip": "Missing more days than you have freezes breaks the streak, so keep one or two in reserve."
+      },
+      "tasks": {
+        "title": "Tasks",
+        "purpose": "One-off things to do, with a deadline if you need one.",
+        "s1": "Add a task with a name, priority, deadline and the minutes of focus it needs.",
+        "s2": "Move it from To do to In progress to Done with the buttons on the card, or by dragging.",
+        "s3": "For a task in progress, open Pomodoro from the card for a timer and music.",
+        "s4": "A finished task earns 🎯 equal to its focus minutes. Use them to unlock items in the shop.",
+        "tip": "Finishing after the deadline costs 5% affection. If you can't make it, move the deadline first."
+      },
+      "pomodoro": {
+        "title": "Pomodoro & Music",
+        "purpose": "Work in short stretches, with background sound.",
+        "s1": "Press play to start. If you pick a task in progress, the timer uses that task's minutes.",
+        "s2": "A chime ends the session and a break is set up. Press play when you're ready. Every 4th break is a long one.",
+        "s3": "Mix background sounds or paste a YouTube link. You can save the ones you like.",
+        "s4": "Minimize it to do something else, and the timer and music keep going. ✕ stops the music.",
+        "tip": "🎯 are added when you mark the task as done, not when the timer runs out."
+      },
+      "shop": {
+        "title": "Shop",
+        "purpose": "Trade your daily effort for things your companion can use.",
+        "s1": "Coins 🪙 come from habits, the daily check-in, meditation and logging your weight.",
+        "s2": "🎯 come from finished tasks and unlock Pomodoro themes and background sounds.",
+        "s3": "Wardrobe: tap an item to try it on, and it stays on once you buy it. Tap something you own to put it on or take it off.",
+        "s4": "Badges unlock at streak milestones. Buy one to hang it in your room, then drag it where you like.",
+        "tip": "Keep 50 coins aside for a ❄️ in case you miss a day."
+      },
+      "visits": {
+        "title": "Neighbors",
+        "purpose": "Drop by and see what habits others are keeping.",
+        "s1": "Pick a neighbor, then go over to their room or invite them to yours.",
+        "s2": "While you're together, open the shared actions to say hi, study or play. More unlock as affection grows.",
+        "s3": "See their habits and tasks, and copy a task to your own board.",
+        "s4": "Neighbors can see your habits and tasks too. To hide a habit, tap ⋯ on its card and choose “Only visible to me”.",
+        "tip": "Don't want visitors? Turn off visits in Settings."
+      },
+      "meditation": {
+        "title": "Meditation",
+        "purpose": "A few quiet minutes with a bell and background sound.",
+        "s1": "Choose the minutes, or free mode to sit as long as you like.",
+        "s2": "Follow the breathing warm-up, then let your mind rest. You can mix background sounds.",
+        "s3": "At the end, choose how you feel, add a note if you like, and save the session.",
+        "s4": "1 minute or more earns 10 coins and 15 minutes or more earns 15, up to twice a day.",
+        "tip": "A 1-minute session also keeps your streak, handy on busy days."
+      },
+      "health": {
+        "title": "Weight & BMI",
+        "purpose": "Follow your weight over time.",
+        "s1": "Enter your height once to get your BMI and a reference weight range.",
+        "s2": "Log your weight each day. Mornings before eating give the steadiest numbers.",
+        "s3": "Look at the trend over many days rather than any single number.",
+        "s4": "The first entry of the day earns 10 coins and keeps your streak.",
+        "tip": "BMI is only a reference and doesn't replace medical advice."
+      },
+      "sos": {
+        "title": "Lọ SOS",
+        "purpose": "Track a habit that's hard to quit, one day at a time.",
+        "s1": "Each day, use “Khai báo” to record honestly whether you held on. You can fill in missed days later.",
+        "s2": "“Bản tin” shows the days you've kept and a chart of recent days.",
+        "s3": "“Cai Lọ” is your pledge for the day. “Học viện” has short lessons on willpower.",
+        "s4": "When it gets hard, message LọGPT. It's an AI, and your messages are sent to Gemini for a reply.",
+        "tip": "One bad day doesn't erase the good ones. Record it and carry on."
+      },
+      "analytics": {
+        "title": "Stats",
+        "purpose": "Look back at how you're doing.",
+        "s1": "At the top: this week compared with the same point last week.",
+        "s2": "Your current streak and your longest one.",
+        "s3": "Habit strength: missing a day lowers it a little, it doesn't wipe it out.",
+        "s4": "The 60-day calendar: the darker the square, the more you did that day.",
+        "tip": "The charts need a few days of data before they mean much."
+      },
+      "chibi": {
+        "title": "Chibi Studio",
+        "purpose": "Make your own chibi picture with AI.",
+        "s1": "Choose an outfit, pose, expression and hair, or shuffle for a random mix.",
+        "s2": "Start drawing and wait, usually under a minute.",
+        "s3": "If you like it, download the PNG right away. Pictures aren't stored in the app.",
+        "tip": "Each drawing uses the paid Gemini API. To do it for free, copy the prompt into another tool."
+      }
+    }
   }
 }

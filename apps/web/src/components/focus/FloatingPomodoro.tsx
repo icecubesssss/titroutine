@@ -20,6 +20,7 @@ import {
   BookmarkPlus,
   Repeat,
 } from "lucide-react";
+import { GuideButton } from "@/components/guide/GuideButton";
 import type { Task } from "@/lib/types";
 import {
   AMBIENT_CHANNELS,
@@ -669,6 +670,7 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
               })}
             </div>
 
+            <GuideButton id="pomodoro" auto className="!h-7 !w-7" />
             <button
               type="button"
               onClick={() => setIsMinimized(true)}

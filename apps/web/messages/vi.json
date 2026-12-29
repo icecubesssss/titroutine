@@ -15,7 +15,6 @@
   "Home": {
     "title": "Thói quen hôm nay",
     "completed": "{completed} / {total} Hoàn thành",
-    "doIt": "Làm thôi",
     "streakDays": "{count} ngày",
     "settings": "Cài đặt",
     "empty": "Chưa có thói quen nào. Thêm cái đầu tiên nhé!",
@@ -54,7 +53,6 @@
     "restoreBoard": "Thu nhỏ, hiện lại phòng",
     "maximizeHabits": "Phóng to danh sách thói quen",
     "restoreHabits": "Thu nhỏ, hiện lại phòng",
-    "fail": "Fail — hôm nay không làm được",
     "undoFail": "Bỏ đánh dấu fail",
     "failedText": "Fail ✕",
     "notDone": "Chưa làm",
@@ -78,7 +76,42 @@
     "strengthHint": "Sức mạnh thói quen: lỡ một ngày chỉ giảm nhẹ, không mất hết",
     "viewWeek": "Tuần",
     "viewMonth": "Tháng",
-    "viewYear": "Năm"
+    "viewYear": "Năm",
+    "habits": "Thói quen",
+    "guides": "Hướng dẫn",
+    "menu": "Mở menu",
+    "todayHeading": "Hôm nay",
+    "otherDayHeading": "Ngày đang xem",
+    "nextUp": "Tiếp theo:",
+    "markDone": "Xong",
+    "startTimer": "Bắt đầu",
+    "allDone": "Xong hết việc hôm nay rồi! 🎉",
+    "tapToSee": "Bấm để xem danh sách",
+    "openHabits": "Mở danh sách thói quen",
+    "addHabit": "Thêm thói quen",
+    "emptyHint": "Bắt đầu với một việc thật nhỏ, làm xong trong vài phút.",
+    "moreActions": "Thao tác khác cho {title}",
+    "cannotToday": "Hôm nay không làm được",
+    "cannotTodayHint": "Ghi lại là đã lỡ, không bị trừ xu",
+    "makePrivate": "Chỉ mình tôi xem",
+    "makePublic": "Cho hàng xóm xem",
+    "nowPrivate": "Đang ẩn với hàng xóm",
+    "nowPublic": "Hàng xóm đang xem được",
+    "toastDone": "Đã xong: {title}",
+    "toastDoneCoins": "Đã xong: {title}. +{count} xu",
+    "toastFailed": "Đã ghi là lỡ: {title}",
+    "saveFailed": "Chưa lưu được. Kiểm tra mạng rồi thử lại nhé.",
+    "slipTitle": "Ghi nhận vi phạm “{title}”?",
+    "slipBody": "Bạn sẽ bị trừ {coins} xu và chuỗi {streak} ngày sẽ về 0. Có thể bỏ đánh dấu để lấy lại xu, nhưng không lấy lại được chuỗi.",
+    "slipConfirm": "Ghi nhận vi phạm",
+    "slipCancel": "Không, quay lại",
+    "affection": "Độ thân thiết",
+    "coinsLabel": "{count} xu, mở cửa hàng",
+    "streakLabel": "Chuỗi {count} ngày, xem cách tính",
+    "badgeHide": "Huy hiệu chuỗi {count} ngày. Bấm để ẩn",
+    "working": "Đang làm việc...",
+    "backToRoom": "Về phòng",
+    "focusMusic": "Tập trung & Nhạc"
   },
   "HabitModal": {
     "newTitle": "Thói quen mới",
@@ -160,12 +193,10 @@
   "Celebration": {
     "streakTitle": "Tuyệt Vời!",
     "checkinTitle": "Điểm Danh!",
-    "habitTitle": "Hoàn Thành!",
     "evolutionTitle": "Tiến Hoá!",
     "streakBody": "Bạn đã đạt chuỗi",
     "days": "Ngày",
     "checkinBody": "Chào buổi sáng, nhận quà nào!",
-    "habitBody": "Bạn đang làm rất tốt!",
     "evolutionBody": "Bạn của bạn đã lớn thành",
     "evolutionSub": "Hành trình giữ thói quen đã được đền đáp ✨",
     "badgeTitle": "Mở Khoá Huy Hiệu!",
@@ -262,7 +293,9 @@
     "defaultTaskView": "Dạng bảng công việc mặc định",
     "taskKanban": "Kanban (3 cột)",
     "taskCalendar": "Lịch tuần",
-    "taskMonth": "Lịch tháng"
+    "taskMonth": "Lịch tháng",
+    "guides": "Hướng dẫn sử dụng",
+    "guidesSub": "Cách dùng từng tính năng"
   },
   "Rooms": {
     "neighbors": "Hàng xóm"
@@ -610,5 +643,164 @@
     "item_school": "Đồng Phục",
     "item_knit": "Áo Len Tim",
     "item_pajama": "Đồ Ngủ"
+  },
+  "Onboarding": {
+    "label": "Làm quen với Titroutine",
+    "progress": "Bước {step} trên {total}",
+    "welcomeTitle": "Chào bạn, mình là {name}!",
+    "welcomeBody": "Mỗi ngày bạn làm vài việc nhỏ, mình ở đây đồng hành và nhắc bạn đã đi được bao xa. Thiết lập chưa tới một phút.",
+    "start": "Bắt đầu",
+    "pickTitle": "Bạn muốn bắt đầu từ đâu?",
+    "pickBody": "Chọn 1 đến 3 việc. Ít thôi thì dễ giữ hơn, sau này sửa hay thêm lúc nào cũng được.",
+    "presets": {
+      "water": "Uống 6 ly nước",
+      "read": "Đọc sách 10 phút",
+      "walk": "Đi bộ một vòng",
+      "bed": "Dọn giường",
+      "stretch": "Giãn cơ buổi sáng",
+      "sleep": "Đi ngủ đúng giờ"
+    },
+    "saveError": "Chưa lưu được. Kiểm tra mạng rồi bấm lại nhé.",
+    "saving": "Đang lưu...",
+    "skipPick": "Để tôi tự thêm sau",
+    "tourTitle": "Bốn điều cần biết",
+    "finish": "Vào phòng",
+    "tour": {
+      "tick": {
+        "title": "Làm xong thì bấm “Xong”",
+        "body": "Việc tiếp theo luôn nằm ngay trên màn hình chính. Bấm nhầm thì có nút hoàn tác."
+      },
+      "streak": {
+        "title": "Mỗi ngày một việc là giữ được chuỗi",
+        "body": "Chỉ cần xong ít nhất một thói quen trong ngày."
+      },
+      "coins": {
+        "title": "Mỗi thói quen được 10 xu",
+        "body": "Dùng xu mua quần áo cho bạn đồng hành hoặc thẻ giữ chuỗi."
+      },
+      "help": {
+        "title": "Không rõ chỗ nào, bấm “?”",
+        "body": "Tính năng nào cũng có hướng dẫn ngắn. Xem lại tất cả trong menu ☰ hoặc Cài đặt."
+      }
+    },
+    "continue": "Tiếp tục"
+  },
+  "Guide": {
+    "heading": "Hướng dẫn",
+    "back": "Quay lại",
+    "close": "Đóng",
+    "gotIt": "Đã hiểu",
+    "open": "Hướng dẫn: {name}",
+    "centerTitle": "Hướng dẫn sử dụng",
+    "centerSub": "Chọn tính năng bạn muốn tìm hiểu.",
+    "items": {
+      "home": {
+        "title": "Màn hình chính",
+        "purpose": "Phòng của bạn và bạn đồng hành, nơi bắt đầu mỗi ngày.",
+        "s1": "Trên điện thoại, thẻ “Hôm nay” hiện việc tiếp theo. Bấm nút bên phải để làm, bấm vào tiêu đề để xem cả danh sách.",
+        "s2": "Kéo bạn đồng hành để đi quanh phòng, bấm vào để mở cửa hàng. Thanh xanh trên cùng là độ thân thiết.",
+        "s3": "Trên điện thoại, nút ☰ mở mọi tính năng. Trên máy tính, dùng thanh bên trái.",
+        "s4": "Nút “Tập trung & Nhạc” mở đồng hồ Pomodoro và nhạc nền.",
+        "tip": "Bấm vào 🔥 hoặc ❄️ để xem chuỗi ngày và thẻ giữ chuỗi hoạt động thế nào."
+      },
+      "habits": {
+        "title": "Thói quen",
+        "purpose": "Những việc bạn muốn làm đều đặn.",
+        "s1": "Bấm + để thêm. Có 4 loại: hằng ngày, hẹn giờ, đếm số lần, và việc muốn bỏ.",
+        "s2": "Làm xong thì bấm “Xong”, “Bắt đầu” (hẹn giờ) hoặc + (đếm). Mỗi thói quen xong hôm nay được 10 xu.",
+        "s3": "Bấm ⋯ trên thẻ để sửa, ghi là hôm nay không làm được, hoặc ẩn với hàng xóm.",
+        "s4": "Với việc muốn bỏ, chỉ bấm “Vi phạm” khi lỡ làm. Bạn bị trừ 10 xu và chuỗi về 0.",
+        "tip": "Quên đánh dấu hôm trước? Bấm vào ngày đó trên thanh tuần để ghi bù. Ghi bù không được xu."
+      },
+      "streak": {
+        "title": "Chuỗi ngày",
+        "purpose": "Số ngày liên tiếp bạn hoàn thành ít nhất một việc.",
+        "s1": "Xong một thói quen là đủ cho hôm nay. Thiền từ 1 phút hoặc ghi cân nặng trong ngày cũng được tính.",
+        "s2": "Lỡ một ngày thì một thẻ ❄️ tự động được dùng khi bạn quay lại hoàn thành thói quen. Mua thẻ với giá 50 xu.",
+        "s3": "Bạn được tặng thẻ ❄️ khi đạt các mốc 3, 7, 14, 30, 60, 100 ngày và xa hơn.",
+        "s4": "Đi xa dài ngày thì bật Chế độ đi nghỉ trong Cài đặt để giữ nguyên chuỗi.",
+        "tip": "Lỡ nhiều ngày hơn số thẻ đang có thì chuỗi sẽ đứt, nên giữ sẵn một hai thẻ."
+      },
+      "tasks": {
+        "title": "Công việc",
+        "purpose": "Việc làm một lần, có thể kèm hạn chót.",
+        "s1": "Bấm “Thêm việc”, đặt tên, độ ưu tiên, hạn chót và số phút cần tập trung.",
+        "s2": "Chuyển việc từ Cần làm sang Đang làm rồi Đã xong bằng nút trên thẻ, hoặc kéo thả.",
+        "s3": "Với việc đang làm, mở Pomodoro ngay từ thẻ để bấm giờ và nghe nhạc.",
+        "s4": "Xong một việc, bạn nhận 🎯 bằng số phút tập trung đã đặt, dùng để mở khoá đồ trong cửa hàng.",
+        "tip": "Hoàn thành sau hạn chót bị trừ 5% thân thiết. Không kịp thì dời hạn trước."
+      },
+      "pomodoro": {
+        "title": "Pomodoro & Nhạc",
+        "purpose": "Làm việc theo từng quãng ngắn, có nhạc nền.",
+        "s1": "Bấm chạy để bắt đầu. Nếu chọn một việc đang làm, đồng hồ lấy số phút của việc đó.",
+        "s2": "Hết giờ sẽ có chuông và chuyển sang giờ nghỉ. Bấm chạy khi bạn sẵn sàng. Cứ 4 phiên thì được nghỉ dài.",
+        "s3": "Trộn âm thanh nền hoặc dán link YouTube để nghe. Danh sách hay nghe có thể lưu lại.",
+        "s4": "Thu nhỏ để làm việc khác, đồng hồ và nhạc vẫn chạy. Bấm ✕ sẽ dừng nhạc.",
+        "tip": "🎯 được cộng khi bạn đánh dấu việc đã xong, không phải khi đồng hồ chạy hết."
+      },
+      "shop": {
+        "title": "Cửa hàng",
+        "purpose": "Đổi công sức mỗi ngày lấy đồ cho bạn đồng hành.",
+        "s1": "Xu 🪙 có từ thói quen, điểm danh hằng ngày, thiền và ghi cân nặng.",
+        "s2": "🎯 có từ công việc đã xong, dùng để mở giao diện Pomodoro và âm thanh nền.",
+        "s3": "Tủ đồ: bấm một món để thử, mua xong là mặc luôn. Bấm lại món đã mua để mặc hoặc cởi.",
+        "s4": "Huy hiệu mở khi đạt mốc chuỗi. Mua rồi treo trong phòng và kéo tới chỗ bạn thích.",
+        "tip": "Giữ lại 50 xu để mua thẻ ❄️ phòng khi lỡ một ngày."
+      },
+      "visits": {
+        "title": "Hàng xóm",
+        "purpose": "Ghé chơi và xem mọi người đang giữ thói quen gì.",
+        "s1": "Chọn một hàng xóm, bấm “Sang chơi” để qua phòng họ hoặc “Mời qua” để đón họ sang.",
+        "s2": "Khi ở cùng phòng, bấm “Cùng nhau” để chào, học hoặc chơi cùng. Càng thân càng mở thêm hành động.",
+        "s3": "Xem thói quen và công việc của họ, và chép một việc về bảng của bạn.",
+        "s4": "Hàng xóm cũng xem được thói quen và công việc của bạn. Muốn ẩn một thói quen, bấm ⋯ trên thẻ rồi chọn “Chỉ mình tôi xem”.",
+        "tip": "Không muốn ai ghé phòng? Tắt “Cho phép ghé thăm” trong Cài đặt."
+      },
+      "meditation": {
+        "title": "Thiền định",
+        "purpose": "Vài phút ngồi yên, có tiếng chuông và âm nền.",
+        "s1": "Chọn số phút, hoặc chế độ tự do để ngồi bao lâu tuỳ ý.",
+        "s2": "Làm theo nhịp hít thở lúc khởi động, rồi để tâm trí nghỉ. Có thể trộn âm nền.",
+        "s3": "Kết thúc thì chọn cảm giác của bạn, ghi chú nếu muốn, rồi lưu phiên.",
+        "s4": "Từ 1 phút trở lên được 10 xu, từ 15 phút được 15 xu, tối đa 2 lần mỗi ngày.",
+        "tip": "Một phiên từ 1 phút cũng giữ được chuỗi ngày, hợp với hôm bận."
+      },
+      "health": {
+        "title": "Cân nặng & BMI",
+        "purpose": "Theo dõi cân nặng theo thời gian.",
+        "s1": "Nhập chiều cao một lần để tính BMI và khoảng cân nặng tham khảo.",
+        "s2": "Ghi cân nặng mỗi ngày. Cân buổi sáng trước khi ăn cho số liệu ổn định.",
+        "s3": "Xem xu hướng qua nhiều ngày thay vì một con số riêng lẻ.",
+        "s4": "Lần ghi đầu tiên trong ngày được 10 xu và giữ chuỗi.",
+        "tip": "BMI chỉ để tham khảo, không thay cho tư vấn của bác sĩ."
+      },
+      "sos": {
+        "title": "Lọ SOS",
+        "purpose": "Theo dõi một thói quen khó bỏ, từng ngày một.",
+        "s1": "Mỗi ngày vào “Khai báo” ghi lại thành thật: giữ được hay không. Quên thì khai bù sau.",
+        "s2": "“Bản tin” cho thấy số ngày đã giữ và biểu đồ các ngày gần đây.",
+        "s3": "“Cai Lọ” là lời cam kết trong ngày. “Học viện” có các bài ngắn để rèn nghị lực.",
+        "s4": "Lúc khó khăn, nhắn cho LọGPT. Đây là AI, tin nhắn được gửi tới Gemini để trả lời.",
+        "tip": "Lỡ một ngày không xoá đi những ngày trước. Ghi lại rồi bắt đầu tiếp."
+      },
+      "analytics": {
+        "title": "Thống kê",
+        "purpose": "Nhìn lại bạn đang tiến bộ ra sao.",
+        "s1": "Đầu trang là tuần này so với cùng kỳ tuần trước.",
+        "s2": "Chuỗi hiện tại và chuỗi dài nhất bạn từng đạt.",
+        "s3": "Sức mạnh thói quen: lỡ một ngày chỉ giảm nhẹ, không mất hết.",
+        "s4": "Lịch 60 ngày: ô càng đậm thì hôm đó bạn làm càng nhiều.",
+        "tip": "Cần vài ngày dữ liệu thì biểu đồ mới có ý nghĩa."
+      },
+      "chibi": {
+        "title": "Xưởng Chibi",
+        "purpose": "Tạo ảnh chibi của riêng bạn bằng AI.",
+        "s1": "Chọn trang phục, tư thế, biểu cảm và tóc, hoặc bấm “Ngẫu nhiên”.",
+        "s2": "Bấm “Vẽ chibi” và chờ, thường dưới một phút.",
+        "s3": "Ưng thì tải PNG về máy ngay, vì ảnh không được lưu trong ứng dụng.",
+        "tip": "Mỗi lần vẽ dùng Gemini API có tính phí. Muốn miễn phí thì chép prompt sang công cụ khác."
+      }
+    }
   }
 }

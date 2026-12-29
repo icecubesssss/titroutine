@@ -16,6 +16,7 @@ import {
   TrendingDown,
   TrendingUp,
 } from "lucide-react";
+import { GuideButton } from "@/components/guide/GuideButton";
 import { DesktopSidebar } from "@/components/home/DesktopSidebar";
 import { CharacterCompanion } from "@/components/pet/CharacterCompanion";
 import { WeightTrendChart } from "@/components/health/WeightTrendChart";
@@ -281,6 +282,7 @@ export function HealthView({ data }: { data: HealthPageData }) {
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
+              <GuideButton id="health" auto />
               <div className="inline-flex items-center gap-1.5 rounded-full bg-white/80 border border-theme-border px-3 py-1.5 text-xs font-extrabold shadow-xs">
                 <Flame className="h-3.5 w-3.5 text-amber-500" />
                 <span>{stats.healthStreak} ngày</span>

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState, useTransition } from "react";
-import { X, Globe, Music, Volume2, VolumeX, LogOut } from "lucide-react";
+import { X, CircleHelp, Globe, Music, Volume2, VolumeX, LogOut } from "lucide-react";
 import { usePathname, useRouter } from "@/i18n/routing";
 import { useLocale, useTranslations } from "next-intl";
 import { Howl } from "howler";
@@ -38,6 +38,8 @@ interface SettingsModalProps {
   onClose: () => void;
   report: ReportData;
   email: string | null;
+  /** Opens the list of feature guides. */
+  onOpenGuides: () => void;
   username?: string | null;
   currentTheme?: "neutral" | "matcha" | "ube";
   onThemeChange?: (theme: "neutral" | "matcha" | "ube") => void;
@@ -61,6 +63,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onClose,
   report,
   email,
+  onOpenGuides,
   username,
   currentTheme = "neutral",
   onThemeChange,
@@ -239,6 +242,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         <div className="p-6 space-y-8">
+          <button
+            type="button"
+            onClick={onOpenGuides}
+            className="flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 border-theme-card-border p-4 text-left hover:bg-theme-accent-light/50"
+          >
+            <CircleHelp className="h-6 w-6 shrink-0 text-theme-accent" />
+            <span>
+              <span className="block font-bold">{t("guides")}</span>
+              <span className="block text-xs text-theme-text/60">{t("guidesSub")}</span>
+            </span>
+          </button>
+
           {/* User Profile — display username */}
           <div className="space-y-4">
             <h3 className="font-bold text-gray-400 flex items-center gap-2 uppercase tracking-wider text-sm">

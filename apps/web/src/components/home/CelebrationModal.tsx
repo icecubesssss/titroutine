@@ -3,14 +3,14 @@
 import React, { useEffect, useState } from "react";
 import confetti from "canvas-confetti";
 import { useTranslations } from "next-intl";
-import { Flame, Star, Gift, Sparkles, Award } from "lucide-react";
+import { Flame, Gift, Sparkles, Award } from "lucide-react";
 import { DuoButton } from "@/components/ui/DuoButton";
 import { ModalShell } from "@/components/ui/ModalShell";
 
 interface CelebrationModalProps {
   isOpen: boolean;
   onClose: () => void;
-  type: "streak" | "checkin" | "habit" | "evolution" | "badge";
+  type: "streak" | "checkin" | "evolution" | "badge";
   streakCount?: number;
   coinsAwarded?: number;
   /** Display name of the new stage, for the "evolution" celebration. */
@@ -80,8 +80,7 @@ export const CelebrationModal: React.FC<CelebrationModalProps> = ({
           type === 'streak' ? 'bg-gradient-to-b from-orange-400 to-red-500' :
           type === 'checkin' ? 'bg-gradient-to-b from-blue-400 to-indigo-500' :
           type === 'evolution' ? 'bg-gradient-to-b from-fuchsia-500 to-purple-600' :
-          type === 'badge' ? 'bg-gradient-to-b from-amber-400 to-orange-500' :
-          'bg-gradient-to-b from-green-400 to-emerald-500'
+          'bg-gradient-to-b from-amber-400 to-orange-500'
         }`}>
           <div className="relative mb-4">
             {/* Pulsing background ring */}
@@ -90,7 +89,6 @@ export const CelebrationModal: React.FC<CelebrationModalProps> = ({
             <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center shadow-inner relative z-10">
               {type === "streak" && <Flame className="w-12 h-12 text-orange-500 animate-pulse" />}
               {type === "checkin" && <Gift className="w-12 h-12 text-blue-500 animate-bounce" />}
-              {type === "habit" && <Star className="w-12 h-12 text-green-500" />}
               {type === "evolution" && <Sparkles className="w-12 h-12 text-fuchsia-500 animate-pulse" />}
               {type === "badge" && (
                 badgeEmoji
@@ -103,7 +101,6 @@ export const CelebrationModal: React.FC<CelebrationModalProps> = ({
           <h2 className="text-3xl font-black text-center drop-shadow-md tracking-tight uppercase">
             {type === "streak" && t("streakTitle")}
             {type === "checkin" && t("checkinTitle")}
-            {type === "habit" && t("habitTitle")}
             {type === "evolution" && t("evolutionTitle")}
             {type === "badge" && t("badgeTitle")}
           </h2>
@@ -122,9 +119,6 @@ export const CelebrationModal: React.FC<CelebrationModalProps> = ({
             )}
             {type === "checkin" && (
               <p className="text-xl font-bold text-gray-700">{t("checkinBody")}</p>
-            )}
-            {type === "habit" && (
-              <p className="text-xl font-bold text-gray-700">{t("habitBody")}</p>
             )}
             {type === "evolution" && (
               <>

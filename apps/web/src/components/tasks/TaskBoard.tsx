@@ -5,6 +5,7 @@ import { DndContext, DragEndEvent, useSensor, useSensors, PointerSensor, TouchSe
 import { Plus, Play, CheckCircle2, User, Clock, Calendar, ArrowLeft, Edit2, X, CalendarDays, LayoutGrid, Headphones } from "lucide-react";
 import { format, parseISO, addDays } from "date-fns";
 import type { Task } from "@/lib/types";
+import { GuideButton } from "@/components/guide/GuideButton";
 import { updateTaskStatusAction, updateTaskDetailsAction, createTaskAction, deleteTaskAction } from "@/app/[locale]/actions";
 import { useSound } from "@/hooks/useSound";
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -59,6 +60,8 @@ interface TaskBoardProps {
   weekDates?: string[];
   currentDate?: string;
   today?: string;
+  /** Whether the first-time guide may open by itself right now. */
+  autoGuide?: boolean;
   defaultTaskView?: "kanban" | "calendar" | "week" | "month";
   onTaskViewChange?: (mode: TaskViewMode) => void;
   onSelectDate?: (dateStr: string) => void;
@@ -73,6 +76,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
   weekDates,
   currentDate,
   today,
+  autoGuide = false,
   defaultTaskView = "kanban",
   onTaskViewChange,
   onOpenPomodoro,
@@ -321,6 +325,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
           <h2 className="text-xl font-black text-theme-text flex items-center gap-2">
             📋 Bảng Công Việc
           </h2>
+          <GuideButton id="tasks" auto={autoGuide} className="-ml-2" />
           {/* View mode toggle */}
           <div className="flex items-center bg-stone-100 p-1 rounded-full border border-stone-200 shadow-2xs">
             <button

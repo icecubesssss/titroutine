@@ -14,6 +14,7 @@ import {
 import { NeighborTaskCard } from "@/components/tasks/NeighborTaskCard";
 import { CharacterCompanion } from "@/components/pet/CharacterCompanion";
 import { wornFrom } from "@/lib/wardrobe";
+import { GuideButton } from "@/components/guide/GuideButton";
 import { ModalShell } from "@/components/ui/ModalShell";
 
 interface NeighborVisitModalProps {
@@ -127,9 +128,7 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
             <div>
               <h2 className="text-lg font-bold text-stone-800 flex items-center gap-2">
                 Ghé Thăm Hàng Xóm
-                <span className="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full border border-emerald-200">
-                  Phase 2
-                </span>
+                <GuideButton id="visits" auto />
               </h2>
               <p className="text-xs text-stone-500">
                 Khám phá nhà bạn bè, tham khảo task & cổ vũ cùng học tập!

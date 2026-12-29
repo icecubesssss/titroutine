@@ -4,8 +4,10 @@ import { useState, useEffect, type RefObject } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { format, parseISO, subWeeks, addWeeks } from "date-fns";
-import { ChevronLeft, ChevronRight, ChevronDown, Pencil, CheckCircle, XCircle, X, Lock, Globe, Maximize2, Minimize2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronDown, Pencil, CheckCircle, XCircle, MoreHorizontal, Lock, Maximize2, Minimize2 } from "lucide-react";
 import { DuoButton } from "@/components/ui/DuoButton";
+import { HabitActionsSheet } from "@/components/home/HabitActionsSheet";
+import { GuideButton } from "@/components/guide/GuideButton";
 import { HabitMonthView } from "@/components/home/HabitMonthView";
 import { MonthOverviewCalendar } from "@/components/home/MonthOverviewCalendar";
 import { weeklyTarget } from "@/lib/habit_schedule";
@@ -41,6 +43,8 @@ export function HabitsPanel({
   onUpdatePreferences,
   onSelectTab,
   onOpenPomodoro,
+  autoGuide,
+  onAddHabit,
 }: {
   scrollRef: RefObject<HTMLElement>;
   data: DashboardData;
@@ -70,6 +74,9 @@ export function HabitsPanel({
   onSelectTab?: (tab: "habits" | "tasks") => void;
   /** Open the Floating Pomodoro & Music widget for a task */
   onOpenPomodoro?: (task: Task) => void;
+  /** Whether a first-time guide may open by itself right now. */
+  autoGuide: boolean;
+  onAddHabit: () => void;
 }) {
   const t = useTranslations("Home");
   const locale = useLocale();
@@ -105,6 +112,9 @@ export function HabitsPanel({
   const [localPrivate, setLocalPrivate] = useState<Record<string, boolean>>({});
   // Habit cards whose month calendar is open.
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
+
+  // Habit whose "⋯" menu is open.
+  const [menuHabit, setMenuHabit] = useState<HabitWithLog | null>(null);
 
   const toggleExpanded = (id: string) => {
     setExpandedIds((prev) => {
@@ -207,7 +217,7 @@ export function HabitsPanel({
               onClick={onToday}
               className="bg-theme-accent text-white text-[10px] font-black px-3 py-1.5 rounded-full shadow-sm uppercase tracking-wider hover:brightness-110"
             >
-              Hôm nay
+              {t("todayHeading")}
             </button>
           )}
           {activeTab === "habits" && (
@@ -215,6 +225,7 @@ export function HabitsPanel({
               {t("completed", { completed: completedCount, total: totalCount })}
             </span>
           )}
+          {activeTab === "habits" && <GuideButton id="habits" auto={autoGuide} />}
           <button
             type="button"
             onClick={onToggleMaximized}
@@ -419,9 +430,13 @@ export function HabitsPanel({
           return totalCount === 0 ? (
             <>
               {taskReminderBanner}
-              <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-gray-200 py-12 text-center text-gray-400">
+              <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-gray-200 px-6 py-12 text-center">
                 <span className="text-4xl">🌱</span>
-                <p className="font-medium">{t("empty")}</p>
+                <p className="font-bold text-theme-text">{t("empty")}</p>
+                <p className="max-w-xs text-sm text-theme-text/60">{t("emptyHint")}</p>
+                <DuoButton type="button" onClick={onAddHabit} className="mt-2 normal-case tracking-normal">
+                  {t("addHabit")}
+                </DuoButton>
               </div>
             </>
           ) : (
@@ -481,18 +496,11 @@ export function HabitsPanel({
                             >
                               {habit.title}
                             </h3>
-                            <button
-                              type="button"
-                              onClick={() => handleTogglePrivacy(habit)}
-                              className="text-stone-400 hover:text-stone-700 transition-colors p-1 rounded-md hover:bg-stone-100/60 shrink-0"
-                              title={(localPrivate[habit.id] ?? habit.isPrivate) ? "Riêng tư (Chỉ mình bạn xem)" : "Công khai (Hàng xóm xem được)"}
-                            >
-                              {(localPrivate[habit.id] ?? habit.isPrivate) ? (
-                                <Lock size={13} className="text-amber-600" />
-                              ) : (
-                                <Globe size={13} className="text-emerald-600" />
-                              )}
-                            </button>
+                            {(localPrivate[habit.id] ?? habit.isPrivate) && (
+                              <span title={t("nowPrivate")} className="shrink-0">
+                                <Lock size={13} className="text-amber-600" aria-label={t("nowPrivate")} />
+                              </span>
+                            )}
                           </div>
                            <p className={`text-sm font-medium ${habit.type === "negative" ? "text-red-400" : "text-gray-400"} flex items-center gap-1.5 flex-wrap`}>
                             <span>
@@ -528,6 +536,7 @@ export function HabitsPanel({
                         </div>
                       </div>
 
+                      <div className="flex items-center gap-1 shrink-0">
                       {habit.isCompleted ? (
                         <button
                           type="button"
@@ -552,19 +561,6 @@ export function HabitsPanel({
                         </button>
                       ) : (
                       <div className="flex items-center gap-2 shrink-0">
-                      {/* Negative habits already have their own "slipped" button. */}
-                      {habit.type !== "negative" && (
-                        <button
-                          type="button"
-                          aria-label={t("fail")}
-                          title={t("fail")}
-                          disabled={pendingIds.has(habit.id)}
-                          onClick={() => onFail(habit)}
-                          className="w-8 h-8 rounded-full bg-red-50 border border-red-200 flex items-center justify-center text-red-500 hover:bg-red-100 transition-colors disabled:opacity-50"
-                        >
-                          <X className="w-4 h-4" strokeWidth={3} />
-                        </button>
-                      )}
                       {habit.type === "counter" ? (
                         <div className="flex items-center gap-2">
                           <button
@@ -604,11 +600,21 @@ export function HabitsPanel({
                           disabled={pendingIds.has(habit.id)}
                           onClick={() => onDoIt(habit)}
                         >
-                          {t("doIt")}
+                          {t(habit.type === "timer" ? "startTimer" : "markDone")}
                         </DuoButton>
                       )}
                       </div>
                       )}
+                      <button
+                        type="button"
+                        onClick={() => setMenuHabit(habit)}
+                        aria-label={t("moreActions", { title: habit.title })}
+                        aria-haspopup="dialog"
+                        className="-mr-2 flex h-11 w-9 items-center justify-center rounded-full text-theme-text/50 hover:bg-theme-accent-light hover:text-theme-text"
+                      >
+                        <MoreHorizontal className="h-5 w-5" />
+                      </button>
+                      </div>
                       </div>
 
                       {/* Mini Weekly Beans Progress */}
@@ -694,8 +700,23 @@ export function HabitsPanel({
             onTaskViewChange={(mode) => onUpdatePreferences?.({ taskView: mode })}
             onSelectDate={onSelectDate}
             onOpenPomodoro={onOpenPomodoro}
+            autoGuide={autoGuide}
           />
         </div>
+      )}
+      {menuHabit && (
+        <HabitActionsSheet
+          habit={menuHabit}
+          isPrivate={localPrivate[menuHabit.id] ?? menuHabit.isPrivate ?? false}
+          onClose={() => setMenuHabit(null)}
+          onEdit={() => onEditHabit(menuHabit)}
+          onFail={
+            menuHabit.type === "negative" || menuHabit.isCompleted || menuHabit.isFailed
+              ? undefined
+              : () => onFail(menuHabit)
+          }
+          onTogglePrivacy={() => handleTogglePrivacy(menuHabit)}
+        />
       )}
     </section>
   );

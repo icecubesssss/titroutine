@@ -122,6 +122,16 @@ modal routing) and renders the companion's room inline.
 | HabitsPanel | `components/home/HabitsPanel.tsx` | Bottom half: habit list + weekly mood grid + task board (pure view, callbacks from HomeView) |
 | (type) ActiveOverlay | `components/home/overlayTypes.ts` | Union of overlay keys shared by HomeView + overlays |
 
+#### Guidance & feedback
+| Component | File | Purpose |
+|---|---|---|
+| Onboarding | `components/home/Onboarding.tsx` | First run: pick 1–3 habits + short tour (shown when never checked in, no habits, streak 0) |
+| TodayCard | `components/home/TodayCard.tsx` | Mobile room: today's progress + next habit |
+| HabitActionsSheet | `components/home/HabitActionsSheet.tsx` | "⋯" menu of a habit card |
+| GuideButton / GuideDialog / GuideCenter | `components/guide/*` | "?" button, one feature's guide, list of all guides |
+| Toaster (`showToast`) | `components/ui/Toaster.tsx` | Success/error toast with undo; mounted in HomeView |
+| ConfirmDialog | `components/ui/ConfirmDialog.tsx` | Ask before something irreversible |
+
 #### Navigation & Layout
 | Component | File | Purpose |
 |---|---|---|
@@ -245,6 +255,9 @@ historical — grep the action name.
 - Pet stage thresholds: `[0, 7, 21, 42, 70, 105, 120]` days of streak.
 - Pet evolution NEVER reverses. Use `ratchetStage()`.
 - Tasks: completing a task awards `focus_duration` focus tokens.
+- **Every feature has a guide**: list in `lib/guides.ts`, text in `Guide.items.<id>`.
+  When a feature's behaviour or rewards change, update its guide in the same change.
+  Seen guides are stored in `profiles.preferences.seen_guides`.
 
 ## Don't waste tokens reading these
 

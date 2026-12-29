@@ -14,6 +14,7 @@ import {
   Shield,
   ShieldAlert,
 } from "lucide-react";
+import { GuideButton } from "@/components/guide/GuideButton";
 import { DesktopSidebar } from "@/components/home/DesktopSidebar";
 import { SosOnboarding } from "@/components/sos/SosOnboarding";
 import { SosDashboardTab } from "@/components/sos/SosDashboardTab";
@@ -282,9 +283,12 @@ export function SosView({
             </div>
 
             {sosProfile.onboardedAt && (
-              <span className="rounded-full bg-amber-50 border border-amber-200 px-3 py-1.5 text-xs font-black text-amber-800 shrink-0">
-                {sosProfile.xp.toLocaleString("vi-VN")} XP
-              </span>
+              <div className="flex shrink-0 items-center gap-2">
+                <GuideButton id="sos" auto />
+                <span className="rounded-full bg-amber-50 border border-amber-200 px-3 py-1.5 text-xs font-black text-amber-800">
+                  {sosProfile.xp.toLocaleString("vi-VN")} XP
+                </span>
+              </div>
             )}
           </header>
 

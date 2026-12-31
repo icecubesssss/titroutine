@@ -168,7 +168,7 @@ export async function getDashboard(targetDateStr?: string): Promise<DashboardDat
       .lte("logged_date", weekDates[6]),
     supabase
       .from("tasks")
-      .select("id, user_id, title, notes, status, priority, assignee_type, focus_duration, deadline, created_at, updated_at")
+      .select("*") // goal_id, parent_id and period do not exist before migration 24
       .eq("user_id", user.id)
       .order("created_at", { ascending: true }),
     // calculateStreak() only ever looks back 365 days, so there's no point
@@ -511,6 +511,9 @@ export async function getDashboard(targetDateStr?: string): Promise<DashboardDat
       assigneeType: t.assignee_type as "self" | "pet",
       focusDuration: t.focus_duration,
       deadline: t.deadline,
+      goalId: t.goal_id,
+      parentId: t.parent_id,
+      period: t.period,
       createdAt: t.created_at,
       updatedAt: t.updated_at,
     })),

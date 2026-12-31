@@ -2,7 +2,7 @@
 // WHATS_NEW_VERSION and replace the items whenever there's a new batch of
 // changes to announce; the text lives in i18n under `WhatsNew.items.<key>`.
 
-export const WHATS_NEW_VERSION = "2026-12-31";
+export const WHATS_NEW_VERSION = "2027-01-01";
 
 export interface WhatsNewItem {
   /** i18n key under `WhatsNew.items` (has `title` + `body`). */
@@ -11,8 +11,9 @@ export interface WhatsNewItem {
 }
 
 export const WHATS_NEW_ITEMS: readonly WhatsNewItem[] = [
+  { key: "goals", emoji: "🎯" },
+  { key: "vinyl", emoji: "🎶" },
   { key: "tickBoxes", emoji: "✅" },
   { key: "simplePhone", emoji: "📱" },
   { key: "fairStreak", emoji: "🔥" },
-  { key: "feedback", emoji: "💬" },
 ];

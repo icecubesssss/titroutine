@@ -20,6 +20,8 @@ import {
   BookmarkPlus,
   Repeat,
 } from "lucide-react";
+import { FocusIntro } from "@/components/focus/FocusIntro";
+import { VinylPlayer } from "@/components/focus/VinylPlayer";
 import { GuideButton } from "@/components/guide/GuideButton";
 import type { Task } from "@/lib/types";
 import {
@@ -182,6 +184,7 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
 
   const [remaining, setRemaining] = useState(modeDuration);
   const [isRunning, setIsRunning] = useState(false);
+  const [showIntro, setShowIntro] = useState(false);
   const endTimeRef = useRef<number | null>(null);
   const lastTaskIdRef = useRef<string | null>(activeTask?.id ?? null);
 
@@ -357,15 +360,22 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
     return () => window.clearInterval(id);
   }, [isRunning, mode, ensureEngine, switchMode, remaining]);
 
+  const startRun = () => {
+    const secs = remaining > 0 ? remaining : modeDuration;
+    setRemaining(secs);
+    endTimeRef.current = Date.now() + secs * 1000;
+    setIsRunning(true);
+  };
+
   const toggleRun = () => {
     if (isRunning) {
       endTimeRef.current = null;
       setIsRunning(false);
+    } else if (mode === "focus" && !isMinimized && remaining === modeDuration) {
+      // A fresh focus session opens with the intro; the clock starts when it ends.
+      setShowIntro(true);
     } else {
-      const secs = remaining > 0 ? remaining : modeDuration;
-      setRemaining(secs);
-      endTimeRef.current = Date.now() + secs * 1000;
-      setIsRunning(true);
+      startRun();
     }
   };
 
@@ -517,11 +527,9 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
   const progress = modeDuration > 0 ? Math.min(1, Math.max(0, (modeDuration - remaining) / modeDuration)) : 0;
   const ringColor = mode === "focus" ? theme.ringFocus : theme.ringBreak;
 
-  // SVG ring geometry
-  const radius = 56;
-  const circumference = 2 * Math.PI * radius;
-  const dashOffset = circumference * (1 - progress);
+  const modeLabel = mode === "focus" ? "Tập trung" : mode === "short_break" ? "Nghỉ ngắn" : "Nghỉ dài";
 
+  // Ring of the minimized pill
   const miniRadius = 13;
   const miniCircumference = 2 * Math.PI * miniRadius;
   const miniDashOffset = miniCircumference * (1 - progress);
@@ -533,6 +541,17 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
 
   return (
     <div className="fixed z-40 bottom-20 left-1/2 -translate-x-1/2 md:translate-x-0 md:bottom-6 md:left-24 select-none">
+      {showIntro && (
+        <FocusIntro
+          taskTitle={activeTask?.title ?? null}
+          minutes={Math.round(modeDuration / 60)}
+          accent={ringColor}
+          onDone={() => {
+            setShowIntro(false);
+            startRun();
+          }}
+        />
+      )}
       {/* Minimized Floating Pill */}
       {isMinimized && (
         <div
@@ -739,33 +758,20 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
           )}
         </div>
 
-        {/* Pomotroid-style Circular Timer */}
+        {/* The session as a record: it spins while the timer runs, the arm moves in with the progress */}
         <div className="flex flex-col items-center py-2 px-4">
-          <div className="relative w-36 h-36 flex items-center justify-center">
-            <svg className="w-36 h-36 -rotate-90" viewBox="0 0 132 132">
-              <circle cx="66" cy="66" r={radius} fill="none" stroke={theme.ringTrack} strokeWidth="7" />
-              <circle
-                cx="66"
-                cy="66"
-                r={radius}
-                fill="none"
-                stroke={ringColor}
-                strokeWidth="7"
-                strokeLinecap="round"
-                strokeDasharray={circumference}
-                strokeDashoffset={dashOffset}
-                className="transition-[stroke-dashoffset] duration-300"
-              />
-            </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-3xl font-black tracking-tight tabular-nums">
-                {formatClock(remaining)}
-              </span>
-              <span className={`text-[10px] font-bold uppercase tracking-wider mt-0.5 ${theme.textMuted}`}>
-                {mode === "focus" ? "Tập trung" : mode === "short_break" ? "Nghỉ ngắn" : "Nghỉ dài"}
-              </span>
-            </div>
-          </div>
+          <VinylPlayer
+            isSpinning={isRunning}
+            progress={progress}
+            label={formatClock(remaining)}
+            title={mode === "focus" ? activeTask?.title || ytLabel : modeLabel}
+            accent={ringColor}
+            size={120}
+            className={theme.textPrimary}
+          />
+          <span className={`text-[10px] font-bold uppercase tracking-wider ${theme.textMuted}`}>
+            {modeLabel}
+          </span>
 
           {/* Controls */}
           <div className="flex items-center gap-3 mt-2">

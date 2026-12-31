@@ -2,10 +2,15 @@
 
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { X, Trash2, Calendar, Clock, User, Award } from "lucide-react";
 import { format, addDays, nextSaturday } from "date-fns";
 import { DuoButton } from "@/components/ui/DuoButton";
 import { ModalShell } from "@/components/ui/ModalShell";
+import { showToast } from "@/components/ui/Toaster";
+import { convertTaskToGoalAction, updateTaskDetailsAction } from "@/app/[locale]/actions";
 import type { Task } from "@/lib/types";
 
 interface TaskDrawerProps {
@@ -45,6 +50,9 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
   onDeleteTask
 }) => {
   const isEdit = Boolean(task);
+  const t = useTranslations("TaskGoals");
+  const locale = useLocale();
+  const router = useRouter();
 
   interface Subtask {
     id: string;
@@ -61,6 +69,8 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
   const [isCustomDuration, setIsCustomDuration] = useState(false);
   const [deadline, setDeadline] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmConvert, setConfirmConvert] = useState(false);
+  const [isConverting, setIsConverting] = useState(false);
 
   useEffect(() => {
     if (task) {
@@ -100,6 +110,7 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
     }
     setNewSubtaskText("");
     setConfirmDelete(false);
+    setConfirmConvert(false);
   }, [task, isOpen, defaultDeadline]);
 
   if (!isOpen) return null;
@@ -119,11 +130,17 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
     setSubtasks((prev) => prev.filter((sub) => sub.id !== id));
   };
 
+  // An untouched date keeps its exact time: a goal's step is due in the evening, not at noon.
+  const toDeadlineISO = () => {
+    if (task?.deadline && deadline === task.deadline.split("T")[0]) return task.deadline;
+    return deadline ? new Date(`${deadline}T12:00:00`).toISOString() : null;
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
 
-    const deadlineISO = deadline ? new Date(`${deadline}T12:00:00`).toISOString() : null;
+    const deadlineISO = toDeadlineISO();
     const notesJson = subtasks.length > 0 ? JSON.stringify(subtasks) : (isEdit ? "[]" : undefined);
 
     if (isEdit && task) {
@@ -156,6 +173,32 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
     }
     onDeleteTask(task.id);
     onClose();
+  };
+
+  const handleConvert = async () => {
+    if (!task || !title.trim()) return;
+    if (!confirmConvert) {
+      setConfirmConvert(true);
+      return;
+    }
+    setIsConverting(true);
+    try {
+      // The goal is made from the saved task, so save what was just typed first.
+      const saved = await updateTaskDetailsAction(task.id, {
+        title,
+        notes: JSON.stringify(subtasks),
+        deadline: toDeadlineISO(),
+      });
+      const result = saved.error ? { error: saved.error } : await convertTaskToGoalAction(task.id);
+      if (result.error || !("year" in result)) throw new Error(result.error);
+      onClose();
+      router.push(`/${locale}/goals?year=${result.year}`);
+    } catch {
+      showToast({ message: t("convertFailed"), tone: "error" });
+      setConfirmConvert(false);
+    } finally {
+      setIsConverting(false);
+    }
   };
 
   // Portal to <body>: an ancestor with transform/backdrop-filter would otherwise
@@ -420,6 +463,28 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
               </p>
             </div>
           </div>
+
+          {/* Yearly goal: `goalId` is undefined while goals are not available yet */}
+          {task?.goalId && (
+            <Link href={`/${locale}/goals`} className="inline-flex min-h-11 items-center text-xs font-bold text-[#8b7355] underline underline-offset-2">
+              {t("openGoals")}
+            </Link>
+          )}
+          {task?.goalId === null && task.status !== "done" && (
+            <div className="space-y-1">
+              <button
+                type="button"
+                onClick={handleConvert}
+                disabled={isConverting}
+                className={`min-h-11 w-full rounded-2xl border-2 px-4 text-xs font-bold transition-colors disabled:opacity-50 ${
+                  confirmConvert ? "border-[#5c4033] bg-[#5c4033] text-white" : "border-[#ebdcc5] text-[#8b7355] hover:bg-[#f5ecdd]"
+                }`}
+              >
+                {t(isConverting ? "converting" : confirmConvert ? "convertConfirm" : "convert")}
+              </button>
+              <p className="text-[11px] font-semibold leading-snug text-[#8b7355]">{t("convertHint")}</p>
+            </div>
+          )}
           </div>
 
           {/* Action Buttons */}

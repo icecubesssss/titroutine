@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check, ChevronDown, Headphones, Plus } from "lucide-react";
+import { periodRange } from "@/lib/goals";
 import type { Task } from "@/lib/types";
 
 /** How many finished tasks the collapsed section shows at most. */
@@ -17,6 +18,19 @@ function subtaskProgress(notes: string | null): string | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * `TaskGoals` key of the label for a step of a yearly goal, or null for other tasks.
+ * The period is left out once the deadline was moved off its last day.
+ */
+export function goalLabelKey(task: Task, today: string) {
+  if (!task.goalId) return null;
+  const due = task.deadline?.slice(0, 10);
+  if (!due || !task.period || periodRange(task.period, due).end !== due) return "goal";
+  const isCurrent = periodRange(task.period, today).end === due;
+  if (task.period === "week") return isCurrent ? "thisWeek" : "inWeek";
+  return isCurrent ? "thisMonth" : "inMonth";
 }
 
 /**
@@ -40,6 +54,7 @@ export function MobileTaskList({
   onFocus: (task: Task) => void;
 }) {
   const t = useTranslations("TaskList");
+  const tGoals = useTranslations("TaskGoals");
   const [showDone, setShowDone] = useState(false);
   const due = (task: Task) => task.deadline?.slice(0, 10) ?? null;
   const open = tasks
@@ -60,7 +75,9 @@ export function MobileTaskList({
     const day = due(task);
     const isLate = !isDone && day !== null && day < today;
     const steps = subtaskProgress(task.notes);
+    const goalLabel = goalLabelKey(task, today);
     const details = [
+      goalLabel && tGoals(goalLabel),
       task.status === "in_progress" && t("inProgress"),
       !isDone && day && (isLate ? t("late", { date: dayMonth(day) }) : day === today ? t("dueToday") : t("due", { date: dayMonth(day) })),
       !isDone && task.priority === "high" && t("urgent"),

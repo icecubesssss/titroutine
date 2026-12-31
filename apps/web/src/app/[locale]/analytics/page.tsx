@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getAnalyticsData } from "@/lib/analytics";
+import { getYearReview } from "@/lib/goals_server";
+import { YearReview } from "@/components/analytics/YearReview";
 import { HeatmapCalendar } from "@/components/analytics/HeatmapCalendar";
 import { MoodCalendar } from "@/components/analytics/MoodCalendar";
 import { HabitStatsTable, MoodInsights, WeekdayChart, WeekRecapCard } from "@/components/analytics/HabitInsights";
@@ -10,9 +12,11 @@ import Link from "next/link";
 
 export default async function AnalyticsPage(props: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ year?: string }>;
 }) {
   const { locale } = await props.params;
-  const data = await getAnalyticsData();
+  const { year } = await props.searchParams;
+  const [data, review] = await Promise.all([getAnalyticsData(), getYearReview(Math.trunc(Number(year)) || undefined)]);
 
   if (!data) {
     redirect(`/${locale}/login`);
@@ -43,6 +47,8 @@ export default async function AnalyticsPage(props: {
 
         {/* This week at a glance */}
         <WeekRecapCard recap={data.weekRecap} />
+
+        {review && <YearReview review={review} today={data.endDate} locale={locale} />}
 
         {/* Habit Statistics Section */}
         <div>

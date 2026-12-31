@@ -26,6 +26,7 @@ const GROUPS = [
   {
     key: "you",
     items: [
+      { key: "goals", emoji: "🎯" },
       { key: "analytics", emoji: "📊" },
       { key: "settings", emoji: "⚙️" },
       { key: "guides", emoji: "❔" },

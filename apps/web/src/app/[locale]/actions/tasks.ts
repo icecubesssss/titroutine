@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getUserId, type ActionResult } from "./_shared";
+import { getUserId, type ActionResult, type Supabase } from "./_shared";
 
 function clampFocusDuration(minutes: number): number {
   if (!Number.isFinite(minutes)) return 25;
@@ -41,13 +41,26 @@ export async function deleteTaskAction(taskId: string): Promise<ActionResult> {
   const { supabase, userId } = await getUserId();
   if (!userId) return { error: "unauthorized" };
 
-  const { error } = await supabase
+  const { data: removed, error } = await supabase
     .from("tasks")
     .delete()
     .eq("id", taskId)
-    .eq("user_id", userId);
+    .eq("user_id", userId)
+    .select("*") // parent_id does not exist before migration 24
+    .maybeSingle();
 
   if (error) return { error: error.message };
+
+  // Without its last open part, a split step may now be done. With no parts left it is a plain step again.
+  if (removed?.goal_id && removed.parent_id) {
+    const { count } = await supabase
+      .from("tasks")
+      .select("id", { count: "exact", head: true })
+      .eq("parent_id", removed.parent_id)
+      .eq("user_id", userId);
+    const syncError = count ? await syncParentStep(supabase, userId, removed.parent_id) : undefined;
+    if (syncError) return { error: syncError };
+  }
 
   revalidatePath("/", "layout");
   return {};
@@ -88,6 +101,25 @@ export async function updateTaskDetailsAction(
   return {};
 }
 
+/** A step split into smaller ones is done exactly when all of those are. */
+async function syncParentStep(supabase: Supabase, userId: string, parentId: string): Promise<string | undefined> {
+  const { count, error } = await supabase
+    .from("tasks")
+    .select("id", { count: "exact", head: true })
+    .eq("parent_id", parentId)
+    .eq("user_id", userId)
+    .neq("status", "done");
+  if (error) return error.message;
+  const parent = supabase
+    .from("tasks")
+    .update({ status: count === 0 ? "done" : "todo", updated_at: new Date().toISOString() })
+    .eq("id", parentId)
+    .eq("user_id", userId);
+  // Only when it changes: an "in progress" parent with open parts stays that way.
+  const { error: parentError } = await (count === 0 ? parent.neq("status", "done") : parent.eq("status", "done"));
+  return parentError?.message;
+}
+
 export async function updateTaskStatusAction(
   taskId: string,
   status: "todo" | "in_progress" | "done"
@@ -98,7 +130,7 @@ export async function updateTaskStatusAction(
   // Fetch the existing task to verify status change
   const { data: task, error: fetchTaskErr } = await supabase
     .from("tasks")
-    .select("status, focus_duration, deadline, updated_at")
+    .select("*") // goal_id and parent_id do not exist before migration 24
     .eq("id", taskId)
     .eq("user_id", userId)
     .maybeSingle();
@@ -107,6 +139,19 @@ export async function updateTaskStatusAction(
   if (!task) return { error: "task_not_found" };
 
   const oldStatus = task.status;
+  if (oldStatus === status) return {};
+
+  // The parts of a split step are rewarded one by one, so the step itself is not.
+  let hasParts = false;
+  if (task.goal_id) {
+    const { count, error } = await supabase
+      .from("tasks")
+      .select("id", { count: "exact", head: true })
+      .eq("parent_id", taskId)
+      .eq("user_id", userId);
+    if (error) return { error: error.message };
+    hasParts = (count ?? 0) > 0;
+  }
 
   // Update task status (multiple tasks may be in_progress concurrently)
   const { error: updateTaskErr } = await supabase
@@ -118,7 +163,7 @@ export async function updateTaskStatusAction(
   if (updateTaskErr) return { error: updateTaskErr.message };
 
   // If transitioning to "done" for the first time in this change
-  if (status === "done" && oldStatus !== "done") {
+  if (!hasParts && status === "done" && oldStatus !== "done") {
     // Reward Focus Tokens and check overdue penalty in profiles
     const { data: profile } = await supabase
       .from("profiles")
@@ -150,7 +195,7 @@ export async function updateTaskStatusAction(
         })
         .eq("id", userId);
     }
-  } else if (oldStatus === "done" && status !== "done") {
+  } else if (!hasParts && oldStatus === "done" && status !== "done") {
     // Un-ticking takes back exactly what ticking gave, so a mis-tap costs nothing
     // and ticking twice earns nothing.
     const { data: profile } = await supabase
@@ -170,6 +215,9 @@ export async function updateTaskStatusAction(
     }
   }
 
+  const syncError =
+    task.goal_id && task.parent_id ? await syncParentStep(supabase, userId, task.parent_id) : undefined;
+
   revalidatePath("/", "layout");
-  return {};
+  return syncError ? { error: syncError } : {};
 }

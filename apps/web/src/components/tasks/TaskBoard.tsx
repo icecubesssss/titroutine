@@ -7,12 +7,13 @@ import { format, parseISO, addDays } from "date-fns";
 import type { Task } from "@/lib/types";
 import { GuideButton } from "@/components/guide/GuideButton";
 import { updateTaskStatusAction, updateTaskDetailsAction, createTaskAction, deleteTaskAction } from "@/app/[locale]/actions";
+import { useTranslations } from "next-intl";
 import { useSound } from "@/hooks/useSound";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { TimerModal } from "@/components/home/TimerModal";
 import { TaskDrawer } from "./TaskDrawer";
 import { TaskCalendarView } from "./TaskCalendarView";
-import { MobileTaskList } from "./MobileTaskList";
+import { goalLabelKey, MobileTaskList } from "./MobileTaskList";
 
 // ── Toast ────────────────────────────────────────────────────────────────────
 interface ToastData {
@@ -612,6 +613,8 @@ interface Subtask {
 }
 
 const Card: React.FC<CardProps> = ({ task, today, onEdit, onMove, onUpdateNotes, onStartFocus }) => {
+  const tGoals = useTranslations("TaskGoals");
+  const goalLabel = goalLabelKey(task, today);
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: task.id,
   });
@@ -800,6 +803,7 @@ const Card: React.FC<CardProps> = ({ task, today, onEdit, onMove, onUpdateNotes,
               <Clock size={10} /> {task.focusDuration} phút
             </span>
           )}
+          {goalLabel && <span>{tGoals(goalLabel)}</span>}
           {task.deadline && (() => {
             const due = task.deadline.slice(0, 10);
             const isOverdue = task.status !== "done" && due < today;

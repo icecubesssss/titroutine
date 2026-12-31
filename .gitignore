@@ -9,3 +9,6 @@ node_modules
 
 # Reference videos made by other people
 docs/references/
+
+# Gemini worker queue (scripts/gemini/tho.py)
+.gemini-tho/

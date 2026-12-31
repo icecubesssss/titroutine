@@ -9,6 +9,7 @@ export const GUIDES = {
   habits: { emoji: "🌱", steps: ["➕", "✅", "▶️", "🚫"] },
   streak: { emoji: "🔥", steps: ["🔥", "❄️", "🎁", "🏖️"] },
   tasks: { emoji: "📋", steps: ["➕", "👉", "🍅", "🎯"] },
+  goals: { emoji: "🎯", steps: ["🖼️", "➕", "🗓️", "📈"] },
   pomodoro: { emoji: "🍅", steps: ["▶️", "☕", "🎧", "➖"] },
   shop: { emoji: "🛒", steps: ["🪙", "🎯", "👕", "🏅"] },
   visits: { emoji: "🏡", steps: ["🚪", "💞", "📋", "🔒"] },

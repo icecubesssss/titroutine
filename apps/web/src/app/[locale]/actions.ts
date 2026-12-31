@@ -18,3 +18,5 @@ export * from "./actions/feedback";
 export * from "./actions/meditation";
 export * from "./actions/health";
 export * from "./actions/sos";
+export * from "./actions/goals";
+export * from "./actions/vision";

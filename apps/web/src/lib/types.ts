@@ -158,6 +158,12 @@ export interface Task {
   focusDuration: number; // in minutes
   isPrivate?: boolean;
   deadline: string | null;
+  /** The yearly goal this is a step of. Undefined until migration 24 has been run. */
+  goalId?: string | null;
+  /** The bigger step (a month, say) this one is part of. */
+  parentId?: string | null;
+  /** A step for a whole week or month, whose last day is then the deadline. Null for a plain day. */
+  period?: "week" | "month" | null;
   createdAt: string;
   updatedAt: string;
 }

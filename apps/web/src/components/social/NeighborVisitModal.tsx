@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, useTransition } from "react";
-import { useTranslations } from "next-intl";
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { X, Home, Sparkles, Flame, Heart, BookOpen, User, DoorOpen, Users } from "lucide-react";
 import type { NeighborSummary, NeighborData, Task } from "@/lib/types";
 import {
@@ -16,6 +17,9 @@ import { CharacterCompanion } from "@/components/pet/CharacterCompanion";
 import { wornFrom } from "@/lib/wardrobe";
 import { GuideButton } from "@/components/guide/GuideButton";
 import { ModalShell } from "@/components/ui/ModalShell";
+
+/** The built-in neighbours (mochi, biscuit, luna) have no account, so no goals page. */
+const isRealUser = (id: string) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id);
 
 interface NeighborVisitModalProps {
   isOpen: boolean;
@@ -34,6 +38,8 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
   onVisitStarted,
 }) => {
   const t = useTranslations("Home");
+  const tGoals = useTranslations("TaskGoals");
+  const locale = useLocale();
   const [neighbors, setNeighbors] = useState<NeighborSummary[]>([]);
   const [selectedNeighborId, setSelectedNeighborId] = useState<string | null>(null);
   const [neighborData, setNeighborData] = useState<NeighborData | null>(null);
@@ -227,6 +233,14 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
                       Thân thiết {neighborData.profile.affection}%
                     </span>
                   </div>
+                  {isRealUser(neighborData.profile.id) && (
+                    <Link
+                      href={`/${locale}/goals?user=${neighborData.profile.id}`}
+                      className="inline-flex min-h-11 items-center text-xs font-bold text-amber-800 underline underline-offset-2"
+                    >
+                      {tGoals("viewNeighbor")}
+                    </Link>
+                  )}
                 </div>
 
                 {/* The neighbour's own companion (their character, their name) */}

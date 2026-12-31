@@ -3,6 +3,16 @@
 Cozy habit tracker + virtual rabbit companion. Turborepo monorepo. The app code
 is all in `apps/web` (Next.js 16 App Router, React 19, Supabase, Tailwind).
 
+## Start here
+
+- **How to work in this repo, and how to read it quickly:** `docs/quy-trinh.md`.
+- **Find code:** `grep -n <word> PROJECT_MAP.md` first (generated: every file's purpose and
+  exports, and which files touch which table). Refresh with `npm run map` after adding or
+  moving files.
+- **Delegating** to Claude sub-agents and Gemini workers (`scripts/gemini/tho.py`):
+  `docs/goi-agent.md`. The user likes independent parts to be handed out this way.
+- Reply to the user in Vietnamese.
+
 ## Commands
 
 ```bash
@@ -37,6 +47,10 @@ cd apps/web && npm test           # streak rules (tests/*.test.ts, plain node)
   broken streak keeps the stage already reached. Both the server (`pet_stage`
   column) and the UI go through `ratchetStage`. Do NOT reintroduce an EXP-based
   stage. `total_exp`/`coins` are economy only.
+- **A goal's steps are ordinary tasks** (`tasks.goal_id`; `parent_id` for a split step,
+  `period` for week/month ones, whose deadline is the period's last day). Progress is
+  derived in `lib/goals.ts` from the leaf steps, or from `goal_logs` for number goals;
+  nothing is stored. `tasks.completed_at` is set by a trigger, never by the app.
 - **Visits render the host's room, always.** `visit_sessions` stores
   `visitor_id`/`host_id`; "I go over" makes me the visitor, "I invite you over"
   makes me the host. `getDashboard` resolves the row into `activeVisit` with a
@@ -58,7 +72,7 @@ cd apps/web && npm test           # streak rules (tests/*.test.ts, plain node)
 | Manual clean-up (inactive accounts) | `packages/database/maintenance/*.sql` | run by hand in the SQL editor |
 | Server data fetch (`getDashboard`) | `apps/web/src/lib/data.ts` | ~250 |
 | All server mutations (barrel) | `apps/web/src/app/[locale]/actions.ts` | ~11 |
-| Server mutations by domain | `apps/web/src/app/[locale]/actions/{profile,character,habits,badges,shop,wardrobe,meditation,health,streak,sos,feedback,social,social_neighbors,visits,memories,tasks}.ts` + `_shared.ts` | 30–335 ea |
+| Server mutations by domain | `apps/web/src/app/[locale]/actions/{profile,character,habits,badges,shop,wardrobe,meditation,health,streak,sos,feedback,social,social_neighbors,visits,memories,tasks,goals,vision}.ts` + `_shared.ts` | 30–335 ea |
 | Auth actions (signIn/signUp/signOut) | `apps/web/src/app/[locale]/login/actions.ts` | ~70 |
 | TypeScript types (`DashboardData`, `Task`, `ProfileSummary`, etc.) | `apps/web/src/lib/types.ts` | ~116 |
 | Streak rules (pure) / reading + saving them | `apps/web/src/lib/streak.ts` / `streak_server.ts` | ~240 / ~290 |
@@ -70,6 +84,7 @@ cd apps/web && npm test           # streak rules (tests/*.test.ts, plain node)
 | Route | File |
 |---|---|
 | Home (server component → HomeView) | `apps/web/src/app/[locale]/page.tsx` |
+| Yearly goals + vision board (`?year=`, `?user=` for a neighbour) | `apps/web/src/app/[locale]/goals/page.tsx` |
 | Login | `apps/web/src/app/[locale]/login/page.tsx` |
 | Analytics | `apps/web/src/app/[locale]/analytics/page.tsx` |
 | Meditation / Health / SOS / Chibi | `apps/web/src/app/[locale]/{meditation,health,sos,chibi}/page.tsx` |
@@ -123,6 +138,10 @@ modal routing) and renders the companion's room inline.
 | SosView | `components/sos/SosView.tsx` | SOS recovery (tabs in `components/sos/`) |
 | ChibiStudio | `components/chibi/ChibiStudio.tsx` | AI chibi generator |
 | FloatingPomodoro | `components/focus/FloatingPomodoro.tsx` | Pomodoro + YouTube/ambient audio |
+| VinylPlayer / FocusIntro | `components/focus/{VinylPlayer,FocusIntro}.tsx` | The timer drawn as a record; short intro before a fresh focus session |
+| GoalsView (+ GoalCard, GoalSteps, StepSheet, GoalForm…) | `components/goals/*` | Yearly goals page; optimistic changes through `patchGoals` in `goal_ui.ts` |
+| VisionBoard | `components/goals/VisionBoard.tsx` | Year's photos, theme and letter (upload: `lib/vision_upload.ts`) |
+| YearReview | `components/analytics/YearReview.tsx` | Year in review on the analytics page (`?year=`; data: `getYearReview`) |
 | FeedbackChat | `components/feedback/FeedbackChat.tsx` | Chat with the developer |
 
 #### Social
@@ -205,6 +224,10 @@ modal routing) and renders the companion's room inline.
 | `inventory` | user_id(PK/FK), equipped_items(JSONB), unlocked_items(JSONB), consumables(JSONB) |
 | `memories` | id, user_id(FK), memory_key, UNIQUE(user_id, memory_key) |
 | `tasks` | id, user_id(FK), title, notes, status(`todo`/`in_progress`/`done`), priority(`low`/`medium`/`high`), assignee_type(`self`/`pet`), focus_duration(int), deadline |
+| `goals` | id, user_id(FK), year, title, why, area, kind(`steps`/`number`), target_value, unit, starts_on, due_on |
+| `goal_logs` | id, goal_id(FK), user_id(FK), local_date, amount |
+| `vision_boards` | user_id + year (PK), theme, letter |
+| `vision_images` | id, user_id(FK), year, path (private `vision` storage bucket), caption, area, position |
 | `friendships` | id, user_id(FK), friend_id(FK), UNIQUE(user_id, friend_id) |
 | `social_vibes` | id, sender_id(FK), receiver_id(FK), vibe_type, claimed_at |
 

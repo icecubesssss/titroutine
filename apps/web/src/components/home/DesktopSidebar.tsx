@@ -2,7 +2,7 @@
  
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Home, ListTodo, ShoppingBag, BarChart3, Settings, Users, Flower2, Scale, ShieldAlert, WandSparkles } from "lucide-react";
+import { Home, ListTodo, ShoppingBag, BarChart3, Settings, Users, Flower2, Scale, ShieldAlert, Target, WandSparkles } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export function DesktopSidebar({
@@ -17,7 +17,7 @@ export function DesktopSidebar({
   onSettings,
   onNeighbor,
 }: {
-  activeTab?: "habits" | "tasks" | "meditation" | "sos" | "health" | "chibi";
+  activeTab?: "habits" | "tasks" | "meditation" | "sos" | "health" | "chibi" | "goals";
   onHome: () => void;
   onTasks: () => void;
   onMeditation?: () => void;
@@ -42,6 +42,7 @@ export function DesktopSidebar({
   }[] = [
     { key: "home", label: t("home"), Icon: Home, onClick: onHome, active: activeTab === "habits" },
     { key: "tasks", label: t("tasks"), Icon: ListTodo, onClick: onTasks, active: activeTab === "tasks" },
+    { key: "goals", label: t("goals"), Icon: Target, onClick: () => router.push(`/${locale}/goals`), active: activeTab === "goals" },
     ...(onMeditation
       ? [{ key: "meditation", label: t("meditation"), Icon: Flower2, onClick: onMeditation, active: activeTab === "meditation" }]
       : []),

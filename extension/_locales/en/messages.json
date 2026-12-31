@@ -1,6 +1,6 @@
 {
   "description": {
-    "message": "Tick habits and see today's tasks right from the browser toolbar."
+    "message": "Tick habits, work on tasks and time your focus from the browser toolbar, with distracting sites blocked."
   },
   "open": {
     "message": "Open app"
@@ -16,9 +16,6 @@
   },
   "habits": {
     "message": "Today's habits"
-  },
-  "tasks": {
-    "message": "Tasks due"
   },
   "late": {
     "message": "Late"
@@ -73,5 +70,104 @@
   },
   "failed": {
     "message": "missed"
+  },
+  "doing": {
+    "message": "In progress"
+  },
+  "todo": {
+    "message": "To do"
+  },
+  "showAll": {
+    "message": "Show all $1 tasks"
+  },
+  "today": {
+    "message": "Today"
+  },
+  "due": {
+    "message": "Due $1"
+  },
+  "start": {
+    "message": "Start"
+  },
+  "putBack": {
+    "message": "Back to To do"
+  },
+  "focus": {
+    "message": "Focus timer"
+  },
+  "focusing": {
+    "message": "Focusing"
+  },
+  "focusOn": {
+    "message": "Start focus timer"
+  },
+  "minutes": {
+    "message": "$1 min"
+  },
+  "stop": {
+    "message": "Stop"
+  },
+  "focusEnded": {
+    "message": "Focus time is over"
+  },
+  "focusEndedBody": {
+    "message": "Take a short break."
+  },
+  "blockOff": {
+    "message": "No sites are blocked. Set up blocking"
+  },
+  "blockReady": {
+    "message": "Blocks $1 sites while you focus. Edit"
+  },
+  "blockingNow": {
+    "message": "Blocking $1 sites. Edit"
+  },
+  "blockedTitle": {
+    "message": "It’s focus time"
+  },
+  "blockedNote": {
+    "message": "$1 is blocked."
+  },
+  "openAgain": {
+    "message": "No longer blocked"
+  },
+  "goOn": {
+    "message": "Go to $1"
+  },
+  "blockTitle": {
+    "message": "Block distracting sites"
+  },
+  "blockWhen": {
+    "message": "When to block"
+  },
+  "when_timer": {
+    "message": "While a focus timer runs (here or in the app)"
+  },
+  "when_task": {
+    "message": "Also while a task is in progress"
+  },
+  "when_off": {
+    "message": "Never"
+  },
+  "allowBlocking": {
+    "message": "Allow blocking these sites"
+  },
+  "blockSites": {
+    "message": "Blocked sites"
+  },
+  "addSite": {
+    "message": "Add a site"
+  },
+  "add": {
+    "message": "Add"
+  },
+  "removeSite": {
+    "message": "Remove $1"
+  },
+  "badSite": {
+    "message": "That isn’t a site address. Example: facebook.com"
+  },
+  "notAllowedSites": {
+    "message": "The browser didn’t allow it, so the site isn’t blocked yet. Try again and choose Allow."
   }
 }

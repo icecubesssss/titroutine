@@ -866,7 +866,7 @@
         "s1": "Turn them on in Settings, on each device. On a phone: “More” → “Notifications”. An iPhone needs the app on its home screen first.",
         "s2": "Choose when to be reminded of habits and of tasks. Once a day you get the tasks that are not done, with those due or late first. Yearly goals that fall behind come up once a month. Nothing is sent once all habits are marked. If your streak is about to end, you get one more reminder at 21:00.",
         "s3": "You hear when a neighbour sends a vibe, visits or does something together with you.",
-        "s4": "On a computer there is also a browser extension: click its icon to tick habits without opening the app.",
+        "s4": "On a computer there’s also a browser extension: tick habits, work on tasks, time your focus and block distracting sites. iPhone and iPad have a home screen widget. Both are in Settings.",
         "tip": "In vacation mode there are no habit or task reminders."
       }
     }
@@ -1267,7 +1267,7 @@
         "server": "The app's administrator needs to set up sending.",
         "permission": "Use the switch above and choose Allow.",
         "device": "Use the “Notifications on this device” switch.",
-        "extension": "A handy extra: tick habits right from the browser toolbar."
+        "extension": "Nice to have: tick habits, work on tasks and block sites right in the browser."
       }
     },
     "help": {
@@ -1311,8 +1311,8 @@
         "s2": "Type chrome://extensions in the address bar (Edge: edge://extensions, Cốc Cốc: coccoc://extensions).",
         "s3": "Turn on “Developer mode”, press “Load unpacked” and choose the folder named extension.",
         "s4": "On the page that opens, enter {address}, press Connect and choose Allow.",
-        "s5": "Pin the Titroutine icon to the toolbar. Click it to tick habits, or press “Pin” to open it as a small window.",
-        "tip": "You need to be signed in to Titroutine in the same browser. Safari can't use this extension yet."
+        "s5": "Pin the Titroutine icon to the browser toolbar. Click it to tick habits, work on tasks and time your focus, or click “Pin” to open it as a small window.",
+        "tip": "To block sites, click “Set up blocking” in the extension, then “Allow blocking these sites”. You need to be signed in to Titroutine in the same browser. To update, download the .zip again, copy it over the old folder and click reload on the extensions page. Safari can’t use this extension yet."
       }
     },
     "openTitle": "{count, plural, one {# task} other {# tasks}} still to do",
@@ -2166,6 +2166,34 @@
       "luna_t1": "🎨 Sketch a landscape",
       "luna_t2": "🌿 Water the plants & tend the balcony flowers",
       "luna_h1": "Unwind with lo-fi music 🎧"
+    }
+  },
+  "PhoneWidget": {
+    "section": "Widget",
+    "title": "Widget on iPhone and iPad",
+    "sub": "See and tick habits and tasks from the home screen",
+    "s1": "Install the free app Scriptable from the App Store.",
+    "s2": "Tap “Create widget code” below, then “Copy code”.",
+    "s3": "Open Scriptable, tap +, paste the code, name it Titroutine and tap Done.",
+    "s4": "On the home screen, touch and hold an empty spot, choose Edit → Add Widget → Scriptable, then the medium or large size.",
+    "s5": "Touch and hold the new widget and choose Edit Widget. Under Script, pick Titroutine.",
+    "create": "Create widget code",
+    "code": "Widget code",
+    "copy": "Copy code",
+    "copied": "Copied. Now open Scriptable and paste it.",
+    "copyFailed": "Couldn’t copy. Tap the code and choose Copy.",
+    "removed": "Turned off. Existing widgets can no longer see your data.",
+    "error": "That didn’t work. Please try again.",
+    "tip": "Tap a row on the widget to tick it. Scriptable opens for a moment to save, and the widget updates itself a few minutes later. iPhone and iPad share one code. Creating a new code stops the old one. Anyone with this code can see and tick your habits and tasks, so don’t share it.",
+    "remove": "Turn off the widget on all devices",
+    "script": {
+      "streak": "day streak",
+      "habits": "Habits",
+      "tasks": "Tasks",
+      "allDone": "All done",
+      "failed": "Can’t connect. Please try again.",
+      "signIn": "This widget code no longer works. Create a new one in Titroutine’s settings.",
+      "openApp": "Open Titroutine"
     }
   }
 }

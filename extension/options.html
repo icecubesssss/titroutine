@@ -14,6 +14,19 @@
         <button class="main" id="save"></button>
       </form>
       <p class="note" id="note" role="status"></p>
+
+      <section id="block">
+        <h1 id="blockTitle"></h1>
+        <fieldset id="when"><legend id="whenLabel"></legend></fieldset>
+        <button class="main" id="allow" type="button" hidden></button>
+        <h2 id="sitesTitle"></h2>
+        <ul id="sites"></ul>
+        <form id="addForm">
+          <label><span id="siteLabel"></span><input id="site" type="text" required placeholder="facebook.com" autocomplete="off" /></label>
+          <button class="soft" id="add"></button>
+        </form>
+        <p class="note error" id="siteNote" role="status"></p>
+      </section>
     </main>
     <script type="module" src="options.js"></script>
   </body>

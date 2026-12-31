@@ -56,7 +56,12 @@ cd apps/web && npm test           # streak rules (tests/*.test.ts, plain node)
   it user ids that were verified). Neighbour events go out right away through `after()`.
   `public/sw.js` only shows notifications, it caches nothing. Keys: `npm run push:keys`.
 - **Browser extension** in `extension/` (plain JS, no build) talks to `api/widget` with the app's
-  cookies. After changing it run `npm run extension:zip`: users download that file from Settings.
+  cookies: habits, tasks, focus timer (`focus.js`), site blocking (`background.js`), and `bridge.js`,
+  which reads the app's own focus timer from localStorage. Bump its version and run
+  `npm run extension:zip` after a change: users download that file from Settings.
+- **iPhone/iPad widget** = a script for the app Scriptable (`lib/widget_script.ts`), copied from
+  Settings. It signs in to `api/widget` with a key whose hash is in `preferences.widget_key`; those
+  requests run as `actingUser` with the service role, so only call actions there that filter by user id.
 - **Visits render the host's room, always.** `visit_sessions` stores
   `visitor_id`/`host_id`; "I go over" makes me the visitor, "I invite you over"
   makes me the host. `getDashboard` resolves the row into `activeVisit` with a

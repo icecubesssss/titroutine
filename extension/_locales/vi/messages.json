@@ -1,6 +1,6 @@
 {
   "description": {
-    "message": "Tích thói quen và xem việc hôm nay ngay trên thanh trình duyệt."
+    "message": "Tích thói quen, làm việc và hẹn giờ tập trung ngay trên thanh trình duyệt, chặn các trang gây xao nhãng."
   },
   "open": {
     "message": "Mở app"
@@ -16,9 +16,6 @@
   },
   "habits": {
     "message": "Thói quen hôm nay"
-  },
-  "tasks": {
-    "message": "Việc đến hạn"
   },
   "late": {
     "message": "Trễ"
@@ -73,5 +70,104 @@
   },
   "failed": {
     "message": "không làm"
+  },
+  "doing": {
+    "message": "Đang làm"
+  },
+  "todo": {
+    "message": "Chưa làm"
+  },
+  "showAll": {
+    "message": "Xem tất cả $1 việc"
+  },
+  "today": {
+    "message": "Hôm nay"
+  },
+  "due": {
+    "message": "Hạn $1"
+  },
+  "start": {
+    "message": "Bắt đầu"
+  },
+  "putBack": {
+    "message": "Trả về Chưa làm"
+  },
+  "focus": {
+    "message": "Hẹn giờ tập trung"
+  },
+  "focusing": {
+    "message": "Đang tập trung"
+  },
+  "focusOn": {
+    "message": "Hẹn giờ tập trung"
+  },
+  "minutes": {
+    "message": "$1 phút"
+  },
+  "stop": {
+    "message": "Dừng"
+  },
+  "focusEnded": {
+    "message": "Hết giờ tập trung"
+  },
+  "focusEndedBody": {
+    "message": "Nghỉ một chút nhé."
+  },
+  "blockOff": {
+    "message": "Chưa chặn trang nào. Cài đặt chặn trang"
+  },
+  "blockReady": {
+    "message": "Sẽ chặn $1 trang khi tập trung. Sửa"
+  },
+  "blockingNow": {
+    "message": "Đang chặn $1 trang. Sửa"
+  },
+  "blockedTitle": {
+    "message": "Đang giờ tập trung"
+  },
+  "blockedNote": {
+    "message": "$1 đang bị chặn."
+  },
+  "openAgain": {
+    "message": "Đã hết chặn"
+  },
+  "goOn": {
+    "message": "Vào $1"
+  },
+  "blockTitle": {
+    "message": "Chặn trang gây xao nhãng"
+  },
+  "blockWhen": {
+    "message": "Chặn khi nào?"
+  },
+  "when_timer": {
+    "message": "Khi hẹn giờ tập trung đang chạy (ở tiện ích hoặc trong app)"
+  },
+  "when_task": {
+    "message": "Cả khi có việc ở mục Đang làm"
+  },
+  "when_off": {
+    "message": "Không chặn"
+  },
+  "allowBlocking": {
+    "message": "Cho phép chặn các trang này"
+  },
+  "blockSites": {
+    "message": "Các trang bị chặn"
+  },
+  "addSite": {
+    "message": "Thêm trang"
+  },
+  "add": {
+    "message": "Thêm"
+  },
+  "removeSite": {
+    "message": "Bỏ $1"
+  },
+  "badSite": {
+    "message": "Địa chỉ trang chưa đúng, ví dụ: facebook.com"
+  },
+  "notAllowedSites": {
+    "message": "Trình duyệt chưa cho phép nên trang chưa bị chặn. Hãy bấm lại và chọn Cho phép."
   }
 }

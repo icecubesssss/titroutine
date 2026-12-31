@@ -8,6 +8,7 @@ import { Howl } from "howler";
 import { DuoButton } from "../ui/DuoButton";
 import { ModalShell } from "@/components/ui/ModalShell";
 import { PushSettings } from "@/components/push/PushSettings";
+import { PhoneWidget } from "@/components/widget/PhoneWidget";
 import { disablePush } from "@/lib/push_client";
 import { signOut } from "@/app/[locale]/login/actions";
 import {
@@ -259,6 +260,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </button>
 
           <PushSettings />
+
+          <PhoneWidget />
 
           {/* Features in the left bar (computer) and under "More" (phone) */}
           <div className="space-y-4">

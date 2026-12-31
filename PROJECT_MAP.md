@@ -15,12 +15,12 @@ Paths are relative to `apps/web/src`; the number is the line count.
 | `feedback_messages` | app/[locale]/actions/feedback.ts |
 | `goal_logs` | app/[locale]/actions/goals.ts, lib/goals_server.ts |
 | `goals` | app/[locale]/actions/goals.ts, lib/goals_server.ts |
-| `habit_logs` | app/[locale]/actions/habits.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/streak.ts, lib/analytics.ts, lib/data.ts, lib/goals_server.ts, lib/push_server.ts, lib/streak_server.ts |
-| `habits` | app/[locale]/actions/goals.ts, app/[locale]/actions/habits.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/streak.ts, lib/analytics.ts, lib/data.ts, lib/goals_server.ts, lib/push_server.ts, lib/streak_server.ts |
+| `habit_logs` | app/[locale]/actions/habits.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/streak.ts, lib/analytics.ts, lib/data.ts, lib/goals_server.ts, lib/push_server.ts, lib/streak_server.ts, lib/widget_server.ts |
+| `habits` | app/[locale]/actions/goals.ts, app/[locale]/actions/habits.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/streak.ts, lib/analytics.ts, lib/data.ts, lib/goals_server.ts, lib/push_server.ts, lib/streak_server.ts, lib/widget_server.ts |
 | `health_goals` | app/[locale]/actions/health.ts, lib/health_server.ts |
 | `inventory` | app/[locale]/actions/memories.ts, app/[locale]/actions/shop.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/wardrobe.ts, lib/data.ts, lib/meditation.ts |
 | `meditation_sessions` | app/[locale]/actions/meditation.ts, lib/meditation.ts, lib/streak_server.ts |
-| `profiles` | app/[locale]/(pages)/layout.tsx, app/[locale]/actions/badges.ts, app/[locale]/actions/character.ts, app/[locale]/actions/feedback.ts, app/[locale]/actions/goals.ts, app/[locale]/actions/guides.ts, app/[locale]/actions/habits.ts, app/[locale]/actions/health.ts, app/[locale]/actions/meditation.ts, app/[locale]/actions/profile.ts, app/[locale]/actions/shop.ts, app/[locale]/actions/social.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/sos.ts, app/[locale]/actions/streak.ts, app/[locale]/actions/tasks.ts, app/[locale]/actions/visits.ts, app/[locale]/actions/wardrobe.ts, app/api/sos/reminder/route.ts, lib/analytics.ts, lib/data.ts, lib/goals_server.ts, lib/health_server.ts, lib/meditation.ts, lib/push_server.ts, lib/sos_server.ts, lib/streak_server.ts |
+| `profiles` | app/[locale]/(pages)/layout.tsx, app/[locale]/actions/badges.ts, app/[locale]/actions/character.ts, app/[locale]/actions/feedback.ts, app/[locale]/actions/goals.ts, app/[locale]/actions/guides.ts, app/[locale]/actions/habits.ts, app/[locale]/actions/health.ts, app/[locale]/actions/meditation.ts, app/[locale]/actions/profile.ts, app/[locale]/actions/shop.ts, app/[locale]/actions/social.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/sos.ts, app/[locale]/actions/streak.ts, app/[locale]/actions/tasks.ts, app/[locale]/actions/visits.ts, app/[locale]/actions/wardrobe.ts, app/[locale]/actions/widget.ts, app/api/sos/reminder/route.ts, lib/analytics.ts, lib/data.ts, lib/goals_server.ts, lib/health_server.ts, lib/meditation.ts, lib/push_server.ts, lib/sos_server.ts, lib/streak_server.ts, lib/widget_server.ts |
 | `push_sent` | lib/push_server.ts |
 | `push_settings` | app/[locale]/actions/push.ts, lib/push_server.ts |
 | `push_subscriptions` | app/[locale]/actions/push.ts, lib/push_server.ts |
@@ -29,7 +29,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 | `sos_course_completions` | app/[locale]/actions/sos.ts, lib/sos_server.ts |
 | `sos_incidents` | app/[locale]/actions/sos.ts, app/api/sos/reminder/route.ts, lib/sos_server.ts |
 | `sos_profiles` | app/[locale]/actions/sos.ts, app/api/sos/reminder/route.ts, lib/sos_server.ts |
-| `tasks` | app/[locale]/actions/goals.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/tasks.ts, lib/analytics.ts, lib/data.ts, lib/goals_server.ts, lib/push_server.ts |
+| `tasks` | app/[locale]/actions/goals.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/tasks.ts, lib/analytics.ts, lib/data.ts, lib/goals_server.ts, lib/push_server.ts, lib/widget_server.ts |
 | `vision_boards` | app/[locale]/actions/vision.ts, lib/goals_server.ts |
 | `vision_images` | app/[locale]/actions/vision.ts, lib/goals_server.ts |
 | `visit_sessions` | app/[locale]/actions/visits.ts, lib/data.ts |
@@ -72,11 +72,11 @@ Paths are relative to `apps/web/src`; the number is the line count.
 
 ## app/[locale]
 
-**actions.ts** (24)
+**actions.ts** (25)
 
 ## app/[locale]/actions
 
-**_shared.ts** (14)
+**_shared.ts** (19)
 - `getUserId()`
 - types: `ActionResult`, `Supabase`
 
@@ -199,6 +199,10 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `buyWearablesAction()`: Buy one or more wearables (one per slot) and put them on.
 - `wearItemsAction()`: Put on owned wearables, or take a slot's item off with null.
 
+**widget.ts** (29)
+- `createWidgetKeyAction()`: A new key for the phone widget.
+- `removeWidgetKeyAction()`
+
 ## app/[locale]/analytics
 
 **page.tsx** (165)
@@ -269,7 +273,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 
 ## app/api/widget
 
-**route.ts** (47)
+**route.ts** (50)
 - `GET()`
 - `POST()`
 
@@ -428,7 +432,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 **RoomBadge.tsx** (116)
 - `RoomBadge`: One purchased streak badge hanging in the room.
 
-**SettingsModal.tsx** (698)
+**SettingsModal.tsx** (701)
 - `SettingsModal`
 
 **ShopModal.tsx** (654)
@@ -602,6 +606,11 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `showToast()`: Shows a short message at the bottom of the screen.
 - `Toaster()`: Mount once per screen that calls `showToast`.
 
+## components/widget
+
+**PhoneWidget.tsx** (113)
+- `PhoneWidget()`: Settings: the script for an iPhone/iPad home screen widget, and how to put it there.
+
 ## hooks
 
 **useIsMobile.ts** (26)
@@ -622,6 +631,9 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `{Link, redirect, usePathname, useRouter}`: Lightweight wrappers around Next.js' navigation APIs that will consider the routing configuration
 
 ## lib
+
+**acting_user.ts** (12)
+- `actingUser`: Who a request acts for when it carries a phone widget's key instead of cookies.
 
 **ambientAudio.ts** (488): Procedural Web Audio API ambient sound mixer (Moodist-inspired).
 - `ambientSoundShopKey()`
@@ -925,6 +937,15 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `HEAD_ANCHORS`
 - `OUTFIT_ANCHORS`: Overrides for outfits that replace the hoodie.
 - types: `HeadAnchor`
+
+**widget_script.ts** (226): The iPhone/iPad widget: a script for the free app Scriptable, which the user copies from Settings.
+- `widgetScript()`
+- types: `WidgetTexts`
+
+**widget_server.ts** (80)
+- `newWidgetKey()`
+- `userOfWidgetKey()`: The user a key belongs to, with a client that bypasses row level security.
+- `loadWidget()`: Every query filters by user id: `supabase` may bypass row level security.
 
 **youtube.ts** (182): YouTube URL parser & curated study/lofi presets for background playback.
 - `DEMO_YOUTUBE_PRESET`

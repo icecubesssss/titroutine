@@ -1,6 +1,6 @@
 {
   "description": {
-    "message": "在浏览器工具栏中标记习惯、查看今天的任务。"
+    "message": "在浏览器工具栏打卡习惯、处理任务、专注计时，并屏蔽分心网站。"
   },
   "open": {
     "message": "打开应用"
@@ -16,9 +16,6 @@
   },
   "habits": {
     "message": "今天的习惯"
-  },
-  "tasks": {
-    "message": "到期任务"
   },
   "late": {
     "message": "逾期"
@@ -73,5 +70,104 @@
   },
   "failed": {
     "message": "未做到"
+  },
+  "doing": {
+    "message": "进行中"
+  },
+  "todo": {
+    "message": "待办"
+  },
+  "showAll": {
+    "message": "查看全部 $1 个任务"
+  },
+  "today": {
+    "message": "今天"
+  },
+  "due": {
+    "message": "截止 $1"
+  },
+  "start": {
+    "message": "开始"
+  },
+  "putBack": {
+    "message": "退回待办"
+  },
+  "focus": {
+    "message": "专注计时"
+  },
+  "focusing": {
+    "message": "专注中"
+  },
+  "focusOn": {
+    "message": "开始专注计时"
+  },
+  "minutes": {
+    "message": "$1 分钟"
+  },
+  "stop": {
+    "message": "停止"
+  },
+  "focusEnded": {
+    "message": "专注时间结束"
+  },
+  "focusEndedBody": {
+    "message": "休息一下吧。"
+  },
+  "blockOff": {
+    "message": "尚未屏蔽网站。设置屏蔽"
+  },
+  "blockReady": {
+    "message": "专注时屏蔽 $1 个网站。修改"
+  },
+  "blockingNow": {
+    "message": "正在屏蔽 $1 个网站。修改"
+  },
+  "blockedTitle": {
+    "message": "现在是专注时间"
+  },
+  "blockedNote": {
+    "message": "$1 已被屏蔽。"
+  },
+  "openAgain": {
+    "message": "已解除屏蔽"
+  },
+  "goOn": {
+    "message": "前往 $1"
+  },
+  "blockTitle": {
+    "message": "屏蔽分心网站"
+  },
+  "blockWhen": {
+    "message": "何时屏蔽"
+  },
+  "when_timer": {
+    "message": "专注计时进行时（扩展或应用内）"
+  },
+  "when_task": {
+    "message": "有任务进行中时也屏蔽"
+  },
+  "when_off": {
+    "message": "不屏蔽"
+  },
+  "allowBlocking": {
+    "message": "允许屏蔽这些网站"
+  },
+  "blockSites": {
+    "message": "已屏蔽的网站"
+  },
+  "addSite": {
+    "message": "添加网站"
+  },
+  "add": {
+    "message": "添加"
+  },
+  "removeSite": {
+    "message": "移除 $1"
+  },
+  "badSite": {
+    "message": "网址不正确，例如：facebook.com"
+  },
+  "notAllowedSites": {
+    "message": "浏览器未允许，网站尚未屏蔽。请重试并选择允许。"
   }
 }

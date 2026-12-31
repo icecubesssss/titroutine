@@ -866,7 +866,7 @@
         "s1": "Bật trong Cài đặt, trên từng máy. Trên điện thoại: “Thêm” → “Thông báo”. iPhone cần thêm app vào màn hình chính trước.",
         "s2": "Chọn giờ nhắc thói quen và giờ nhắc việc. Mỗi ngày bạn được báo các việc chưa làm, việc đến hạn và trễ hạn nêu trước. Mục tiêu năm chậm tiến độ thì báo mỗi tháng một lần. Thói quen đã đánh dấu hết thì không nhắc. Nếu chuỗi ngày sắp đứt, bạn được nhắc thêm lúc 21 giờ.",
         "s3": "Bạn được báo khi hàng xóm gửi lời chào, sang chơi hoặc làm hoạt động chung.",
-        "s4": "Trên máy tính có thêm tiện ích trình duyệt: bấm biểu tượng để tích thói quen mà không cần mở app.",
+        "s4": "Trên máy tính có thêm tiện ích trình duyệt: tích thói quen, làm việc, hẹn giờ tập trung và chặn các trang gây xao nhãng. Trên iPhone, iPad có widget cho màn hình chính. Cả hai đều nằm trong Cài đặt.",
         "tip": "Đang ở Chế độ đi nghỉ thì không có nhắc thói quen và việc."
       }
     }
@@ -1267,7 +1267,7 @@
         "server": "Người quản trị app cần cài đặt phần gửi thông báo.",
         "permission": "Gạt nút ở trên rồi chọn Cho phép.",
         "device": "Gạt nút “Thông báo trên máy này”.",
-        "extension": "Có thêm cũng tiện: tích thói quen ngay trên thanh trình duyệt."
+        "extension": "Có thêm cũng tiện: tích thói quen, làm việc và chặn trang ngay trên trình duyệt."
       }
     },
     "help": {
@@ -1311,8 +1311,8 @@
         "s2": "Gõ chrome://extensions vào thanh địa chỉ (Edge: edge://extensions, Cốc Cốc: coccoc://extensions).",
         "s3": "Bật “Chế độ dành cho nhà phát triển”, bấm “Tải tiện ích đã giải nén” rồi chọn thư mục extension.",
         "s4": "Ở trang vừa mở, nhập {address}, bấm Kết nối rồi chọn Cho phép.",
-        "s5": "Ghim biểu tượng Titroutine lên thanh trình duyệt. Bấm vào để tích thói quen, bấm “Ghim” để mở thành cửa sổ nhỏ.",
-        "tip": "Bạn cần đăng nhập Titroutine trên cùng trình duyệt. Safari chưa dùng được tiện ích này."
+        "s5": "Ghim biểu tượng Titroutine lên thanh trình duyệt. Bấm vào để tích thói quen, làm việc và hẹn giờ tập trung, bấm “Ghim” để mở thành cửa sổ nhỏ.",
+        "tip": "Muốn chặn trang: bấm “Cài đặt chặn trang” trong tiện ích rồi chọn “Cho phép chặn các trang này”. Bạn cần đăng nhập Titroutine trên cùng trình duyệt. Có bản mới thì tải lại tệp .zip, chép đè vào thư mục cũ rồi bấm nút tải lại ở trang tiện ích. Safari chưa dùng được tiện ích này."
       }
     },
     "openTitle": "Còn {count} việc chưa làm",
@@ -2166,6 +2166,34 @@
       "luna_t1": "🎨 Vẽ phác thảo tranh phong cảnh",
       "luna_t2": "🌿 Tưới cây & chăm sóc hoa ban công",
       "luna_h1": "Nghe nhạc Lo-Fi thư giãn 🎧"
+    }
+  },
+  "PhoneWidget": {
+    "section": "Widget",
+    "title": "Widget trên iPhone, iPad",
+    "sub": "Xem và tích thói quen, việc ngay từ màn hình chính",
+    "s1": "Cài app miễn phí Scriptable từ App Store.",
+    "s2": "Bấm “Tạo mã widget” ở dưới, rồi “Sao chép mã”.",
+    "s3": "Mở Scriptable, bấm dấu +, dán mã vào, đặt tên là Titroutine rồi bấm Done.",
+    "s4": "Ra màn hình chính, nhấn giữ chỗ trống, chọn Sửa → Thêm tiện ích → Scriptable, rồi chọn cỡ vừa hoặc lớn.",
+    "s5": "Nhấn giữ widget vừa thêm, chọn Sửa tiện ích. Ở mục Script chọn Titroutine.",
+    "create": "Tạo mã widget",
+    "code": "Mã widget",
+    "copy": "Sao chép mã",
+    "copied": "Đã sao chép. Giờ mở Scriptable và dán vào.",
+    "copyFailed": "Chưa sao chép được. Chạm vào khung mã rồi chọn Sao chép.",
+    "removed": "Đã tắt. Các widget cũ không còn xem được dữ liệu.",
+    "error": "Chưa làm được. Hãy thử lại.",
+    "tip": "Chạm vào một dòng trên widget để tích. Scriptable sẽ mở ra trong chốc lát để lưu, và widget tự cập nhật sau ít phút. iPhone và iPad dùng chung một mã. Tạo mã mới thì mã cũ hết dùng được. Ai có mã này đều xem và tích được thói quen, việc của bạn, nên đừng gửi cho người khác.",
+    "remove": "Tắt widget trên mọi máy",
+    "script": {
+      "streak": "ngày liên tiếp",
+      "habits": "Thói quen",
+      "tasks": "Công việc",
+      "allDone": "Xong hết rồi",
+      "failed": "Chưa kết nối được. Hãy thử lại.",
+      "signIn": "Mã widget đã hết hiệu lực. Vào Cài đặt của Titroutine để tạo mã mới.",
+      "openApp": "Mở Titroutine"
     }
   }
 }

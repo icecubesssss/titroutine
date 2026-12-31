@@ -28,9 +28,11 @@ export async function call(body) {
   return response.json();
 }
 
-/** Number on the icon: habits still empty and tasks still open. */
-export async function showCount(data) {
-  const count = data ? data.habits.filter((h) => !h.isNegative && h.mark === "none").length + data.tasks.filter((t) => !t.isDone).length : 0;
+/** Number on the icon: habits still empty and tasks due. Also remembers the task in progress, for blocking. */
+export async function remember(data) {
+  const tasks = data?.tasks ?? [];
+  const count = (data?.habits ?? []).filter((h) => !h.isNegative && h.mark === "none").length + tasks.filter((t) => t.isDue && t.status !== "done").length;
+  await chrome.storage.local.set({ activeTask: tasks.find((t) => t.status === "in_progress")?.title ?? null });
   await chrome.action.setBadgeBackgroundColor({ color: "#ea580c" });
   await chrome.action.setBadgeText({ text: count > 0 ? String(count) : "" });
 }

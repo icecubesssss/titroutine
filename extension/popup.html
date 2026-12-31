@@ -13,10 +13,18 @@
       <button class="icon" id="open" type="button"></button>
     </header>
     <main>
-      <p class="note" id="note" role="status"></p>
+      <p class="note" id="note" role="status" hidden></p>
       <button class="main" id="fix" type="button" hidden></button>
+      <section id="focus" class="card" hidden>
+        <h2 id="focusTitle"></h2>
+        <p id="clock" class="clock" hidden></p>
+        <div id="lengths" class="buttons"></div>
+        <button class="soft" id="stop" type="button" hidden></button>
+        <button class="link" id="blocking" type="button"></button>
+      </section>
+      <section id="doing" hidden><h2></h2><ul></ul></section>
       <section id="habits" hidden><h2></h2><ul></ul></section>
-      <section id="tasks" hidden><h2></h2><ul></ul></section>
+      <section id="todo" hidden><h2></h2><ul></ul><button class="link" id="more" type="button" hidden></button></section>
     </main>
     <script type="module" src="popup.js"></script>
   </body>

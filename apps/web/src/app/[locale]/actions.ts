@@ -21,3 +21,4 @@ export * from "./actions/sos";
 export * from "./actions/goals";
 export * from "./actions/vision";
 export * from "./actions/push";
+export * from "./actions/widget";

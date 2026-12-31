@@ -1,5 +1,6 @@
 import { appUrl, call, remember, text } from "./api.js";
-import { allowedSites, clock, readFocus, startFocus, stopFocus } from "./focus.js";
+import { allowedSites, clock, progress, readFocus, startFocus, stopFocus } from "./focus.js";
+import { burst, followTheme, mountScene, nextTheme } from "./scene.js";
 
 const $ = (id) => document.getElementById(id);
 const NEXT = { none: "done", done: "failed", failed: "none" };
@@ -9,6 +10,9 @@ const LENGTHS = [15, 25, 50];
 const SHOWN = 6;
 const isPinned = new URLSearchParams(location.search).has("pinned");
 
+const scene = mountScene($("scene"));
+void followTheme();
+
 let data = null;
 let focus = null;
 let showAll = false;
@@ -17,9 +21,13 @@ let queue = Promise.resolve();
 let waiting = 0;
 
 document.documentElement.lang = chrome.i18n.getUILanguage();
-$("open").textContent = text("open");
-$("pin").textContent = text("pin");
-$("pin").title = text("pinHint");
+const PLANT = ["🌱", "🌿", "🌷", "🌸"];
+for (const [id, sign, label] of [["theme", "🎨", "changeColors"], ["pin", "📌", "pinHint"], ["open", "🏡", "open"]]) {
+  $(id).textContent = sign;
+  $(id).title = text(label);
+  $(id).setAttribute("aria-label", text(label));
+}
+$("theme").onclick = () => void nextTheme();
 $("pin").hidden = isPinned;
 document.body.classList.toggle("pinned", isPinned);
 
@@ -30,7 +38,7 @@ async function openApp(path = "") {
 }
 $("open").onclick = () => void openApp();
 $("pin").onclick = async () => {
-  await chrome.windows.create({ url: "popup.html?pinned=1", type: "popup", width: 360, height: 640 });
+  await chrome.windows.create({ url: "popup.html?pinned=1", type: "popup", width: 360, height: 760 });
   window.close();
 };
 $("more").onclick = () => {
@@ -103,13 +111,16 @@ function taskRow(task) {
     done: [],
   }[task.status];
   const isDone = task.status === "done";
-  return row({ title: task.title, mark: isDone ? "done" : "none", detail: deadlineText(task), isLate: task.isLate }, () => setStatus(task, !isDone ? "done" : task.wasDoing ? "in_progress" : "todo"), actions);
+  return row({ title: task.title, mark: isDone ? "done" : "none", detail: deadlineText(task), isLate: task.isLate }, (e) => {
+    if (!isDone) celebrate(e.currentTarget);
+    setStatus(task, !isDone ? "done" : task.wasDoing ? "in_progress" : "todo");
+  }, actions);
 }
 
 function render() {
   if (!data) return;
   $("streak").textContent = text("streak", data.streak);
-  fill("habits", text("habits"), data.habits.map((h) => row(h, () => tapHabit(h))));
+  fill("habits", text("habits"), data.habits.map((h) => row(h, (e) => tapHabit(h, e.currentTarget))));
   // A finished task stays where it was, so that it can be undone.
   const isDoing = (t) => t.status === "in_progress" || (t.status === "done" && t.wasDoing);
   const todo = data.tasks.filter((t) => !isDoing(t));
@@ -118,7 +129,22 @@ function render() {
   $("more").hidden = showAll || todo.length <= SHOWN;
   $("more").textContent = text("showAll", todo.length);
   say(data.habits.length + data.tasks.length === 0 ? text("empty") : "");
+  renderScene();
   void remember(data);
+}
+
+function renderScene() {
+  const marks = data?.habits.map((h) => h.mark) ?? [];
+  scene.setFlowers(marks.slice(0, 12));
+  if (data?.companion) scene.setCompanion(data.companion, focus ? "working" : "idle");
+  scene.setVerse(focus ? "focus" : marks.length > 0 && marks.every((m) => m === "done") ? "bloom" : undefined);
+}
+
+function renderClock() {
+  const done = progress(focus);
+  $("clock").textContent = clock(focus.endsAt);
+  $("ring").style.setProperty("--done", `${done * 100}%`);
+  $("plant").textContent = PLANT[Math.min(3, Math.floor(done * 4))];
 }
 
 async function renderFocus() {
@@ -126,11 +152,12 @@ async function renderFocus() {
   focus = state.timer;
   $("focus").hidden = false;
   $("focusTitle").textContent = focus ? focus.title || text("focusing") : text("focus");
-  $("clock").hidden = !focus;
+  $("ring").hidden = !focus;
   $("lengths").hidden = Boolean(focus);
   // A timer of the app is stopped in the app.
   $("stop").hidden = !state.own;
-  if (focus) $("clock").textContent = clock(focus.endsAt);
+  if (focus) renderClock();
+  renderScene();
   const allowed = await allowedSites(state.sites);
   $("blocking").textContent =
     state.blockWhen === "off" || allowed.length === 0 ? text("blockOff") : text(state.isBlocking ? "blockingNow" : "blockReady", allowed.length);
@@ -159,9 +186,15 @@ function save(body) {
   });
 }
 
-function tapHabit(habit) {
+function celebrate(button) {
+  burst(button.querySelector(".box"));
+  scene.cheer();
+}
+
+function tapHabit(habit, button) {
   // A slip ends the streak, so it can only be recorded in the app, which asks first.
   habit.mark = habit.isNegative ? (habit.mark === "none" ? "done" : "none") : NEXT[habit.mark];
+  if (habit.mark === "done") celebrate(button);
   render();
   save({ habitId: habit.id, mark: habit.mark });
 }
@@ -203,7 +236,7 @@ void renderFocus();
 chrome.storage.onChanged.addListener(() => void renderFocus());
 setInterval(() => {
   if (!focus) return;
-  if (focus.endsAt > Date.now()) $("clock").textContent = clock(focus.endsAt);
+  if (focus.endsAt > Date.now()) renderClock();
   else void renderFocus();
 }, 1000);
 

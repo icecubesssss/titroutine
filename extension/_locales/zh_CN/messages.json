@@ -5,9 +5,6 @@
   "open": {
     "message": "打开应用"
   },
-  "pin": {
-    "message": "固定"
-  },
   "pinHint": {
     "message": "在单独的小窗口中打开"
   },
@@ -169,5 +166,53 @@
   },
   "notAllowedSites": {
     "message": "浏览器未允许，网站尚未屏蔽。请重试并选择允许。"
+  },
+  "anotherVerse": {
+    "message": "换一句诗"
+  },
+  "changeColors": {
+    "message": "更换配色"
+  },
+  "verse_dawn_1": {
+    "message": "晨露栖在枝头，\n新的一天轻轻睁眼。"
+  },
+  "verse_dawn_2": {
+    "message": "阳光叩了叩窗，\n小小的一天笑着开了。"
+  },
+  "verse_day_1": {
+    "message": "大事切成两半，\n做完一半，便近了一半。"
+  },
+  "verse_day_2": {
+    "message": "云不赶路，也到了远方，\n一步一步，慢慢就长。"
+  },
+  "verse_dusk_1": {
+    "message": "黄昏落下一道金边，\n未完的事，轻轻再添一点。"
+  },
+  "verse_dusk_2": {
+    "message": "夕阳坐在门前，\n做完一件小事，夜就温柔。"
+  },
+  "verse_night_1": {
+    "message": "月光把牛奶倒满山坡，\n今天已经很好，歇一歇。"
+  },
+  "verse_night_2": {
+    "message": "一盏小灯，满天星斗，\n明天还有新的阳光。"
+  },
+  "verse_focus_1": {
+    "message": "风在外面闲逛，\n你在这里，一页一页。"
+  },
+  "verse_focus_2": {
+    "message": "嘘，花正悄悄地开，\n给它一点专心的时光。"
+  },
+  "verse_bloom_1": {
+    "message": "今天的花苞都开了，\n坐下来，一起看花。"
+  },
+  "verse_bloom_2": {
+    "message": "满园的花，\n每一朵都是守住的约定。"
+  },
+  "verse_blocked_1": {
+    "message": "那一页交给风照看，\n我们回来，照顾这丛花。"
+  },
+  "verse_blocked_2": {
+    "message": "说好只刷一会儿，\n一会儿，带走了整个黄昏。"
   }
 }

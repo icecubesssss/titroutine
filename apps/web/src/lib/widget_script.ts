@@ -182,7 +182,7 @@ async function showList(data) {
       });
     }
     const row = new UITableRow();
-    row.addText("🐰 " + T.openApp);
+    row.addText("🏡 " + T.openApp);
     row.onSelect = () => Safari.open(CONFIG.origin);
     table.addRow(row);
     table.reload();

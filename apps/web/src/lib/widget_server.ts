@@ -2,11 +2,13 @@ import "server-only";
 
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import type { Supabase } from "@/app/[locale]/actions/_shared";
+import { getCharacter } from "./characters";
 import { todayInTimezone } from "./game";
 import { readMark } from "./habit_mark";
 import { pushAdmin } from "./push_server";
 import { loadStreak } from "./streak_server";
 import type { HabitFrequency, HabitType } from "./types";
+import { spriteLayers, wornFrom } from "./wardrobe";
 
 // What the browser extension and the phone widget show, and the key a phone widget
 // signs in with. Only the key's hash is kept (`preferences.widget_key`): other users
@@ -33,15 +35,16 @@ export async function userOfWidgetKey(key: string) {
 
 /** Every query filters by user id: `supabase` may bypass row level security. */
 export async function loadWidget(supabase: Supabase, userId: string) {
-  const { data: profile, error } = await supabase.from("profiles").select("timezone, current_streak").eq("id", userId).maybeSingle();
+  const { data: profile, error } = await supabase.from("profiles").select("timezone, current_streak, character_id").eq("id", userId).maybeSingle();
   if (error || !profile) return null;
   const today = todayInTimezone(profile.timezone || "UTC");
   const weekday = new Date(`${today}T00:00:00Z`).getUTCDay();
-  const [habits, logs, tasks, streak] = await Promise.all([
+  const [habits, logs, tasks, streak, inventory] = await Promise.all([
     supabase.from("habits").select("id, title, type, frequency").eq("user_id", userId).is("archived_at", null).order("created_at"),
     supabase.from("habit_logs").select("habit_id, is_completed, is_failed, value").eq("user_id", userId).eq("date", today),
     supabase.from("tasks").select("*").eq("user_id", userId).neq("status", "done").order("created_at"),
     loadStreak(supabase, userId),
+    supabase.from("inventory").select("equipped_items").eq("user_id", userId).maybeSingle(),
   ]);
   if (habits.error || logs.error || tasks.error) return null;
 
@@ -50,6 +53,8 @@ export async function loadWidget(supabase: Supabase, userId: string) {
   return {
     today,
     streak: streak?.streak ?? profile.current_streak ?? 0,
+    /** Drawn by extension/scene.js from `/assets/characters/<id>/wear/<action>_<layer>.webp`. */
+    companion: { id: getCharacter(profile.character_id).id, layers: spriteLayers(wornFrom(inventory.data?.equipped_items)) },
     habits: (habits.data ?? [])
       .filter((h) => {
         const frequency = h.frequency as HabitFrequency | null;

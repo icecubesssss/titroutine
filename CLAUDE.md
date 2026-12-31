@@ -56,7 +56,7 @@ cd apps/web && npm test           # streak rules (tests/*.test.ts, plain node)
   it user ids that were verified). Neighbour events go out right away through `after()`.
   `public/sw.js` only shows notifications, it caches nothing. Keys: `npm run push:keys`.
 - **Browser extension** in `extension/` (plain JS, no build) talks to `api/widget` with the app's
-  cookies: habits, tasks, focus timer (`focus.js`), site blocking (`background.js`), and `bridge.js`,
+  cookies: habits, tasks, focus timer (`focus.js`), site blocking (`background.js`), the garden and verses (`scene.js`), and `bridge.js`,
   which reads the app's own focus timer from localStorage. Bump its version and run
   `npm run extension:zip` after a change: users download that file from Settings.
 - **iPhone/iPad widget** = a script for the app Scriptable (`lib/widget_script.ts`), copied from

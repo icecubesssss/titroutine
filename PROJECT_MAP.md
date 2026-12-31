@@ -18,7 +18,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 | `habit_logs` | app/[locale]/actions/habits.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/streak.ts, lib/analytics.ts, lib/data.ts, lib/goals_server.ts, lib/push_server.ts, lib/streak_server.ts, lib/widget_server.ts |
 | `habits` | app/[locale]/actions/goals.ts, app/[locale]/actions/habits.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/streak.ts, lib/analytics.ts, lib/data.ts, lib/goals_server.ts, lib/push_server.ts, lib/streak_server.ts, lib/widget_server.ts |
 | `health_goals` | app/[locale]/actions/health.ts, lib/health_server.ts |
-| `inventory` | app/[locale]/actions/memories.ts, app/[locale]/actions/shop.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/wardrobe.ts, lib/data.ts, lib/meditation.ts |
+| `inventory` | app/[locale]/actions/memories.ts, app/[locale]/actions/shop.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/wardrobe.ts, lib/data.ts, lib/meditation.ts, lib/widget_server.ts |
 | `meditation_sessions` | app/[locale]/actions/meditation.ts, lib/meditation.ts, lib/streak_server.ts |
 | `profiles` | app/[locale]/(pages)/layout.tsx, app/[locale]/actions/badges.ts, app/[locale]/actions/character.ts, app/[locale]/actions/feedback.ts, app/[locale]/actions/goals.ts, app/[locale]/actions/guides.ts, app/[locale]/actions/habits.ts, app/[locale]/actions/health.ts, app/[locale]/actions/meditation.ts, app/[locale]/actions/profile.ts, app/[locale]/actions/shop.ts, app/[locale]/actions/social.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/sos.ts, app/[locale]/actions/streak.ts, app/[locale]/actions/tasks.ts, app/[locale]/actions/visits.ts, app/[locale]/actions/wardrobe.ts, app/[locale]/actions/widget.ts, app/api/sos/reminder/route.ts, lib/analytics.ts, lib/data.ts, lib/goals_server.ts, lib/health_server.ts, lib/meditation.ts, lib/push_server.ts, lib/sos_server.ts, lib/streak_server.ts, lib/widget_server.ts |
 | `push_sent` | lib/push_server.ts |
@@ -942,7 +942,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `widgetScript()`
 - types: `WidgetTexts`
 
-**widget_server.ts** (80)
+**widget_server.ts** (85)
 - `newWidgetKey()`
 - `userOfWidgetKey()`: The user a key belongs to, with a client that bypasses row level security.
 - `loadWidget()`: Every query filters by user id: `supabase` may bypass row level security.

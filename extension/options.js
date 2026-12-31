@@ -1,6 +1,8 @@
 import { appUrl, call, patternOf, remember, text } from "./api.js";
+import { followTheme } from "./scene.js";
 import { allowedSites, readFocus, siteOrigin, toSite } from "./focus.js";
 
+void followTheme();
 const $ = (id) => document.getElementById(id);
 document.documentElement.lang = chrome.i18n.getUILanguage();
 $("title").textContent = text("setUpTitle");

@@ -7,8 +7,10 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body class="popup">
+    <div id="scene"></div>
     <header>
       <h1 id="streak">Titroutine</h1>
+      <button class="icon" id="theme" type="button">🎨</button>
       <button class="icon" id="pin" type="button"></button>
       <button class="icon" id="open" type="button"></button>
     </header>
@@ -17,14 +19,14 @@
       <button class="main" id="fix" type="button" hidden></button>
       <section id="focus" class="card" hidden>
         <h2 id="focusTitle"></h2>
-        <p id="clock" class="clock" hidden></p>
+        <div id="ring" class="ring" hidden><span id="plant" aria-hidden="true"></span><p id="clock" class="clock"></p></div>
         <div id="lengths" class="buttons"></div>
         <button class="soft" id="stop" type="button" hidden></button>
         <button class="link" id="blocking" type="button"></button>
       </section>
-      <section id="doing" hidden><h2></h2><ul></ul></section>
-      <section id="habits" hidden><h2></h2><ul></ul></section>
-      <section id="todo" hidden><h2></h2><ul></ul><button class="link" id="more" type="button" hidden></button></section>
+      <section id="doing" class="card" hidden><h2></h2><ul></ul></section>
+      <section id="habits" class="card" hidden><h2></h2><ul></ul></section>
+      <section id="todo" class="card" hidden><h2></h2><ul></ul><button class="link" id="more" type="button" hidden></button></section>
     </main>
     <script type="module" src="popup.js"></script>
   </body>

@@ -32,7 +32,7 @@ export async function call(body) {
 export async function remember(data) {
   const tasks = data?.tasks ?? [];
   const count = (data?.habits ?? []).filter((h) => !h.isNegative && h.mark === "none").length + tasks.filter((t) => t.isDue && t.status !== "done").length;
-  await chrome.storage.local.set({ activeTask: tasks.find((t) => t.status === "in_progress")?.title ?? null });
+  await chrome.storage.local.set({ activeTask: tasks.find((t) => t.status === "in_progress")?.title ?? null, ...(data?.companion && { companion: data.companion }) });
   await chrome.action.setBadgeBackgroundColor({ color: "#ea580c" });
   await chrome.action.setBadgeText({ text: count > 0 ? String(count) : "" });
 }

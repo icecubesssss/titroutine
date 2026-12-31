@@ -5,9 +5,6 @@
   "open": {
     "message": "Open app"
   },
-  "pin": {
-    "message": "Pin"
-  },
   "pinHint": {
     "message": "Open as its own small window"
   },
@@ -169,5 +166,53 @@
   },
   "notAllowedSites": {
     "message": "The browser didn’t allow it, so the site isn’t blocked yet. Try again and choose Allow."
+  },
+  "anotherVerse": {
+    "message": "Read another verse"
+  },
+  "changeColors": {
+    "message": "Change colors"
+  },
+  "verse_dawn_1": {
+    "message": "Dew still rests on every leaf;\nthe day is new, the night was brief."
+  },
+  "verse_dawn_2": {
+    "message": "Morning taps the window sill;\nthe world is soft, and slow, and still."
+  },
+  "verse_day_1": {
+    "message": "Cut the mountain into stones;\ncarry one, then head on home."
+  },
+  "verse_day_2": {
+    "message": "Clouds don’t hurry, yet they go;\nsmall steps count, however slow."
+  },
+  "verse_dusk_1": {
+    "message": "Evening pours its honeyed light;\none small thing before the night."
+  },
+  "verse_dusk_2": {
+    "message": "The sun sits down beside the door;\nyou’ve done enough, or one thing more."
+  },
+  "verse_night_1": {
+    "message": "The moon has poured its milk on the hill;\nyou did your best, now all is still."
+  },
+  "verse_night_2": {
+    "message": "One small lamp and stars in rows;\ntomorrow keeps what no one knows."
+  },
+  "verse_focus_1": {
+    "message": "Let the wind go where it will;\nyou and this page are sitting still."
+  },
+  "verse_focus_2": {
+    "message": "Hush, a flower opens here;\ngive it time and keep it near."
+  },
+  "verse_bloom_1": {
+    "message": "Every bud has opened wide;\ncome and sit with me outside."
+  },
+  "verse_bloom_2": {
+    "message": "Not one bud was left alone;\nlook how well your garden’s grown."
+  },
+  "verse_blocked_1": {
+    "message": "Let the wind look after that page;\nyour garden is waiting, whatever its age."
+  },
+  "verse_blocked_2": {
+    "message": "“Just one minute,” said the stream,\nand took the evening like a dream."
   }
 }

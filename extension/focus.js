@@ -1,5 +1,5 @@
 // The focus timer and the list of blocked sites. All of it lives in chrome.storage.local:
-//   focus      timer started in the popup: { taskId, title, endsAt }
+//   focus      timer started in the popup: { taskId, title, minutes, endsAt }
 //   appFocus   timer running in the app itself, reported by bridge.js: { endsAt }
 //   activeTask title of a task in progress (api.js)
 //   blockWhen  "timer" | "task" | "off"
@@ -28,7 +28,7 @@ export async function readFocus() {
 }
 
 export const startFocus = ({ taskId = null, title = "", minutes }) =>
-  chrome.storage.local.set({ focus: { taskId, title, endsAt: Date.now() + minutes * 60_000 } });
+  chrome.storage.local.set({ focus: { taskId, title, minutes, endsAt: Date.now() + minutes * 60_000 } });
 export const stopFocus = () => chrome.storage.local.remove("focus");
 
 export const siteOrigin = (site) => `*://*.${site}/*`;
@@ -50,6 +50,9 @@ export function toSite(input) {
     return "";
   }
 }
+
+/** Share of the timer that is over, 0 to 1. The app's own timer does not say how long it is. */
+export const progress = ({ endsAt, minutes }) => (minutes ? Math.min(1, Math.max(0, 1 - (endsAt - Date.now()) / (minutes * 60_000))) : 1);
 
 export function clock(endsAt) {
   const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));

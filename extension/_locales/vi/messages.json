@@ -5,9 +5,6 @@
   "open": {
     "message": "Mở app"
   },
-  "pin": {
-    "message": "Ghim"
-  },
   "pinHint": {
     "message": "Mở thành cửa sổ nhỏ riêng"
   },
@@ -169,5 +166,53 @@
   },
   "notAllowedSites": {
     "message": "Trình duyệt chưa cho phép nên trang chưa bị chặn. Hãy bấm lại và chọn Cho phép."
+  },
+  "anotherVerse": {
+    "message": "Đọc câu thơ khác"
+  },
+  "changeColors": {
+    "message": "Đổi bộ màu"
+  },
+  "verse_dawn_1": {
+    "message": "Sương mai đọng giọt đầu cành,\nngày vừa mở mắt, mình dành cho nhau."
+  },
+  "verse_dawn_2": {
+    "message": "Nắng lên chạm khẽ hiên nhà,\nmột ngày bé nhỏ nở ra nụ cười."
+  },
+  "verse_day_1": {
+    "message": "Việc to ta cắt làm đôi,\nlàm xong một nửa là rồi nửa kia."
+  },
+  "verse_day_2": {
+    "message": "Mây trôi chẳng vội về đâu,\nmình đi từng bước mà lâu mà bền."
+  },
+  "verse_dusk_1": {
+    "message": "Chiều rơi một vệt nắng vàng,\nviệc còn dang dở nhẹ nhàng làm thêm."
+  },
+  "verse_dusk_2": {
+    "message": "Hoàng hôn ghé đậu bên thềm,\nxong thêm việc nhỏ, êm đềm về đêm."
+  },
+  "verse_night_1": {
+    "message": "Trăng lên rót sữa xuống đồi,\nhôm nay thế cũng giỏi rồi, nghỉ thôi."
+  },
+  "verse_night_2": {
+    "message": "Đèn khuya một chấm hiền hoà,\nmai còn nắng mới, ngủ mà, đừng lo."
+  },
+  "verse_focus_1": {
+    "message": "Gió ngoài kia cứ lang thang,\nmình ngồi đây với từng trang việc mình."
+  },
+  "verse_focus_2": {
+    "message": "Suỵt, hoa đang nở rất êm,\nđể tâm một chút cho mềm thời gian."
+  },
+  "verse_bloom_1": {
+    "message": "Hôm nay hái đủ nụ rồi,\nvườn thơm một góc, mình ngồi ngắm hoa."
+  },
+  "verse_bloom_2": {
+    "message": "Vườn nay nở kín lối về,\nmỗi bông là một câu thề giữ xong."
+  },
+  "verse_blocked_1": {
+    "message": "Trang kia để gió trông giùm,\nmình về chăm nốt một chùm hoa thơm."
+  },
+  "verse_blocked_2": {
+    "message": "Lướt thêm một chút rồi thôi,\nmột chút ấy đã cuốn trôi cả chiều."
   }
 }

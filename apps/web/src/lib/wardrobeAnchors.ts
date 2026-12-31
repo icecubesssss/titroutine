@@ -75,7 +75,7 @@ export const HEAD_ANCHORS: Record<CharacterId, Partial<Record<CharacterAction, H
   },
   lionboy: {
     idle: [[282, 74, 0.97, "front"], [282, 75, 0.97, "front"], [282, 77, 0.97, "front"], [282, 80, 0.97, "front"], [282, 83, 0.97, "front"], [282, 84, 0.97, "front"], [282, 83, 0.97, "front"], [282, 80, 0.97, "front"], [282, 77, 0.97, "front"], [282, 75, 0.97, "front"]],
-    working: [[282, 74, 0.97, "front"], [282, 76, 0.97, "front"], [282, 77, 0.97, "front"], [282, 76, 0.97, "front"], [282, 74, 0.97, "front"], [282, 76, 0.97, "front"], [282, 77, 0.97, "front"], [282, 77, 0.97, "front"], [282, 76, 0.97, "front"], [282, 74, 0.97, "front"]],
+    working: [[282, 92, 0.963, "front"], [282, 94, 0.963, "front"], [282, 96, 0.963, "front"], [282, 94, 0.963, "front"], [282, 92, 0.963, "front"], [282, 94, 0.963, "front"], [282, 96, 0.963, "front"], [282, 96, 0.963, "front"], [282, 94, 0.963, "front"], [282, 92, 0.963, "front"]],
     wave: [[282, 74, 0.97, "front"], [282, 74, 0.97, "front"]],
   },
 };

@@ -333,7 +333,8 @@
     "guides": "Hướng dẫn sử dụng",
     "guidesSub": "Cách dùng từng tính năng",
     "navSection": "Mục hiển thị",
-    "navHint": "Chọn những gì hiện ở thanh bên trái (máy tính) và trong “Thêm” (điện thoại). Ẩn đi không làm mất dữ liệu."
+    "navHint": "Chọn những gì hiện ở thanh bên trái (máy tính) và trong “Thêm” (điện thoại). Ẩn đi không làm mất dữ liệu.",
+    "taskList": "Danh sách"
   },
   "Rooms": {
     "neighbors": "Hàng xóm"
@@ -775,7 +776,7 @@
         "purpose": "Việc làm một lần, có thể kèm hạn chót.",
         "s1": "Bấm “Thêm việc”, đặt tên, độ ưu tiên, hạn chót và số phút cần tập trung.",
         "s2": "Việc chia thành Chưa làm, Đang làm, Đã xong. Bấm ▶ để bắt đầu, ✓ khi xong, ↩ để đưa về Chưa làm. Lỡ tay thì bấm nút xanh ở Đã xong.",
-        "s3": "Trên điện thoại, bấm ▶ là vào thẳng màn hình tập trung. Trên máy tính, bấm 🎧 ở việc đang làm, hoặc kéo thả thẻ giữa các cột.",
+        "s3": "Trên điện thoại, bấm ▶ là vào thẳng màn hình tập trung. Trên máy tính, bấm 🎧 ở việc đang làm, hoặc kéo thả thẻ giữa các cột. Máy tính còn có kiểu xem Danh sách, hiện đủ chi tiết từng việc.",
         "s4": "Xong một việc, bạn nhận 🎯 bằng số phút tập trung đã đặt, dùng để mở khoá đồ trong cửa hàng.",
         "tip": "Hoàn thành sau hạn chót bị trừ 5% thân thiết. Không kịp thì dời hạn trước."
       },
@@ -1465,7 +1466,8 @@
     "errorSubtask": "Lỗi cập nhật subtask: {error}",
     "errorCreate": "Lỗi tạo công việc: {error}",
     "errorUpdate": "Lỗi cập nhật chi tiết: {error}",
-    "errorDelete": "Lỗi xóa công việc: {error}"
+    "errorDelete": "Lỗi xóa công việc: {error}",
+    "viewList": "Danh sách"
   },
   "TaskCalendar": {
     "weekday": {

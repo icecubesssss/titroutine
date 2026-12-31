@@ -528,9 +528,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <label className="text-xs font-bold text-gray-500 mb-2 block">
                 {t("defaultTaskView")}
               </label>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 {[
                   { code: "kanban", label: t("taskKanban"), emoji: "📋" },
+                  { code: "list", label: t("taskList"), emoji: "✅" },
                   { code: "week", label: t("taskCalendar"), emoji: "📅" },
                   { code: "month", label: t("taskMonth"), emoji: "🗓️" },
                 ].map((item) => {
@@ -543,7 +544,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <button
                       key={item.code}
                       type="button"
-                      onClick={() => handleUpdatePref({ taskView: item.code as "kanban" | "week" | "month" })}
+                      onClick={() => handleUpdatePref({ taskView: item.code as "kanban" | "list" | "week" | "month" })}
                       className={`p-3 rounded-2xl border-2 flex flex-col items-center justify-center gap-1 font-bold transition-all ${
                         isActive
                           ? "border-theme-accent bg-theme-accent-light text-theme-accent"

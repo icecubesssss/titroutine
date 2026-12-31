@@ -24,7 +24,7 @@ export function PageHeader({
 }) {
   return (
     <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-      <div className="flex min-w-0 flex-1 items-center gap-3">
+      <div className="flex min-w-0 grow basis-64 items-center gap-3">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-theme-accent-light text-theme-accent" aria-hidden>
           <Icon className="h-6 w-6" />
         </span>

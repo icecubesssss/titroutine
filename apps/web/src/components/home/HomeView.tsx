@@ -215,6 +215,7 @@ export function HomeView({
       }
       if (
         parsed.taskView === "kanban" ||
+        parsed.taskView === "list" ||
         parsed.taskView === "calendar" ||
         parsed.taskView === "week" ||
         parsed.taskView === "month"
@@ -438,8 +439,9 @@ export function HomeView({
     if (initialOpen === "shop" || initialOpen === "settings" || initialOpen === "neighbor") {
       setActiveOverlay(initialOpen);
     }
-    if (initialTab === "tasks") {
-      selectTab("tasks");
+    if (initialOpen === "more") setIsMenuOpen(true);
+    if (initialTab === "tasks" || initialTab === "habits") {
+      selectTab(initialTab);
       setIsMobilePanelOpen(true);
     }
     if (initialOpen || initialTab) window.history.replaceState(null, "", window.location.pathname);

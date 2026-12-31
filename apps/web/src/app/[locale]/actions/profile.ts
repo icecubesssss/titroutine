@@ -134,7 +134,7 @@ export async function updateUserPreferencesAction(
   newPreferences: Partial<{
     activeTab: "habits" | "tasks";
     calendarView: "week" | "month" | "year";
-    taskView: "kanban" | "calendar" | "week" | "month";
+    taskView: "kanban" | "list" | "calendar" | "week" | "month";
     claimedFreezeMilestones: number[];
     nav: NavChoice;
   }>
@@ -163,6 +163,7 @@ export async function updateUserPreferencesAction(
   }
   if (
     newPreferences.taskView === "kanban" ||
+    newPreferences.taskView === "list" ||
     newPreferences.taskView === "calendar" ||
     newPreferences.taskView === "week" ||
     newPreferences.taskView === "month"

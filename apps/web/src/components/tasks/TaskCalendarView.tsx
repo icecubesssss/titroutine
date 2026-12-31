@@ -44,7 +44,7 @@ import {
 } from "date-fns";
 import type { Task } from "@/lib/types";
 import { ModalShell } from "@/components/ui/ModalShell";
-import { dayMonth } from "./MobileTaskList";
+import { dayMonth } from "./TaskList";
 
 interface Subtask {
   id: string;

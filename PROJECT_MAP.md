@@ -20,7 +20,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 | `health_goals` | app/[locale]/actions/health.ts, lib/health_server.ts |
 | `inventory` | app/[locale]/actions/memories.ts, app/[locale]/actions/shop.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/wardrobe.ts, lib/data.ts, lib/meditation.ts |
 | `meditation_sessions` | app/[locale]/actions/meditation.ts, lib/meditation.ts, lib/streak_server.ts |
-| `profiles` | app/[locale]/actions/badges.ts, app/[locale]/actions/character.ts, app/[locale]/actions/feedback.ts, app/[locale]/actions/goals.ts, app/[locale]/actions/guides.ts, app/[locale]/actions/habits.ts, app/[locale]/actions/health.ts, app/[locale]/actions/meditation.ts, app/[locale]/actions/profile.ts, app/[locale]/actions/shop.ts, app/[locale]/actions/social.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/sos.ts, app/[locale]/actions/streak.ts, app/[locale]/actions/tasks.ts, app/[locale]/actions/visits.ts, app/[locale]/actions/wardrobe.ts, app/api/sos/reminder/route.ts, lib/analytics.ts, lib/data.ts, lib/goals_server.ts, lib/health_server.ts, lib/meditation.ts, lib/push_server.ts, lib/sos_server.ts, lib/streak_server.ts |
+| `profiles` | app/[locale]/(pages)/layout.tsx, app/[locale]/actions/badges.ts, app/[locale]/actions/character.ts, app/[locale]/actions/feedback.ts, app/[locale]/actions/goals.ts, app/[locale]/actions/guides.ts, app/[locale]/actions/habits.ts, app/[locale]/actions/health.ts, app/[locale]/actions/meditation.ts, app/[locale]/actions/profile.ts, app/[locale]/actions/shop.ts, app/[locale]/actions/social.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/sos.ts, app/[locale]/actions/streak.ts, app/[locale]/actions/tasks.ts, app/[locale]/actions/visits.ts, app/[locale]/actions/wardrobe.ts, app/api/sos/reminder/route.ts, lib/analytics.ts, lib/data.ts, lib/goals_server.ts, lib/health_server.ts, lib/meditation.ts, lib/push_server.ts, lib/sos_server.ts, lib/streak_server.ts |
 | `push_sent` | lib/push_server.ts |
 | `push_settings` | app/[locale]/actions/push.ts, lib/push_server.ts |
 | `push_subscriptions` | app/[locale]/actions/push.ts, lib/push_server.ts |
@@ -34,6 +34,36 @@ Paths are relative to `apps/web/src`; the number is the line count.
 | `vision_images` | app/[locale]/actions/vision.ts, lib/goals_server.ts |
 | `visit_sessions` | app/[locale]/actions/visits.ts, lib/data.ts |
 | `weight_logs` | app/[locale]/actions/health.ts, lib/health_server.ts, lib/streak_server.ts |
+
+## app/[locale]/(pages)/chibi
+
+**page.tsx** (7)
+- `ChibiPage()`: Auth is enforced by middleware; the studio itself keeps no server data.
+
+## app/[locale]/(pages)/goals
+
+**page.tsx** (24)
+- `GoalsPage()`
+
+## app/[locale]/(pages)/health
+
+**page.tsx** (17)
+- `HealthPage()`
+
+## app/[locale]/(pages)
+
+**layout.tsx** (15)
+- `PagesLayout()`: Every feature page gets the left bar (computer) or the bottom bar (phone).
+
+## app/[locale]/(pages)/meditation
+
+**page.tsx** (17)
+- `MeditationPage()`
+
+## app/[locale]/(pages)/sos
+
+**page.tsx** (19)
+- `SosPage()`
 
 ## app/[locale]/[...rest]
 
@@ -104,7 +134,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 **memories.ts** (36)
 - `claimKeepsakeAction()`
 
-**profile.ts** (212)
+**profile.ts** (213)
 - `updateTimezoneAction()`: Persist the user's real IANA timezone so "today" and streaks are computed in their local day rather than UTC.
 - `setVacationModeAction()`: Bật/tắt Chế độ đi nghỉ: những ngày trong kỳ nghỉ không làm đứt chuỗi.
 - `acknowledgeWhatsNewAction()`: Remember that the user closed the "what's new" popup for this version.
@@ -113,12 +143,12 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `updateUserPreferencesAction()`: Update user preferences (active tab, calendar view, task view, freeze milestones).
 - `updateUsernameAction()`: Update the user's display username.
 
-**push.ts** (66)
+**push.ts** (68)
 - `getPushSettingsAction()`: `publicKey` is null while the server has no push keys or migration 25 is missing.
 - `savePushSettingsAction()`
 - `registerPushAction()`: Remember this browser.
 - `removePushAction()`
-- `sendTestPushAction()`
+- `sendTestPushAction()`: Only to the browser that asks, so "sent" is about this device and not another one.
 
 **shop.ts** (76)
 - `buyFocusUnlockAction()`: Unlocks a Focus Shop item (Pomodoro theme or Ambient sound pack) using Focus Tokens.
@@ -174,27 +204,10 @@ Paths are relative to `apps/web/src`; the number is the line count.
 **page.tsx** (165)
 - `AnalyticsPage()`
 
-## app/[locale]/chibi
-
-**page.tsx** (7)
-- `ChibiPage()`: Auth is enforced by middleware; the studio itself keeps no server data.
-
 ## app/[locale]
 
 **error.tsx** (33)
 - `Error()`: Error boundary for every page under [locale]: a friendly message instead of Next's raw error screen, with a retry that re-renders the segment.
-
-## app/[locale]/goals
-
-**page.tsx** (24)
-- `GoalsPage()`
-
-## app/[locale]/health
-
-**page.tsx** (17)
-- `HealthPage()`
-
-## app/[locale]
 
 **layout.tsx** (64)
 - `metadata`
@@ -214,11 +227,6 @@ Paths are relative to `apps/web/src`; the number is the line count.
 **page.tsx** (132)
 - `LoginPage()`
 
-## app/[locale]/meditation
-
-**page.tsx** (17)
-- `MeditationPage()`
-
 ## app/[locale]
 
 **not-found.tsx** (24)
@@ -226,11 +234,6 @@ Paths are relative to `apps/web/src`; the number is the line count.
 
 **page.tsx** (21)
 - `Home()`
-
-## app/[locale]/sos
-
-**page.tsx** (19)
-- `SosPage()`
 
 ## app/api/chibi/generate
 
@@ -384,7 +387,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 
 ## components/home
 
-**BottomNav.tsx** (64)
+**BottomNav.tsx** (65)
 - `BottomNav()`: Phone navigation: the three places used every day, and "More" for the rest (see MoreSheet).
 - types: `PhoneScreen`
 
@@ -409,7 +412,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 **HabitsPanel.tsx** (726)
 - `HabitsPanel()`: Bottom half of the home screen (scrolls internally).
 
-**HomeView.tsx** (1323)
+**HomeView.tsx** (1325)
 - `HomeView()`
 
 **MonthOverviewCalendar.tsx** (266)
@@ -425,7 +428,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 **RoomBadge.tsx** (116)
 - `RoomBadge`: One purchased streak badge hanging in the room.
 
-**SettingsModal.tsx** (697)
+**SettingsModal.tsx** (698)
 - `SettingsModal`
 
 **ShopModal.tsx** (654)
@@ -489,7 +492,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 **PushNudge.tsx** (66)
 - `PushNudge()`: Offers notifications to a device that doesn't have them yet; it comes back a day after being closed, until they are on.
 
-**PushSettings.tsx** (186)
+**PushSettings.tsx** (187)
 - `PushSettings()`: Notifications part of the settings: this device on or off, and what to be told about.
 
 **PushSetupHelp.tsx** (126)
@@ -504,6 +507,9 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `MinimalCozyRoom`
 
 ## components/shell
+
+**AppShell.tsx** (49)
+- `AppShell()`: Frame of every page except the home screen, which draws its own: navigation around a full-height area.
 
 **Page.tsx** (40)
 - `Page()`: Body of every page except the home screen: it scrolls inside the shell, clear of the bottom bar.
@@ -560,15 +566,10 @@ Paths are relative to `apps/web/src`; the number is the line count.
 
 ## components/tasks
 
-**MobileTaskList.tsx** (203)
-- `goalLabelKey()`: `TaskGoals` key of the label for a step of a yearly goal, or null for other tasks.
-- `MobileTaskList()`: The phone version of the task board: its three columns as tabs.
-- `dayMonth()`: Day and month of a YYYY-MM-DD date, in the page's language: 31/12, Dec 31, 12/31.
-
 **NeighborTaskCard.tsx** (172)
 - `NeighborTaskCard`
 
-**TaskBoard.tsx** (867)
+**TaskBoard.tsx** (881)
 - `TaskBoard`
 
 **TaskCalendarView.tsx** (1281)
@@ -576,6 +577,11 @@ Paths are relative to `apps/web/src`; the number is the line count.
 
 **TaskDrawer.tsx** (523)
 - `TaskDrawer`
+
+**TaskList.tsx** (254)
+- `goalLabelKey()`: `TaskGoals` key of the label for a step of a yearly goal, or null for other tasks.
+- `TaskList()`: The task board as a list, for phones and as a view on a computer: its three columns as tabs.
+- `dayMonth()`: Day and month of a YYYY-MM-DD date, in the page's language: 31/12, Dec 31, 12/31.
 
 ## components/ui
 
@@ -808,7 +814,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `getPomodoroTheme()`
 - types: `PomodoroThemeId`, `PomodoroTheme`
 
-**push_client.ts** (106): Browser side of push notifications: this device's subscription and permission.
+**push_client.ts** (135): Browser side of push notifications: this device's subscription and permission.
 - `pushSupport()`
 - `detectPlatform()`
 - `isHomeScreenApp`
@@ -816,17 +822,18 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `currentSubscription()`: Without waiting for a service worker that may never come (`serviceWorker.ready` would).
 - `enablePush()`: Must be called from a click: browsers only then show the permission question.
 - `disablePush()`
+- `testPush()`: Sends a test to this browser and waits for the service worker to say it was shown.
 - `syncPush()`: Once per tab and language: keeps the server's copy of this device right.
 - `isFocusNotifyOn()`
 - `setFocusNotify()`
 - `notifyFocusEnd()`: The focus timer ended while the user is looking elsewhere.
 - types: `PushSupport`, `Platform`
 
-**push_server.ts** (228)
+**push_server.ts** (229)
 - `pushConfig()`: Keys of `npm run push:keys`, or null while they are not set.
 - `pushAdmin()`: Bypasses row level security: never hand it a user id the caller has not verified.
 - `toSettings()`
-- `sendPush()`: Sends to every browser of the user, each in its own language.
+- `sendPush()`: Sends to every browser of the user (or only `endpoint`), each in its own language.
 - `notifyNeighbour()`: Tells a neighbour what `actorId` just did.
 - `runReminders()`: One run of the schedule: everyone with a registered browser.
 

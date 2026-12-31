@@ -2,7 +2,7 @@
 
 import React, { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import { DndContext, DragEndEvent, useSensor, useSensors, PointerSensor, TouchSensor, useDroppable, useDraggable } from "@dnd-kit/core";
-import { Plus, Play, Check, Undo2, User, Clock, Calendar, Edit2, X, CalendarDays, LayoutGrid, Headphones } from "lucide-react";
+import { Plus, Play, Check, Undo2, User, Clock, Calendar, Edit2, X, CalendarDays, LayoutGrid, ListChecks, Headphones } from "lucide-react";
 import { format, parseISO, addDays } from "date-fns";
 import type { Task } from "@/lib/types";
 import { GuideButton } from "@/components/guide/GuideButton";
@@ -12,7 +12,7 @@ import { useSound } from "@/hooks/useSound";
 import { useIsPhone } from "@/hooks/useIsPhone";
 import { TaskDrawer } from "./TaskDrawer";
 import { TaskCalendarView } from "./TaskCalendarView";
-import { dayMonth, goalLabelKey, MobileTaskList } from "./MobileTaskList";
+import { dayMonth, goalLabelKey, TaskList } from "./TaskList";
 
 // ── Toast ────────────────────────────────────────────────────────────────────
 interface ToastData {
@@ -44,11 +44,11 @@ const Toast: React.FC<{ toast: ToastData; onDismiss: (id: number) => void }> = (
 };
 
 // ── TaskBoard ────────────────────────────────────────────────────────────────
-type TaskViewMode = "kanban" | "week" | "month";
+type TaskViewMode = "kanban" | "list" | "week" | "month";
 
-function normalizeTaskView(view?: "kanban" | "calendar" | "week" | "month"): TaskViewMode {
+function normalizeTaskView(view?: "kanban" | "list" | "calendar" | "week" | "month"): TaskViewMode {
   if (view === "calendar" || view === "week") return "week";
-  if (view === "month") return "month";
+  if (view === "month" || view === "list") return view;
   return "kanban";
 }
 
@@ -66,7 +66,7 @@ interface TaskBoardProps {
   autoGuide?: boolean;
   /** Phones: a plain list instead of the board and its view switches. */
   asList?: boolean;
-  defaultTaskView?: "kanban" | "calendar" | "week" | "month";
+  defaultTaskView?: "kanban" | "list" | "calendar" | "week" | "month";
   onTaskViewChange?: (mode: TaskViewMode) => void;
   onSelectDate?: (dateStr: string) => void;
   onOpenPomodoro: (task: Task) => void;
@@ -335,6 +335,17 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
             </button>
             <button
               type="button"
+              onClick={() => changeViewMode("list")}
+              className={`px-3 py-1 rounded-full text-xs font-bold transition-all flex items-center gap-1 whitespace-nowrap ${
+                viewMode === "list"
+                  ? "bg-white text-stone-800 shadow-xs"
+                  : "text-stone-500 hover:text-stone-700"
+              }`}
+            >
+              <ListChecks size={13} /> {tr("viewList")}
+            </button>
+            <button
+              type="button"
               onClick={() => changeViewMode("week")}
               className={`px-3 py-1 rounded-full text-xs font-bold transition-all flex items-center gap-1 whitespace-nowrap ${
                 viewMode === "week"
@@ -399,8 +410,9 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
         </div>
       </div>}
 
-      {asList ? (
-        <MobileTaskList
+      {asList || viewMode === "list" ? (
+        <TaskList
+          isDetailed={!asList}
           tasks={optimisticTasks}
           today={todayStr}
           onAdd={() => {
@@ -414,7 +426,9 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
             setIsDrawerOpen(true);
           }}
           onMove={(task, status) => moveTask(task.id, status)}
-          onFocus={startFocusTask}
+          onUpdateNotes={updateTaskNotes}
+          // A computer only moves the task: the focus screen is for phones.
+          onStart={(task) => (isPhone ? startFocusTask(task) : moveTask(task.id, "in_progress"))}
         />
       ) : viewMode !== "kanban" ? (
         <TaskCalendarView

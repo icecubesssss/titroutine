@@ -9,16 +9,26 @@ import type { Task } from "@/lib/types";
 
 /** How many finished tasks are listed at most. */
 const DONE_LIMIT = 20;
+const PRIORITY_STYLES = {
+  low: "bg-blue-50 text-blue-700",
+  medium: "bg-orange-50 text-orange-700",
+  high: "bg-red-50 text-red-700",
+};
 
-function subtaskProgress(notes: string | null): string | null {
-  if (!notes) return null;
+interface Subtask {
+  id: string;
+  text: string;
+  completed: boolean;
+}
+
+/** `notes` holds either a list of subtasks (JSON) or plain text written long ago. */
+function parseNotes(notes: string | null): { steps: Subtask[]; text: string | null } {
+  if (!notes) return { steps: [], text: null };
   try {
     const items = JSON.parse(notes);
-    if (!Array.isArray(items) || items.length === 0) return null;
-    return `${items.filter((s) => s.completed).length}/${items.length}`;
-  } catch {
-    return null;
-  }
+    if (Array.isArray(items)) return { steps: items, text: null };
+  } catch {}
+  return { steps: [], text: notes };
 }
 
 /**
@@ -35,29 +45,35 @@ export function goalLabelKey(task: Task, today: string) {
 }
 
 /**
- * The phone version of the task board: its three columns as tabs. Pending: ▶ starts a
- * task and opens the focus screen. In progress: ✓ finishes it, ↩ puts it back. Done: the
+ * The task board as a list, for phones and as a view on a computer: its three columns as tabs. Pending: ▶ starts a
+ * task (on a phone it also opens the focus screen). In progress: ✓ finishes it, ↩ puts it back. Done: the
  * green ✓ puts it back to pending.
  */
-export function MobileTaskList({
+export function TaskList({
+  isDetailed = false,
   tasks,
   today,
   onAdd,
   onEdit,
   onMove,
-  onFocus,
+  onStart,
+  onUpdateNotes,
 }: {
+  /** Computer: every row also shows its subtasks, priority, focus time and who does it. */
+  isDetailed?: boolean;
   tasks: Task[];
   today: string;
   onAdd: () => void;
   onEdit: (task: Task) => void;
   onMove: (task: Task, status: Task["status"]) => void;
-  /** Moves the task to in progress and opens the focus screen. */
-  onFocus: (task: Task) => void;
+  /** ▶ on a pending task. */
+  onStart: (task: Task) => void;
+  onUpdateNotes: (taskId: string, notesJson: string) => void;
 }) {
   const t = useTranslations("TaskList");
   const locale = useLocale();
   const tGoals = useTranslations("TaskGoals");
+  const tTasks = useTranslations("Tasks");
   const [tab, setTab] = useState<Task["status"]>("todo");
   const due = (task: Task) => task.deadline?.slice(0, 10) ?? null;
   const byDue = (status: Task["status"]) =>
@@ -84,16 +100,18 @@ export function MobileTaskList({
     const isDone = task.status === "done";
     const day = due(task);
     const isLate = !isDone && day !== null && day < today;
-    const steps = subtaskProgress(task.notes);
+    const { steps, text } = parseNotes(task.notes);
+    const progress = steps.length > 0 && `${steps.filter((s) => s.completed).length}/${steps.length}`;
     const goalLabel = goalLabelKey(task, today);
     const details = [
       goalLabel && tGoals(goalLabel),
       !isDone && day && (isLate ? t("late", { date: dayMonth(day, locale) }) : day === today ? t("dueToday") : t("due", { date: dayMonth(day, locale) })),
-      !isDone && task.priority === "high" && t("urgent"),
-      steps && t("steps", { progress: steps }),
+      !isDetailed && !isDone && task.priority === "high" && t("urgent"),
+      progress && t("steps", { progress }),
     ].filter(Boolean);
     return (
-      <li key={task.id} className="flex items-center rounded-2xl border border-theme-card-border bg-theme-card-bg pr-1">
+      <li key={task.id} className="rounded-2xl border border-theme-card-border bg-theme-card-bg">
+        <div className="flex items-center pr-1">
         {task.status !== "todo" && (
           <button
             type="button"
@@ -135,7 +153,7 @@ export function MobileTaskList({
             type="button"
             onClick={() => {
               setTab("in_progress");
-              onFocus(task);
+              onStart(task);
             }}
             aria-label={t("start", { title: task.title })}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-theme-accent"
@@ -143,19 +161,52 @@ export function MobileTaskList({
             <Play className="h-5 w-5" />
           </button>
         )}
+        </div>
+        {isDetailed && (
+          <div className={`space-y-2.5 pb-3.5 pr-4 ${task.status === "todo" ? "pl-4" : "pl-14"}`}>
+            <div className="flex flex-wrap gap-1.5 text-xs font-bold">
+              <span className={`rounded-lg px-2 py-1 ${PRIORITY_STYLES[task.priority]}`}>{tTasks(`priority.${task.priority}`)}</span>
+              <span className="rounded-lg bg-stone-100 px-2 py-1 text-stone-600">⏱ {tTasks("minutes", { count: task.focusDuration })}</span>
+              <span className="rounded-lg bg-stone-100 px-2 py-1 text-stone-600">{tTasks(task.assigneeType === "self" ? "self" : "pet")}</span>
+            </div>
+            {text && <p className="whitespace-pre-wrap break-words text-sm text-theme-text/75">{text}</p>}
+            {steps.length > 0 && (
+              <ul className="grid gap-x-6 lg:grid-cols-2">
+                {steps.map((step) => (
+                  <li key={step.id}>
+                    <label className="flex min-h-8 cursor-pointer items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={step.completed}
+                        onChange={() =>
+                          onUpdateNotes(task.id, JSON.stringify(steps.map((s) => (s.id === step.id ? { ...s, completed: !s.completed } : s))))
+                        }
+                        className="h-4 w-4 shrink-0 accent-green-600"
+                      />
+                      <span className={`min-w-0 break-words ${step.completed ? "text-theme-text/65 line-through" : ""}`}>{step.text}</span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
       </li>
     );
   };
 
   return (
     <div className="space-y-6">
-      <button
-        type="button"
-        onClick={onAdd}
-        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-theme-accent text-sm font-bold text-white active:scale-[0.99]"
-      >
-        <Plus className="h-5 w-5" aria-hidden /> {t("add")}
-      </button>
+      {/* The computer's header has its own button. */}
+      {!isDetailed && (
+        <button
+          type="button"
+          onClick={onAdd}
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-theme-accent text-sm font-bold text-white active:scale-[0.99]"
+        >
+          <Plus className="h-5 w-5" aria-hidden /> {t("add")}
+        </button>
+      )}
 
       <div role="tablist" aria-label={t("status")} className="flex rounded-2xl bg-theme-accent-light p-1">
         {tabs.map(({ key, items }) => (

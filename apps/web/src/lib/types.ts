@@ -83,7 +83,7 @@ export interface ProfileSummary {
 export interface UserPreferences {
   activeTab?: "habits" | "tasks";
   calendarView?: "week" | "month" | "year";
-  taskView?: "kanban" | "calendar" | "week" | "month";
+  taskView?: "kanban" | "list" | "calendar" | "week" | "month";
   claimedFreezeMilestones?: number[];
   /** Features shown in the navigation (lib/nav.ts). */
   nav?: NavChoice;

@@ -16,7 +16,8 @@ export function BottomNav({
   onSelect,
   onMore,
 }: {
-  screen: PhoneScreen;
+  /** Left out on pages that are not one of these. */
+  screen?: PhoneScreen;
   isMoreOpen: boolean;
   /** Something new behind "More" (a badge that can be bought). */
   hasNews: boolean;

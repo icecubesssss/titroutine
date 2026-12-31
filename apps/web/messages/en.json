@@ -333,7 +333,8 @@
     "guides": "How to use Titroutine",
     "guidesSub": "A short guide to every feature",
     "navSection": "Features to show",
-    "navHint": "Choose what shows in the left bar (computer) and under “More” (phone). Hiding a feature keeps its data."
+    "navHint": "Choose what shows in the left bar (computer) and under “More” (phone). Hiding a feature keeps its data.",
+    "taskList": "List"
   },
   "Rooms": {
     "neighbors": "Neighbours"
@@ -775,7 +776,7 @@
         "purpose": "One-off things to do, with a deadline if you need one.",
         "s1": "Add a task with a name, priority, deadline and the minutes of focus it needs.",
         "s2": "Tasks are split into Pending, In progress and Done. Tap ▶ to start, ✓ when finished, ↩ to move back to Pending. Changed your mind? Tap the green button on a done task.",
-        "s3": "On a phone, ▶ opens the focus screen right away. On a computer, click 🎧 on a task in progress, or drag cards between columns.",
+        "s3": "On a phone, ▶ opens the focus screen right away. On a computer, click 🎧 on a task in progress, or drag cards between columns. A computer also has a List view with every detail of each task.",
         "s4": "A finished task earns 🎯 equal to its focus minutes. Use them to unlock items in the shop.",
         "tip": "Finishing after the deadline costs 5% affection. If you can't make it, move the deadline first."
       },
@@ -1465,7 +1466,8 @@
     "errorSubtask": "Couldn’t update the subtask: {error}",
     "errorCreate": "Couldn’t create the task: {error}",
     "errorUpdate": "Couldn’t save the changes: {error}",
-    "errorDelete": "Couldn’t delete the task: {error}"
+    "errorDelete": "Couldn’t delete the task: {error}",
+    "viewList": "List"
   },
   "TaskCalendar": {
     "weekday": {

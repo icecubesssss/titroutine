@@ -90,10 +90,11 @@ cd apps/web && npm test           # streak rules (tests/*.test.ts, plain node)
 | Route | File |
 |---|---|
 | Home (server component → HomeView) | `apps/web/src/app/[locale]/page.tsx` |
-| Yearly goals + vision board (`?year=`, `?user=` for a neighbour) | `apps/web/src/app/[locale]/goals/page.tsx` |
+| Yearly goals + vision board (`?year=`, `?user=` for a neighbour) | `apps/web/src/app/[locale]/(pages)/goals/page.tsx` |
 | Login | `apps/web/src/app/[locale]/login/page.tsx` |
 | Analytics | `apps/web/src/app/[locale]/analytics/page.tsx` |
-| Meditation / Health / SOS / Chibi | `apps/web/src/app/[locale]/{meditation,health,sos,chibi}/page.tsx` |
+| Meditation / Health / SOS / Chibi | `apps/web/src/app/[locale]/(pages)/{meditation,health,sos,chibi}/page.tsx` |
+| Frame of those pages and goals (left bar, phone bottom bar, toaster) | `apps/web/src/app/[locale]/(pages)/layout.tsx` → `components/shell/AppShell.tsx`; each page scrolls in `shell/Page.tsx` |
 | Email report API | `apps/web/src/app/api/send-report/route.ts` |
 | Layout (locale wrapper) | `apps/web/src/app/[locale]/layout.tsx` |
 | Middleware (auth + locale) | `apps/web/src/middleware.ts` |
@@ -133,7 +134,7 @@ modal routing) and renders the companion's room inline.
 | Component | File | Purpose |
 |---|---|---|
 | TaskBoard | `components/tasks/TaskBoard.tsx` | Kanban board (todo/in_progress/done) with drag-and-drop |
-| MobileTaskList | `components/tasks/MobileTaskList.tsx` | Phone view of the tasks: Pending / In progress / Done tabs; ▶ starts + opens the focus screen, ✓ finishes, ↩ or the green ✓ goes back to pending |
+| TaskList | `components/tasks/TaskList.tsx` | Phone view of the tasks, and the "List" view on a computer (`isDetailed`, never opens the focus screen): Pending / In progress / Done tabs; ▶ starts, ✓ finishes, ↩ or the green ✓ goes back to pending |
 | TaskDrawer | `components/tasks/TaskDrawer.tsx` | Create/edit task form (modal) |
 
 #### Other modules
@@ -324,6 +325,7 @@ Generated/binary, never relevant: `node_modules/`, `apps/web/.next/`,
 
 ## Known gotchas
 
+- **The computer and phone layouts are separate versions.** A change asked for one must not alter the other. Check both widths (and that the page scrolls and can be left) before deploying.
 - **Anything fixed to the bottom needs `env(safe-area-inset-bottom)`** (e.g. `bottom-[calc(6rem+env(safe-area-inset-bottom))]`),
   or it sits under the iPhone/iPad home indicator. The layout sets `viewportFit: "cover"`, so the value is real.
 

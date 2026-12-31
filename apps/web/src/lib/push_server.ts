@@ -58,11 +58,12 @@ export function toSettings(row: Record<string, unknown> | null | undefined): Pus
   };
 }
 
-/** Sends to every browser of the user, each in its own language. Returns how many took it. */
-export async function sendPush(admin: SupabaseClient, userId: string, build: (t: Translate) => PushMessage): Promise<number> {
+/** Sends to every browser of the user (or only `endpoint`), each in its own language. Returns how many took it. */
+export async function sendPush(admin: SupabaseClient, userId: string, build: (t: Translate) => PushMessage, endpoint?: string): Promise<number> {
   const config = pushConfig();
   if (!config) return 0;
-  const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth, locale").eq("user_id", userId);
+  const query = admin.from("push_subscriptions").select("id, endpoint, p256dh, auth, locale").eq("user_id", userId);
+  const { data: subs } = await (endpoint ? query.eq("endpoint", endpoint) : query);
   const results = await Promise.all(
     (subs ?? []).map(async (sub) => {
       try {

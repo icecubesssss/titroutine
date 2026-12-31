@@ -55,11 +55,13 @@ export async function removePushAction(endpoint: string): Promise<ActionResult> 
   return error ? { error: error.message } : {};
 }
 
-export async function sendTestPushAction(): Promise<ActionResult> {
+/** Only to the browser that asks, so "sent" is about this device and not another one. */
+export async function sendTestPushAction(endpoint: string): Promise<ActionResult> {
   const { userId } = await getUserId();
   if (!userId) return { error: "unauthorized" };
+  if (!isPushEndpoint(endpoint)) return { error: "invalid_subscription" };
   const admin = pushAdmin();
   if (!admin) return { error: "not_configured" };
-  const sent = await sendPush(admin, userId, (t) => ({ title: t("testTitle"), body: t("testBody"), path: "", tag: "titroutine-test" }));
+  const sent = await sendPush(admin, userId, (t) => ({ title: t("testTitle"), body: t("testBody"), path: "", tag: "titroutine-test" }), endpoint);
   return sent > 0 ? {} : { error: "not_sent" };
 }

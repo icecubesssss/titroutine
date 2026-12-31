@@ -1197,7 +1197,6 @@
     "neighbours": "Neighbours",
     "focus": "Focus time is over",
     "test": "Send a test notification",
-    "testSent": "Sent. It will show up in a moment.",
     "error": "That didn't work, please try again.",
     "state": {
       "loading": "Checking…",
@@ -1302,7 +1301,10 @@
       }
     },
     "openTitle": "{count, plural, one {# task} other {# tasks}} still to do",
-    "otherTasks": "{count, plural, one {# other task} other {# other tasks}} to do"
+    "otherTasks": "{count, plural, one {# other task} other {# other tasks}} to do",
+    "testSending": "Sending, waiting for this device…",
+    "testShown": "This device received it. If nothing popped up, the system is blocking it. Mac: System Settings → Notifications → this browser → allow notifications and choose a banner style, then turn off Focus. Windows: Settings → System → Notifications.",
+    "testNotReceived": "Sent, but this device got nothing within 15 seconds. Turn notifications on this device off and on, restart the browser and try again."
   },
   "Focus": {
     "defaultPlaylist": "YouTube playlist",

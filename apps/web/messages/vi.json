@@ -1197,7 +1197,6 @@
     "neighbours": "Hàng xóm tương tác",
     "focus": "Hết giờ tập trung",
     "test": "Gửi thử một thông báo",
-    "testSent": "Đã gửi. Thông báo sẽ hiện trong giây lát.",
     "error": "Chưa làm được, bạn thử lại nhé.",
     "state": {
       "loading": "Đang kiểm tra…",
@@ -1302,7 +1301,10 @@
       }
     },
     "openTitle": "Còn {count} việc chưa làm",
-    "otherTasks": "{count} việc khác chưa làm"
+    "otherTasks": "{count} việc khác chưa làm",
+    "testSending": "Đang gửi, chờ máy này nhận…",
+    "testShown": "Máy này đã nhận được thông báo. Nếu không thấy gì hiện lên, hệ điều hành đang chặn. Mac: Cài đặt hệ thống → Thông báo → chọn trình duyệt này → bật Cho phép thông báo và chọn kiểu hiện, rồi tắt chế độ Tập trung. Windows: Settings → System → Notifications.",
+    "testNotReceived": "Đã gửi nhưng máy này chưa nhận được sau 15 giây. Hãy tắt rồi bật lại “Thông báo trên máy này”, mở lại trình duyệt và thử lần nữa."
   },
   "Focus": {
     "defaultPlaylist": "Playlist YouTube",

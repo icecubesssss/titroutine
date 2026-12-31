@@ -1197,7 +1197,6 @@
     "neighbours": "邻居互动",
     "focus": "专注时间结束",
     "test": "发送测试通知",
-    "testSent": "已发送，稍后会显示。",
     "error": "操作未成功，请重试。",
     "state": {
       "loading": "正在检查…",
@@ -1302,7 +1301,10 @@
       }
     },
     "openTitle": "还有 {count} 个任务未完成",
-    "otherTasks": "另有 {count} 个任务未完成"
+    "otherTasks": "另有 {count} 个任务未完成",
+    "testSending": "正在发送，等待此设备接收…",
+    "testShown": "此设备已收到通知。如果没有弹出，说明被系统拦截了。Mac：系统设置 → 通知 → 选择此浏览器 → 允许通知并选择横幅样式，再关闭专注模式。Windows：设置 → 系统 → 通知。",
+    "testNotReceived": "已发送，但此设备 15 秒内没有收到。请关闭再开启此设备的通知，重启浏览器后重试。"
   },
   "Focus": {
     "defaultPlaylist": "YouTube 播放列表",

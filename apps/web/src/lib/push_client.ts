@@ -1,8 +1,10 @@
 // Browser side of push notifications: this device's subscription and permission.
 
-import { registerPushAction, removePushAction } from "@/app/[locale]/actions";
+import { registerPushAction, removePushAction, sendTestPushAction } from "@/app/[locale]/actions";
 
 const FOCUS_KEY = "titroutine:focusNotify";
+/** How long a test may take to arrive. */
+const TEST_WAIT_MS = 15_000;
 const SYNC_KEY = "titroutine:pushSynced";
 
 export type PushSupport = "ok" | "install_first" | "unsupported";
@@ -72,6 +74,33 @@ export async function disablePush(): Promise<void> {
   if (!subscription) return;
   await removePushAction(subscription.endpoint);
   await subscription.unsubscribe();
+}
+
+/**
+ * Sends a test to this browser and waits for the service worker to say it was shown.
+ * "shown" but nothing on screen means the operating system hides it.
+ */
+export async function testPush(): Promise<"shown" | "not_received" | "error"> {
+  const subscription = await currentSubscription();
+  if (!subscription) return "error";
+  const registration = await navigator.serviceWorker.getRegistration("/");
+  await registration?.update().catch(() => {});
+  let onMessage = (_: MessageEvent) => {};
+  const shown = new Promise<boolean>((resolve) => {
+    onMessage = (event) => {
+      if (event.data?.type === "push-shown" && event.data.tag === "titroutine-test") resolve(true);
+    };
+    navigator.serviceWorker.addEventListener("message", onMessage);
+    navigator.serviceWorker.startMessages();
+  });
+  try {
+    const { error } = await sendTestPushAction(subscription.endpoint);
+    if (error) return "error";
+    const timeout = new Promise<boolean>((resolve) => setTimeout(() => resolve(false), TEST_WAIT_MS));
+    return (await Promise.race([shown, timeout])) ? "shown" : "not_received";
+  } finally {
+    navigator.serviceWorker.removeEventListener("message", onMessage);
+  }
 }
 
 /** Once per tab and language: keeps the server's copy of this device right. */

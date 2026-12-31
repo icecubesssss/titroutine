@@ -9,14 +9,20 @@ self.addEventListener("push", (event) => {
   try {
     message = event.data ? event.data.json() : {};
   } catch {}
-  event.waitUntil(
-    self.registration.showNotification(message.title || "Titroutine", {
+  const show = async () => {
+    await self.registration.showNotification(message.title || "Titroutine", {
       body: message.body || "",
       tag: message.tag,
+      // Without this, one that replaces an older one with the same tag stays silent.
+      renotify: Boolean(message.tag),
       icon: "/icons/icon-192.png",
       data: { url: message.url || "/" },
-    })
-  );
+    });
+    // The settings page waits for this after a test.
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of windows) client.postMessage({ type: "push-shown", tag: message.tag });
+  };
+  event.waitUntil(show());
 });
 
 self.addEventListener("notificationclick", (event) => {

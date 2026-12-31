@@ -3,10 +3,10 @@
 import React, { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Bell } from "lucide-react";
-import { getPushSettingsAction, savePushSettingsAction, sendTestPushAction } from "@/app/[locale]/actions";
+import { getPushSettingsAction, savePushSettingsAction } from "@/app/[locale]/actions";
 import { GuideButton } from "@/components/guide/GuideButton";
 import { DuoButton } from "@/components/ui/DuoButton";
-import { currentSubscription, disablePush, enablePush, isFocusNotifyOn, pushSupport, setFocusNotify } from "@/lib/push_client";
+import { currentSubscription, disablePush, enablePush, isFocusNotifyOn, pushSupport, setFocusNotify, testPush } from "@/lib/push_client";
 import { PushSetupHelp } from "./PushSetupHelp";
 import { MAX_REMINDER_HOUR, MIN_REMINDER_HOUR, type PushSettings as Settings } from "@/lib/reminders";
 
@@ -39,7 +39,7 @@ export function PushSettings() {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [isFocusOn, setIsFocusOn] = useState(true);
   const [isBusy, setIsBusy] = useState(false);
-  const [note, setNote] = useState<"error" | "testSent" | null>(null);
+  const [note, setNote] = useState<"error" | "testSending" | "testShown" | "testNotReceived" | null>(null);
 
   useEffect(() => {
     let isGone = false;
@@ -98,8 +98,9 @@ export function PushSettings() {
 
   const test = async () => {
     setIsBusy(true);
-    const res = await sendTestPushAction().catch(() => ({ error: "network" }));
-    setNote(res.error ? "error" : "testSent");
+    setNote("testSending");
+    const result = await testPush().catch(() => "error" as const);
+    setNote(result === "shown" ? "testShown" : result === "not_received" ? "testNotReceived" : "error");
     setIsBusy(false);
   };
 
@@ -174,7 +175,7 @@ export function PushSettings() {
           </ul>
         )}
         {note && (
-          <p role="status" className={`text-sm font-semibold ${note === "error" ? "text-red-700" : "text-emerald-700"}`}>
+          <p role="status" className={`text-sm font-semibold ${note === "error" || note === "testNotReceived" ? "text-red-700" : "text-emerald-700"}`}>
             {t(note)}
           </p>
         )}

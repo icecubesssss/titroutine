@@ -4,10 +4,10 @@ import React, { useCallback, useOptimistic, useState, useTransition } from "reac
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeft, ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Target } from "lucide-react";
 import { GuideButton } from "@/components/guide/GuideButton";
-import { DesktopSidebar } from "@/components/home/DesktopSidebar";
-import { Toaster, showToast } from "@/components/ui/Toaster";
+import { Page, PageHeader } from "@/components/shell/Page";
+import { showToast } from "@/components/ui/Toaster";
 import { GOAL_AREA_IDS, GOAL_AREAS, yearProgress, type Goal, type GoalArea } from "@/lib/goals";
 import type { GoalsPageData } from "@/lib/goals_server";
 import { GoalCard } from "./GoalCard";
@@ -60,33 +60,12 @@ export function GoalsView({ data }: { data: GoalsPageData }) {
     }`;
 
   return (
-    <div className="flex h-dvh w-full overflow-hidden bg-theme-bg text-theme-text">
-      <DesktopSidebar
-        activeTab="goals"
-        onHome={() => router.push(`/${locale}`)}
-        onTasks={() => router.push(`/${locale}?tab=tasks`)}
-        onMeditation={() => router.push(`/${locale}/meditation`)}
-        onSos={() => router.push(`/${locale}/sos`)}
-        onHealth={() => router.push(`/${locale}/health`)}
-        onShop={() => router.push(`/${locale}?open=shop`)}
-        onAnalytics={() => router.push(`/${locale}/analytics`)}
-        onSettings={() => router.push(`/${locale}?open=settings`)}
-        onNeighbor={() => router.push(`/${locale}?open=neighbor`)}
-      />
-
-      <main className="min-w-0 flex-1 overflow-y-auto px-4 py-5 md:px-8 md:py-7">
-        <div className="mx-auto max-w-4xl space-y-5 pb-12">
-          <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <Link
-              href={`/${locale}`}
-              aria-label={t("back")}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-theme-card-border bg-theme-card-bg md:hidden"
-            >
-              <ArrowLeft className="h-5 w-5" aria-hidden />
-            </Link>
-            <h1 className="min-w-0 flex-1 break-words text-xl font-black tracking-tight md:text-2xl">
-              {isOwner ? t("heading") : t("headingOf", { name: data.ownerName || t("neighbour") })}
-            </h1>
+    <>
+      <Page>
+          <PageHeader
+            Icon={Target}
+            title={isOwner ? t("heading") : t("headingOf", { name: data.ownerName || t("neighbour") })}
+          >
             <GuideButton id="goals" auto={isOwner && data.isReady} className="!h-11 !w-11" />
             <nav aria-label={t("yearNav")} className="flex w-full items-center justify-center gap-2 md:w-auto">
               <Link
@@ -105,7 +84,7 @@ export function GoalsView({ data }: { data: GoalsPageData }) {
                 <ChevronRight className="h-5 w-5" aria-hidden />
               </Link>
             </nav>
-          </header>
+          </PageHeader>
 
           {!data.isReady ? (
             <section className="rounded-3xl border border-theme-card-border bg-theme-card-bg p-6 text-center">
@@ -186,8 +165,7 @@ export function GoalsView({ data }: { data: GoalsPageData }) {
               </section>
             </>
           )}
-        </div>
-      </main>
+      </Page>
 
       {form && isOwner && (
         <GoalForm
@@ -202,7 +180,6 @@ export function GoalsView({ data }: { data: GoalsPageData }) {
           }}
         />
       )}
-      <Toaster />
-    </div>
+    </>
   );
 }

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import { getUserId, type ActionResult } from "./_shared";
 import { format, addDays, parseISO } from "date-fns";
 import { effectiveStreak, todayInTimezone } from "@/lib/game";
@@ -38,6 +39,8 @@ export async function getNeighborsListAction(): Promise<{ error?: string; neighb
   const { supabase, userId } = await getUserId();
   if (!userId) return { error: "unauthorized" };
 
+  const t = await getTranslations("Neighbors");
+
   // Fetch all other registered user profiles directly as neighbors
   const { data: profiles, error } = await supabase
     .from("profiles")
@@ -49,7 +52,7 @@ export async function getNeighborsListAction(): Promise<{ error?: string; neighb
   if (!error && profiles && profiles.length > 0) {
     neighbors = profiles.map((p) => ({
       id: p.id,
-      username: p.username || "Hàng xóm",
+      username: p.username || t("fallbackName"),
       petStage: p.pet_stage ?? 0,
       currentStreak: neighborStreak(p),
       characterId: getCharacter(p.character_id).id,
@@ -79,42 +82,43 @@ export async function getNeighborDataAction(neighborId: string): Promise<{ error
 
   // NPC Neighbor Mock Data
   if (neighborId === "mochi" || neighborId === "biscuit" || neighborId === "luna") {
+    const t = await getTranslations("Neighbors.demo");
     const npcConfigs: Record<string, NeighborData> = {
       mochi: {
         profile: { id: "mochi", username: "Mochi 🍡", petStage: 2, currentStreak: 7, affection: 85, characterId: "pandagirl", characterName: "Mochi 🍡" },
         equippedItems: {},
         publicTasks: [
-          { id: "mochi_t1", userId: "mochi", title: "🧘‍♀️ Tập yoga 15 phút buổi sáng", notes: "", status: "todo", priority: "medium", assigneeType: "self", focusDuration: 15, isPrivate: false, deadline: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-          { id: "mochi_t2", userId: "mochi", title: "📚 Đọc 10 trang sách Phát triển bản thân", notes: "", status: "in_progress", priority: "high", assigneeType: "self", focusDuration: 30, isPrivate: false, deadline: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-          { id: "mochi_t3", userId: "mochi", title: "💧 Uống đủ 2L nước mỗi ngày", notes: "", status: "done", priority: "low", assigneeType: "self", focusDuration: 25, isPrivate: false, deadline: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+          { id: "mochi_t1", userId: "mochi", title: t("mochi_t1"), notes: "", status: "todo", priority: "medium", assigneeType: "self", focusDuration: 15, isPrivate: false, deadline: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+          { id: "mochi_t2", userId: "mochi", title: t("mochi_t2"), notes: "", status: "in_progress", priority: "high", assigneeType: "self", focusDuration: 30, isPrivate: false, deadline: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+          { id: "mochi_t3", userId: "mochi", title: t("mochi_t3"), notes: "", status: "done", priority: "low", assigneeType: "self", focusDuration: 25, isPrivate: false, deadline: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
         ],
         publicHabits: [
-          { id: "mochi_h1", title: "Thiền định 10 phút 🧘", type: "boolean", config: {}, frequency: { type: "daily" }, timeOfDay: "morning", isCompleted: true, value: null, isPrivate: false },
-          { id: "mochi_h2", title: "Uống trà thảo mộc 🍵", type: "boolean", config: {}, frequency: { type: "daily" }, timeOfDay: "evening", isCompleted: false, value: null, isPrivate: false },
+          { id: "mochi_h1", title: t("mochi_h1"), type: "boolean", config: {}, frequency: { type: "daily" }, timeOfDay: "morning", isCompleted: true, value: null, isPrivate: false },
+          { id: "mochi_h2", title: t("mochi_h2"), type: "boolean", config: {}, frequency: { type: "daily" }, timeOfDay: "evening", isCompleted: false, value: null, isPrivate: false },
         ]
       },
       biscuit: {
         profile: { id: "biscuit", username: "Biscuit 🍪", petStage: 6, currentStreak: 21, affection: 90, characterId: "tigerboy", characterName: "Biscuit 🍪" },
         equippedItems: {},
         publicTasks: [
-          { id: "biscuit_t1", userId: "biscuit", title: "📐 Giải 5 bài tập Toán Cao Cấp", notes: "", status: "in_progress", priority: "high", assigneeType: "self", focusDuration: 45, isPrivate: false, deadline: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-          { id: "biscuit_t2", userId: "biscuit", title: "🇬🇧 Ôn 20 từ vựng IELTS mỗi ngày", notes: "", status: "todo", priority: "medium", assigneeType: "self", focusDuration: 30, isPrivate: false, deadline: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-          { id: "biscuit_t3", userId: "biscuit", title: "💪 Tập chống đẩy 30 cái", notes: "", status: "done", priority: "medium", assigneeType: "self", focusDuration: 15, isPrivate: false, deadline: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+          { id: "biscuit_t1", userId: "biscuit", title: t("biscuit_t1"), notes: "", status: "in_progress", priority: "high", assigneeType: "self", focusDuration: 45, isPrivate: false, deadline: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+          { id: "biscuit_t2", userId: "biscuit", title: t("biscuit_t2"), notes: "", status: "todo", priority: "medium", assigneeType: "self", focusDuration: 30, isPrivate: false, deadline: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+          { id: "biscuit_t3", userId: "biscuit", title: t("biscuit_t3"), notes: "", status: "done", priority: "medium", assigneeType: "self", focusDuration: 15, isPrivate: false, deadline: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
         ],
         publicHabits: [
-          { id: "biscuit_h1", title: "Viết nhật ký công việc 📝", type: "boolean", config: {}, frequency: { type: "daily" }, timeOfDay: "evening", isCompleted: true, value: null, isPrivate: false },
-          { id: "biscuit_h2", title: "Chạy bộ 2km 🏃", type: "boolean", config: {}, frequency: { type: "daily" }, timeOfDay: "morning", isCompleted: false, value: null, isPrivate: false },
+          { id: "biscuit_h1", title: t("biscuit_h1"), type: "boolean", config: {}, frequency: { type: "daily" }, timeOfDay: "evening", isCompleted: true, value: null, isPrivate: false },
+          { id: "biscuit_h2", title: t("biscuit_h2"), type: "boolean", config: {}, frequency: { type: "daily" }, timeOfDay: "morning", isCompleted: false, value: null, isPrivate: false },
         ]
       },
       luna: {
         profile: { id: "luna", username: "Luna 🌙", petStage: 3, currentStreak: 14, affection: 75, characterId: "pandagirl", characterName: "Luna 🌙" },
         equippedItems: {},
         publicTasks: [
-          { id: "luna_t1", userId: "luna", title: "🎨 Vẽ phác thảo tranh phong cảnh", notes: "", status: "todo", priority: "medium", assigneeType: "self", focusDuration: 30, isPrivate: false, deadline: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-          { id: "luna_t2", userId: "luna", title: "🌿 Tưới cây & chăm sóc hoa ban công", notes: "", status: "done", priority: "low", assigneeType: "self", focusDuration: 15, isPrivate: false, deadline: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+          { id: "luna_t1", userId: "luna", title: t("luna_t1"), notes: "", status: "todo", priority: "medium", assigneeType: "self", focusDuration: 30, isPrivate: false, deadline: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+          { id: "luna_t2", userId: "luna", title: t("luna_t2"), notes: "", status: "done", priority: "low", assigneeType: "self", focusDuration: 15, isPrivate: false, deadline: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
         ],
         publicHabits: [
-          { id: "luna_h1", title: "Nghe nhạc Lo-Fi thư giãn 🎧", type: "boolean", config: {}, frequency: { type: "daily" }, timeOfDay: "anytime", isCompleted: true, value: null, isPrivate: false },
+          { id: "luna_h1", title: t("luna_h1"), type: "boolean", config: {}, frequency: { type: "daily" }, timeOfDay: "anytime", isCompleted: true, value: null, isPrivate: false },
         ]
       }
     };

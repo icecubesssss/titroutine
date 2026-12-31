@@ -48,7 +48,7 @@ export function Toaster() {
     <div
       key={toast.id}
       role={toast.tone === "error" ? "alert" : "status"}
-      className={`fixed inset-x-4 bottom-36 z-[65] mx-auto flex max-w-sm items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold text-white shadow-lg animate-in fade-in slide-in-from-bottom-4 duration-200 md:bottom-8 ${
+      className={`fixed inset-x-4 bottom-[calc(9rem+env(safe-area-inset-bottom))] z-[65] mx-auto flex max-w-sm items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold text-white shadow-lg animate-in fade-in slide-in-from-bottom-4 duration-200 md:bottom-[calc(2rem+env(safe-area-inset-bottom))] ${
         toast.tone === "error" ? "bg-red-700" : "bg-stone-800"
       }`}
     >

@@ -78,12 +78,13 @@ export function HabitsPanel({
   /** Switch between habits and tasks tabs */
   onSelectTab?: (tab: "habits" | "tasks") => void;
   /** Open the Floating Pomodoro & Music widget for a task */
-  onOpenPomodoro?: (task: Task) => void;
+  onOpenPomodoro: (task: Task) => void;
   /** Whether a first-time guide may open by itself right now. */
   autoGuide: boolean;
   onAddHabit: () => void;
 }) {
   const t = useTranslations("Home");
+  const tMood = useTranslations("MoodCheckinModal");
   const locale = useLocale();
   const effectivePreferences = preferences ?? data.profile.preferences;
   const isPhone = useIsPhone();
@@ -168,7 +169,7 @@ export function HabitsPanel({
               ? t("todayHeading")
               : format(parseISO(data.currentDate), "dd/MM")}
             {activeTab === "habits" && totalCount > 0 && (
-              <span className="ml-2 text-base font-bold tabular-nums text-theme-text/60">
+              <span className="ml-2 text-base font-bold tabular-nums text-theme-text/65">
                 {completedCount}/{totalCount}
               </span>
             )}
@@ -201,7 +202,7 @@ export function HabitsPanel({
               onClick={() => onSelectDate(format(subWeeks(parseISO(data.currentDate), 1), "yyyy-MM-dd"))}
               className="p-1 hover:bg-theme-accent-light rounded-full transition-colors"
             >
-              <ChevronLeft className="w-5 h-5 text-theme-text/60" />
+              <ChevronLeft className="w-5 h-5 text-theme-text/65" />
             </button>
             <div className="text-sm font-bold text-theme-accent text-center min-w-[110px]">
               {data.weekDates ? `${format(parseISO(data.weekDates[0]), "dd/MM")} - ${format(parseISO(data.weekDates[6]), "dd/MM")}` : format(parseISO(data.currentDate), "dd/MM/yyyy")}
@@ -212,7 +213,7 @@ export function HabitsPanel({
               onClick={() => onSelectDate(format(addWeeks(parseISO(data.currentDate), 1), "yyyy-MM-dd"))}
               className="p-1 hover:bg-theme-accent-light rounded-full transition-colors"
             >
-              <ChevronRight className="w-5 h-5 text-theme-text/60" />
+              <ChevronRight className="w-5 h-5 text-theme-text/65" />
             </button>
           </div>
 
@@ -224,7 +225,7 @@ export function HabitsPanel({
               className={`px-2.5 py-1 rounded-full transition-all text-xs font-bold ${
                 activeTopView === "week"
                   ? "bg-theme-accent text-white shadow-sm"
-                  : "text-theme-text/60 hover:text-theme-accent"
+                  : "text-theme-text/65 hover:text-theme-accent"
               }`}
             >
               {t("viewWeek")}
@@ -235,7 +236,7 @@ export function HabitsPanel({
               className={`px-2.5 py-1 rounded-full transition-all text-xs font-bold ${
                 activeTopView === "month"
                   ? "bg-theme-accent text-white shadow-sm"
-                  : "text-theme-text/60 hover:text-theme-accent"
+                  : "text-theme-text/65 hover:text-theme-accent"
               }`}
             >
               {t("viewMonth")}
@@ -246,7 +247,7 @@ export function HabitsPanel({
               className={`px-2.5 py-1 rounded-full transition-all text-xs font-bold ${
                 activeTopView === "year"
                   ? "bg-theme-accent text-white shadow-sm"
-                  : "text-theme-text/60 hover:text-theme-accent"
+                  : "text-theme-text/65 hover:text-theme-accent"
               }`}
             >
               {t("viewYear")}
@@ -275,7 +276,7 @@ export function HabitsPanel({
             onClick={onToggleMaximized}
             aria-label={maximizeLabel}
             title={maximizeLabel}
-            className="hidden md:flex items-center justify-center w-8 h-8 rounded-full bg-theme-card-bg border border-theme-card-border shadow-sm text-theme-text/60 hover:text-theme-accent hover:bg-theme-accent-light transition-colors"
+            className="hidden md:flex items-center justify-center w-8 h-8 rounded-full bg-theme-card-bg border border-theme-card-border shadow-sm text-theme-text/65 hover:text-theme-accent hover:bg-theme-accent-light transition-colors"
           >
             {isMaximized ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
           </button>
@@ -309,7 +310,7 @@ export function HabitsPanel({
 
             const moodDesign = moodLog ? MOOD_DESIGNS[moodLog.mood] : null;
 
-            let btnStyles = "hover:bg-theme-accent-light text-theme-text/60 border-transparent";
+            let btnStyles = "hover:bg-theme-accent-light text-theme-text/65 border-transparent";
             if (isSelected) {
               btnStyles = "bg-theme-accent text-white shadow-md scale-105 border-transparent";
             } else if (moodDesign) {
@@ -330,7 +331,7 @@ export function HabitsPanel({
                 {/* Pending Tasks badge for this day */}
                 {pendingTasksCount > 0 && (
                   <span
-                    title={`${pendingTasksCount} việc cần làm`}
+                    title={t("tasksPending", { count: pendingTasksCount })}
                     className={`absolute -top-1.5 -right-1 min-w-[17px] h-4 px-1 rounded-full text-[9px] font-black flex items-center justify-center shadow-sm z-10 ${
                       isSelected ? "bg-white text-theme-accent border border-theme-accent" : "bg-theme-accent text-white"
                     }`}
@@ -339,7 +340,7 @@ export function HabitsPanel({
                   </span>
                 )}
 
-                <span className={`text-[9px] font-bold mb-0.5 uppercase tracking-wider ${isSelected ? "text-white/70" : "text-theme-text/40"}`}>
+                <span className={`text-[9px] font-bold mb-0.5 uppercase tracking-wider ${isSelected ? "text-white/70" : "text-theme-text/65"}`}>
                   {dayNames[i]}
                 </span>
 
@@ -357,16 +358,16 @@ export function HabitsPanel({
                 {/* Interactive CSS Tooltip Card */}
                 {moodLog && moodDesign && (
                   <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2.5 w-48 hidden group-hover:block bg-white/95 border border-amber-900/10 p-3 rounded-2xl shadow-xl z-50 text-left pointer-events-none text-theme-text animate-fade-in">
-                    <div className="text-[9px] font-black text-theme-text/35 uppercase tracking-wider mb-1">Nhật ký hôm đó</div>
+                    <div className="text-[9px] font-black text-theme-text/65 uppercase tracking-wider mb-1">{t("journalThatDay")}</div>
                     <div className="flex items-center gap-1.5 mb-1.5">
                       <span className="text-base leading-none">{moodDesign.emoji}</span>
-                      <span className={`text-xs font-black capitalize ${moodDesign.text}`}>{moodLog.mood}</span>
+                      <span className={`text-xs font-black capitalize ${moodDesign.text}`}>{tMood.has(moodLog.mood) ? tMood(moodLog.mood) : moodLog.mood}</span>
                     </div>
                     {moodLog.activities.length > 0 && (
                       <div className="flex flex-wrap gap-1 mb-1.5">
                         {moodLog.activities.map(act => (
-                          <span key={act} className="text-[8px] font-bold bg-black/[0.04] px-1.5 py-0.5 rounded-full text-theme-text/60">
-                            {act}
+                          <span key={act} className="text-[8px] font-bold bg-black/[0.04] px-1.5 py-0.5 rounded-full text-theme-text/65">
+                            {tMood.has(act) ? tMood(act) : act}
                           </span>
                         ))}
                       </div>
@@ -387,7 +388,7 @@ export function HabitsPanel({
   );
 
   return (
-    <section ref={scrollRef} className={`flex-[1.3] min-h-0 bg-earth-bg px-4 pt-4 md:p-8 pb-28 overflow-y-visible md:overflow-y-auto transition-opacity duration-300 ${isNavigating ? "opacity-50 pointer-events-none" : ""}`}>
+    <section ref={scrollRef} className={`flex-[1.3] min-h-0 bg-earth-bg px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(7rem+env(safe-area-inset-bottom))] md:px-8 md:pt-8 md:pb-[calc(2rem+env(safe-area-inset-bottom))] overflow-y-visible md:overflow-y-auto transition-opacity duration-300 ${isNavigating ? "opacity-50 pointer-events-none" : ""}`}>
       {weekHeader}
 
       {activeTab === "habits" && calendarViewMode === "month" ? (
@@ -410,16 +411,16 @@ export function HabitsPanel({
           <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-100 flex items-center justify-center text-3xl">
             📈
           </div>
-          <h3 className="text-lg font-black text-theme-text">Tổng quan tiến độ cả năm</h3>
-          <p className="text-xs text-theme-text/60 max-w-md mx-auto leading-relaxed">
-            Xem biểu đồ thói quen, chuỗi ngày streak kỷ lục, phân bố hoàn thành theo tháng và lịch sử tâm trạng trong năm của bạn.
+          <h3 className="text-lg font-black text-theme-text">{t("yearOverviewTitle")}</h3>
+          <p className="text-xs text-theme-text/65 max-w-md mx-auto leading-relaxed">
+            {t("yearOverviewBody")}
           </p>
           <div className="flex justify-center gap-3 pt-2">
             <Link
               href={`/${locale}/analytics`}
               className="px-5 py-2.5 rounded-full bg-theme-accent text-white text-xs font-bold shadow-md hover:brightness-110 flex items-center gap-1.5 transition-transform active:scale-95"
             >
-              <span>Xem Thống kê & Phân tích chi tiết</span>
+              <span>{t("yearOverviewOpen")}</span>
               <span aria-hidden>→</span>
             </Link>
             <button
@@ -427,7 +428,7 @@ export function HabitsPanel({
               onClick={() => handleSelectCalendarView("week")}
               className="px-4 py-2.5 rounded-full bg-black/5 dark:bg-white/5 text-theme-text text-xs font-bold hover:bg-black/10 transition-colors"
             >
-              Quay lại Tuần
+              {t("backToWeek")}
             </button>
           </div>
         </div>
@@ -456,17 +457,17 @@ export function HabitsPanel({
                   <span className="truncate">
                     {overdueTasksCount > 0 && (
                       <span className="font-black text-red-700">
-                        {overdueTasksCount} việc quá hạn
+                        {t("tasksOverdue", { count: overdueTasksCount })}
                       </span>
                     )}
                     {overdueTasksCount > 0 && dueTodayTasksCount > 0 && " · "}
                     {dueTodayTasksCount > 0 && (
-                      <span>{dueTodayTasksCount} việc hạn hôm nay</span>
+                      <span>{t("tasksDueToday", { count: dueTodayTasksCount })}</span>
                     )}
                   </span>
                 </div>
                 <span className="text-[11px] font-black shrink-0 underline underline-offset-2">
-                  Xem Công việc →
+                  {t("openTasks")} →
                 </span>
               </button>
             ) : null;
@@ -477,7 +478,7 @@ export function HabitsPanel({
               <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-gray-200 px-6 py-12 text-center">
                 <span className="text-4xl">🌱</span>
                 <p className="font-bold text-theme-text">{t("empty")}</p>
-                <p className="max-w-xs text-sm text-theme-text/60">{t("emptyHint")}</p>
+                <p className="max-w-xs text-sm text-theme-text/65">{t("emptyHint")}</p>
                 <DuoButton type="button" onClick={onAddHabit} className="mt-2 normal-case tracking-normal">
                   {t("addHabit")}
                 </DuoButton>
@@ -624,7 +625,7 @@ export function HabitsPanel({
                         onClick={() => setMenuHabit(habit)}
                         aria-label={t("moreActions", { title: habit.title })}
                         aria-haspopup="dialog"
-                        className="-mr-2 flex h-11 w-9 items-center justify-center rounded-full text-theme-text/50 hover:bg-theme-accent-light hover:text-theme-text"
+                        className="-mr-2 flex h-11 w-9 items-center justify-center rounded-full text-theme-text/65 hover:bg-theme-accent-light hover:text-theme-text"
                       >
                         <MoreHorizontal className="h-5 w-5" />
                       </button>
@@ -634,7 +635,7 @@ export function HabitsPanel({
                       {/* Mini Weekly Beans Progress */}
                       {data.weekDates && (!isPhone || expandedIds.has(habit.id)) && (
                         <div className="mt-3 pt-2.5 border-t border-black/[0.03] flex items-center justify-between gap-2">
-                          <span className="hidden min-w-0 truncate text-[10px] font-bold text-theme-text/40 uppercase tracking-wider md:block">{t("weeklyPerformance")}</span>
+                          <span className="hidden min-w-0 truncate text-[10px] font-bold text-theme-text/65 uppercase tracking-wider md:block">{t("weeklyPerformance")}</span>
                           <div className="flex flex-1 shrink-0 items-center justify-between gap-0.5 md:flex-none md:justify-end">
                             {data.weekDates.map((dateStr, i) => {
                               const dayMark = habit.weeklyMarks?.[dateStr] ?? "none";
@@ -657,7 +658,7 @@ export function HabitsPanel({
                               aria-expanded={expandedIds.has(habit.id)}
                               aria-label={t(expandedIds.has(habit.id) ? "collapseMonth" : "expandMonth")}
                               title={t(expandedIds.has(habit.id) ? "collapseMonth" : "expandMonth")}
-                              className="ml-0.5 w-7 h-7 rounded-full flex items-center justify-center text-theme-text/40 hover:text-theme-accent hover:bg-theme-accent-light transition-colors"
+                              className="ml-0.5 w-7 h-7 rounded-full flex items-center justify-center text-theme-text/65 hover:text-theme-accent hover:bg-theme-accent-light transition-colors"
                             >
                               <ChevronDown className={`w-4 h-4 transition-transform ${expandedIds.has(habit.id) ? "rotate-180" : ""}`} />
                             </button>

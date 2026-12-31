@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { parseFocusSession } from "../src/lib/focus_session";
 import { DEFAULT_PUSH_SETTINGS as S, habitReminder, hourIn, isPushEndpoint, openHabits, taskReminder, type ReminderHabit } from "../src/lib/reminders";
 
 const daily = (id: string, type = "boolean"): ReminderHabit => ({ id, title: id, type, frequency: { type: "daily" } });
@@ -32,13 +33,20 @@ test("habit reminder: at its hour, then once more at 21h when the streak is at r
   assert.equal(habitReminder({ ...base, hour: 20, settings: { ...S, habits: false } }), null);
 });
 
-test("task reminder: due today; late ones alone only on Monday", () => {
+test("task reminder: everything not done yet, goals behind on the 1st of the month", () => {
   const base = { hour: 8, settings: S, onVacation: false, goalsBehind: 1 };
   const late = { id: "l", title: "l", due: "2026-12-20" };
   const due = { id: "d", title: "d", due: THU };
-  assert.equal(taskReminder({ ...base, today: THU, tasks: [late] }), null);
-  assert.deepEqual(taskReminder({ ...base, today: THU, tasks: [late, due] }), { due: [due], late: 1, goalsBehind: 0 });
-  assert.deepEqual(taskReminder({ ...base, today: "2027-01-04", tasks: [late] }), { due: [], late: 1, goalsBehind: 1 });
+  const undated = { id: "u", title: "u", due: null };
+  const later = { id: "f", title: "f", due: "2027-02-01" };
+  const started = { id: "s", title: "s", due: null, isInProgress: true };
+  const step = { id: "g", title: "g", due: "2027-02-01", isGoalStep: true };
+  assert.deepEqual(taskReminder({ ...base, today: THU, tasks: [late, due] }), { due: [due], late: [late], others: [], goalsBehind: 0 });
+  assert.deepEqual(taskReminder({ ...base, today: THU, tasks: [undated, later, started, step] }), { due: [], late: [], others: [started, later, undated], goalsBehind: 0 });
+  assert.equal(taskReminder({ ...base, today: THU, tasks: [step] }), null);
+  assert.equal(taskReminder({ ...base, today: THU, tasks: [] }), null);
+  assert.equal(taskReminder({ ...base, today: "2027-02-01", tasks: [] })?.goalsBehind, 1);
+  assert.equal(taskReminder({ ...base, today: "2027-01-04", tasks: [] }), null);
   assert.equal(taskReminder({ ...base, hour: 12, today: THU, tasks: [due] }), null);
 });
 
@@ -58,4 +66,17 @@ test("only real push services are accepted", () => {
   assert.ok(isPushEndpoint("https://web.push.apple.com/abc"));
   for (const bad of ["http://fcm.googleapis.com/x", "https://evil.com/fcm.googleapis.com", "https://xpush.apple.com.evil.com/", "https://fcm.googleapis.com:8443/x", "http://localhost/x", null])
     assert.ok(!isPushEndpoint(bad), String(bad));
+});
+
+test("a focus session goes on unless it ran out or was paused for long", () => {
+  const now = 1_000_000_000;
+  const session = { taskId: "a", mode: "focus", endsAt: now + 1000, remaining: 60, sessionsDone: 1, savedAt: now };
+  const read = (patch: object) => parseFocusSession(JSON.stringify({ ...session, ...patch }), now);
+  assert.equal(read({})?.taskId, "a");
+  assert.equal(read({ endsAt: now }), null);
+  assert.equal(read({ endsAt: null })?.remaining, 60);
+  assert.equal(read({ endsAt: null, savedAt: now - 13 * 3600_000 }), null);
+  assert.equal(read({ mode: "x" }), null);
+  assert.equal(parseFocusSession("{", now), null);
+  assert.equal(parseFocusSession(null, now), null);
 });

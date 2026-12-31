@@ -139,7 +139,7 @@ export const FeedbackChat: React.FC<FeedbackChatProps> = ({ userId }) => {
           onClick={() => setOpen(true)}
           aria-label={t("open")}
           title={t("open")}
-          className="fixed z-40 bottom-24 left-4 md:bottom-6 md:left-auto md:right-28 w-12 h-12 rounded-full bg-amber-500 hover:bg-amber-600 text-white shadow-lg flex items-center justify-center active:scale-95 transition-all"
+          className="fixed z-40 bottom-[calc(6rem+env(safe-area-inset-bottom))] left-4 md:bottom-[calc(1.5rem+env(safe-area-inset-bottom))] md:left-auto md:right-28 w-12 h-12 rounded-full bg-amber-500 hover:bg-amber-600 text-white shadow-lg flex items-center justify-center active:scale-95 transition-all"
         >
           <MessageCircle size={22} />
           {unread > 0 && (
@@ -154,7 +154,7 @@ export const FeedbackChat: React.FC<FeedbackChatProps> = ({ userId }) => {
         <>
           {/* Mobile: dim the page behind the bottom sheet */}
           <div className="fixed inset-0 z-[60] bg-black/30 md:hidden" onClick={() => setOpen(false)} />
-          <div className="fixed z-[61] inset-x-0 bottom-0 h-[85dvh] md:inset-x-auto md:bottom-6 md:right-6 md:w-96 md:h-[34rem] bg-[#fdfaf6] rounded-t-3xl md:rounded-3xl border-2 border-[#ebdcc5] shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200">
+          <div className="fixed z-[61] inset-x-0 bottom-0 h-[85dvh] md:inset-x-auto md:bottom-[calc(1.5rem+env(safe-area-inset-bottom))] md:right-6 md:w-96 md:h-[34rem] bg-[#fdfaf6] rounded-t-3xl md:rounded-3xl border-2 border-[#ebdcc5] shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200">
             {/* Header */}
             <div className="shrink-0 px-4 py-3 bg-white border-b-2 border-[#ebdcc5] flex items-center gap-2">
               {isAdmin && adminThread && (

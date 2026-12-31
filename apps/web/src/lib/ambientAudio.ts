@@ -14,9 +14,7 @@ export type AmbientChannelId =
 
 export interface AmbientChannelMeta {
   id: AmbientChannelId;
-  label: string;
   emoji: string;
-  description: string;
   /** Focus Token cost to unlock in the Shop (0 = free default). */
   price: number;
 }
@@ -34,15 +32,15 @@ export function isAmbientChannelUnlocked(
 }
 
 export const AMBIENT_CHANNELS: AmbientChannelMeta[] = [
-  { id: "rain", label: "Mưa rơi", emoji: "🌧️", description: "Tiếng mưa dịu đều ngoài hiên", price: 0 },
-  { id: "brown", label: "Brown Noise", emoji: "🌊", description: "Âm trầm ấm giúp tập trung sâu", price: 0 },
-  { id: "fireplace", label: "Lò sưởi", emoji: "🔥", description: "Tiếng lửa cháy lách tách ấm áp", price: 0 },
-  { id: "wind", label: "Gió nhẹ", emoji: "🍃", description: "Gió thoảng qua tán cây yên tĩnh", price: 0 },
+  { id: "rain", emoji: "🌧️", price: 0 },
+  { id: "brown", emoji: "🌊", price: 0 },
+  { id: "fireplace", emoji: "🔥", price: 0 },
+  { id: "wind", emoji: "🍃", price: 0 },
   // ── Unlockable Stage 2 Shop Sound Packs (Focus Tokens) ────────────────────
-  { id: "ocean", label: "Sóng biển", emoji: "🏖️", description: "Nhịp sóng vỗ bờ êm ái đều đặn", price: 40 },
-  { id: "cafe", label: "Quán cà phê", emoji: "☕", description: "Không gian rì rầm ấm cúng như tiệm quen", price: 60 },
-  { id: "night_forest", label: "Rừng đêm", emoji: "🦗", description: "Gió đêm mát lành hòa tiếng dế ngân", price: 80 },
-  { id: "train", label: "Tàu hỏa", emoji: "🚂", description: "Nhịp bánh tàu lăn đều trên đường ray", price: 100 },
+  { id: "ocean", emoji: "🏖️", price: 40 },
+  { id: "cafe", emoji: "☕", price: 60 },
+  { id: "night_forest", emoji: "🦗", price: 80 },
+  { id: "train", emoji: "🚂", price: 100 },
 ];
 
 export const SHOP_AMBIENT_CHANNELS = AMBIENT_CHANNELS.filter((c) => c.price > 0);

@@ -89,7 +89,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `incrementCounterHabitAction()`
 - `getHabitMonthAction()`: Marks of one habit in one calendar month ("YYYY-MM"), for the per-habit month view.
 
-**health.ts** (309)
+**health.ts** (312)
 - `saveHealthGoalAction()`
 - `saveHeightAction()`
 - `logWeightAction()`
@@ -104,7 +104,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 **memories.ts** (36)
 - `claimKeepsakeAction()`
 
-**profile.ts** (207)
+**profile.ts** (212)
 - `updateTimezoneAction()`: Persist the user's real IANA timezone so "today" and streaks are computed in their local day rather than UTC.
 - `setVacationModeAction()`: Bật/tắt Chế độ đi nghỉ: những ngày trong kỳ nghỉ không làm đứt chuỗi.
 - `acknowledgeWhatsNewAction()`: Remember that the user closed the "what's new" popup for this version.
@@ -127,14 +127,14 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `sendVibeAction()`
 - `claimVibeAction()`
 
-**social_neighbors.ts** (303)
+**social_neighbors.ts** (307)
 - `getNeighborsListAction()`: Fetch the current user's neighbours — i.e.
 - `getNeighborDataAction()`: Fetch detailed public data of a specific neighbor.
 - `toggleHabitPrivacyAction()`: Toggle privacy status of a Habit (public vs private).
 - `toggleTaskPrivacyAction()`: Toggle privacy status of a Task (public vs private).
 - `copyNeighborTaskAction()`: Copy a public task from a neighbor to the current user's task board.
 
-**sos.ts** (540)
+**sos.ts** (545)
 - `completeSosOnboardingAction()`
 - `logSosIncidentAction()`
 - `backfillSosDaysAction()`: Declare missed days in bulk: confirm them clean, or record the relapse that wasn't logged at the time.
@@ -196,7 +196,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 
 ## app/[locale]
 
-**layout.tsx** (62)
+**layout.tsx** (64)
 - `metadata`
 - `viewport`
 - `RootLayout()`
@@ -256,7 +256,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 
 ## app/api/sos/chat
 
-**route.ts** (149)
+**route.ts** (179)
 - `POST()`
 
 ## app/api/sos/reminder
@@ -295,7 +295,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 
 ## components/chibi
 
-**ChibiStudio.tsx** (520)
+**ChibiStudio.tsx** (481)
 - `ChibiStudio()`
 
 ## components/feedback
@@ -305,7 +305,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 
 ## components/focus
 
-**FloatingPomodoro.tsx** (1174)
+**FloatingPomodoro.tsx** (1251)
 - `FloatingPomodoro`
 - types: `FloatingPomodoroProps`
 
@@ -347,7 +347,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 **GoalSteps.tsx** (164)
 - `GoalSteps()`: The steps of a goal by month, with smaller steps under the one they belong to.
 
-**GoalsView.tsx** (209)
+**GoalsView.tsx** (186)
 - `GoalsView()`
 
 **StepSheet.tsx** (170)
@@ -375,10 +375,11 @@ Paths are relative to `apps/web/src`; the number is the line count.
 
 ## components/health
 
-**HealthView.tsx** (684)
+**HealthView.tsx** (630)
 - `HealthView()`
 
-**WeightTrendChart.tsx** (209)
+**WeightTrendChart.tsx** (222)
+- `formatLogDate()`
 - `WeightTrendChart()`
 
 ## components/home
@@ -390,7 +391,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 **CelebrationModal.tsx** (163)
 - `CelebrationModal`
 
-**DesktopSidebar.tsx** (108)
+**DesktopSidebar.tsx** (112)
 - `DesktopSidebar()`
 
 **HabitActionsSheet.tsx** (89)
@@ -405,16 +406,16 @@ Paths are relative to `apps/web/src`; the number is the line count.
 **HabitMonthView.tsx** (230)
 - `HabitMonthView()`: Expanded month calendar for one habit card (Habit-Rabbit / Loop style), with ◀ ▶ month navigation.
 
-**HabitsPanel.tsx** (725)
+**HabitsPanel.tsx** (726)
 - `HabitsPanel()`: Bottom half of the home screen (scrolls internally).
 
-**HomeView.tsx** (1283)
+**HomeView.tsx** (1323)
 - `HomeView()`
 
-**MonthOverviewCalendar.tsx** (263)
+**MonthOverviewCalendar.tsx** (266)
 - `MonthOverviewCalendar`
 
-**MoreSheet.tsx** (116)
+**MoreSheet.tsx** (124)
 - `MoreSheet()`: Everything that is not used every day, grouped by what it is for.
 - types: `MoreItem`
 
@@ -424,10 +425,10 @@ Paths are relative to `apps/web/src`; the number is the line count.
 **RoomBadge.tsx** (116)
 - `RoomBadge`: One purchased streak badge hanging in the room.
 
-**SettingsModal.tsx** (673)
+**SettingsModal.tsx** (697)
 - `SettingsModal`
 
-**ShopModal.tsx** (653)
+**ShopModal.tsx** (654)
 - `ShopModal`
 - types: `ShopModalProps`
 
@@ -470,7 +471,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 
 ## components/meditation
 
-**MeditationView.tsx** (1080)
+**MeditationView.tsx** (1057)
 - `MeditationView()`
 
 ## components/pet
@@ -486,7 +487,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 ## components/push
 
 **PushNudge.tsx** (66)
-- `PushNudge()`: Offers notifications to a device that doesn't have them yet; "later" hides it for two weeks.
+- `PushNudge()`: Offers notifications to a device that doesn't have them yet; it comes back a day after being closed, until they are on.
 
 **PushSettings.tsx** (186)
 - `PushSettings()`: Notifications part of the settings: this device on or off, and what to be told about.
@@ -502,9 +503,15 @@ Paths are relative to `apps/web/src`; the number is the line count.
 **MinimalCozyRoom.tsx** (41)
 - `MinimalCozyRoom`
 
+## components/shell
+
+**Page.tsx** (40)
+- `Page()`: Body of every page except the home screen: it scrolls inside the shell, clear of the bottom bar.
+- `PageHeader()`: Title row of a page; `children` are its buttons and counters.
+
 ## components/social
 
-**NeighborVisitModal.tsx** (530)
+**NeighborVisitModal.tsx** (531)
 - `NeighborVisitModal`
 
 **VisitLayer.tsx** (235)
@@ -512,34 +519,34 @@ Paths are relative to `apps/web/src`; the number is the line count.
 
 ## components/sos
 
-**SosAcademyTab.tsx** (404)
+**SosAcademyTab.tsx** (428)
 - `SosAcademyTab()`
 
-**SosBackfillPanel.tsx** (177)
+**SosBackfillPanel.tsx** (182)
 - `SosBackfillPanel()`: Declare every day that has no record yet, several at a time.
 
-**SosChatTab.tsx** (232)
+**SosChatTab.tsx** (233)
 - `SosChatTab()`
 
-**SosDashboardTab.tsx** (380)
+**SosDashboardTab.tsx** (386)
 - `SosDashboardTab()`
 
-**SosLogTab.tsx** (302)
+**SosLogTab.tsx** (308)
 - `SosLogTab()`
 
-**SosOnboarding.tsx** (133)
+**SosOnboarding.tsx** (139)
 - `SosOnboarding()`
 
-**SosPledgeTab.tsx** (198)
+**SosPledgeTab.tsx** (202)
 - `SosPledgeTab()`
 
 **SosReminder.tsx** (141)
 - `SosReminder()`: App-wide nudge to declare the day.
 
-**SosReminderSettings.tsx** (91)
+**SosReminderSettings.tsx** (92)
 - `SosReminderSettings()`
 
-**SosView.tsx** (402)
+**SosView.tsx** (365)
 - `SosView()`
 
 **reminderPrefs.ts** (36): Per-device reminder settings.
@@ -548,22 +555,26 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `saveReminderPrefs()`
 - types: `SosReminderPrefs`
 
+**useSosText.ts** (29)
+- `useSosText()`: Display text shared by the SOS tabs: stored options, dates and numbers.
+
 ## components/tasks
 
-**MobileTaskList.tsx** (170)
+**MobileTaskList.tsx** (203)
 - `goalLabelKey()`: `TaskGoals` key of the label for a step of a yearly goal, or null for other tasks.
-- `MobileTaskList()`: The phone version of the task board: a list where a task is either open or done.
+- `MobileTaskList()`: The phone version of the task board: its three columns as tabs.
+- `dayMonth()`: Day and month of a YYYY-MM-DD date, in the page's language: 31/12, Dec 31, 12/31.
 
-**NeighborTaskCard.tsx** (170)
+**NeighborTaskCard.tsx** (172)
 - `NeighborTaskCard`
 
-**TaskBoard.tsx** (879)
+**TaskBoard.tsx** (867)
 - `TaskBoard`
 
-**TaskCalendarView.tsx** (1255)
+**TaskCalendarView.tsx** (1281)
 - `TaskCalendarView`
 
-**TaskDrawer.tsx** (519)
+**TaskDrawer.tsx** (523)
 - `TaskDrawer`
 
 ## components/ui
@@ -603,7 +614,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 
 ## lib
 
-**ambientAudio.ts** (490): Procedural Web Audio API ambient sound mixer (Moodist-inspired).
+**ambientAudio.ts** (488): Procedural Web Audio API ambient sound mixer (Moodist-inspired).
 - `ambientSoundShopKey()`
 - `isAmbientChannelUnlocked()`
 - `AMBIENT_CHANNELS`
@@ -615,7 +626,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `getAnalyticsData()`
 - types: `HabitStat`, `MoodInsight`, `WeekRecap`, `AnalyticsData`
 
-**announcements.ts** (20): "What's new" popup (WhatsNewModal), shown once per user per version.
+**announcements.ts** (22): "What's new" popup (WhatsNewModal), shown once per user per version.
 - `WHATS_NEW_VERSION`
 - `WHATS_NEW_ITEMS`
 - types: `WhatsNewItem`
@@ -676,10 +687,18 @@ Paths are relative to `apps/web/src`; the number is the line count.
 **coop_server.ts** (39): Server-side co-op queries shared by the dashboard loader and the visit actions.
 - `countCoopsSentToday()`: How many times the user already sent each co-op kind today, counted in their own timezone.
 
-**data.ts** (542)
+**data.ts** (547)
 - `calendarDateIn()`: YYYY-MM-DD of a timestamp as seen in the given IANA timezone.
 - `calculateStreak()`
 - `getDashboard()`: Loads everything the home screen needs for the signed-in user, scoped to "today" in their own timezone.
+
+**focus_session.ts** (65): The focus timer that is running (or paused) in this browser, kept so that a reload, another page or a closed app does not lose it.
+- `parseFocusSession()`: The saved session if it can still go on: not run out, not paused for too long.
+- `readFocusSession()`
+- `saveFocusSession()`
+- `dismissFocus()`: Closing the timer: forget it, and don't open it by itself again until the app is reopened.
+- `wasFocusDismissed()`
+- types: `FocusMode`, `FocusSession`
 
 **game.ts** (102): Pure, framework-agnostic game rules.
 - `COINS_PER_HABIT`
@@ -768,13 +787,20 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `getMeditationData()`
 - types: `MeditationSession`, `MeditationDayStatus`, `MeditationPageData`
 
-**meditationBell.ts** (153): Procedural Web Audio API synthesizer for meditation bells & chimes.
-- `BELL_SOUNDS`
+**meditationBell.ts** (144): Procedural Web Audio API synthesizer for meditation bells & chimes.
+- `BELL_SOUNDS`: Names are in messages: `Meditation.bells.<id>`.
 - `playMeditationBell()`: Play a synthesized meditation bell strike.
 - `acquireWakeLock()`: Request Screen Wake Lock while meditating so mobile/laptop screens don't sleep and suspend browser timers.
 - types: `BellSoundId`, `BellSoundMeta`
 
-**pomodoroThemes.ts** (209): Pomotroid-inspired color themes for the Floating Pomodoro widget.
+**nav.ts** (34): Which features show in the navigation (left bar on a computer, "More" on a phone).
+- `NAV_FEATURES`: Features that can be hidden, with whether they show until the user decides.
+- `NAV_FEATURE_KEYS`
+- `isNavShown()`: True unless the item is a feature the user hides (or that is hidden by default).
+- `parseNavChoice()`: Keeps known features with a true/false value, whatever was stored or sent.
+- types: `NavFeature`, `NavChoice`
+
+**pomodoroThemes.ts** (200): Pomotroid-inspired color themes for the Floating Pomodoro widget.
 - `pomodoroThemeShopKey()`
 - `isPomodoroThemeUnlocked()`
 - `POMODORO_THEMES`
@@ -796,7 +822,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `notifyFocusEnd()`: The focus timer ended while the user is looking elsewhere.
 - types: `PushSupport`, `Platform`
 
-**push_server.ts** (215)
+**push_server.ts** (228)
 - `pushConfig()`: Keys of `npm run push:keys`, or null while they are not set.
 - `pushAdmin()`: Bypasses row level security: never hand it a user id the caller has not verified.
 - `toSettings()`
@@ -804,7 +830,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `notifyNeighbour()`: Tells a neighbour what `actorId` just did.
 - `runReminders()`: One run of the schedule: everyone with a registered browser.
 
-**reminders.ts** (133): When to send a push reminder and about what.
+**reminders.ts** (139): When to send a push reminder and about what.
 - `DEFAULT_PUSH_SETTINGS`
 - `MIN_REMINDER_HOUR`
 - `MAX_REMINDER_HOUR`
@@ -813,19 +839,23 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `hourIn()`: Hour of the day (0-23) in `timezone`.
 - `openHabits()`: Habits to do that are still empty today.
 - `habitReminder()`
-- `taskReminder()`: Tasks (goal steps included) due today.
+- `taskReminder()`: Once a day, everything not done yet: due today, late, and the others (started first, then by deadline).
 - `isPushEndpoint()`: Push services of the browsers.
 - types: `PushSettings`, `ReminderKind`, `ReminderHabit`, `ReminderLog`, `ReminderTask`
 
-**sos.ts** (532)
+**sos.ts** (465)
 - `SOS_BACKFILL_WINDOW_DAYS`: How far back missed days can be declared (and are nagged about).
 - `SOS_RANKS`
 - `SOS_COURSES`
-- `ONBOARDING_TRUTHS`
+- `ONBOARDING_TRUTH_COUNT`: Sos.truths.<n>, n = 1 … ONBOARDING_TRUTH_COUNT
 - `MOOD_BEFORE_OPTIONS`
 - `MOOD_AFTER_OPTIONS`
 - `TRIGGER_REASON_OPTIONS`
-- `SOS_DISTRACTION_CHECKLIST`
+- `SOS_RESISTED_MOOD`: Stored as mood_after when an urge was resisted.
+- `SOS_UNKNOWN`: Stored when a mood or reason is missing.
+- `SOS_BACKFILL_REASON`: Stored as the reason of a relapse declared afterwards.
+- `sosOptionId()`: Message id of a stored mood or reason; null for anything else.
+- `SOS_DISTRACTION_CHECKLIST`: Labels: Sos.checklist.<id>
 - `shiftDateStr()`
 - `dateInTimezone()`
 - `undeclaredPastDays()`: Past days (newest first, today excluded) since onboarding that have neither an incident nor a clean confirmation.
@@ -860,7 +890,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `setStreakPause()`: Starts or ends a vacation.
 - types: `StreakSummary`
 
-**types.ts** (251)
+**types.ts** (254)
 - types: `FrequencyType`, `HabitType`, `TimeOfDay`, `HabitFrequency`, `HabitConfig`, `HabitWithLog`, `ProfileSummary`, `UserPreferences`, `VisitPrivacy`, `VisitParticipant`, `ActiveVisit`, `PendingCoop`, `FeedbackMessage`, `FeedbackThreadSummary`, `Task`, `InventorySummary`, `OwnedBadge`, `SocialVibe`, `StreakRepair`, `DashboardData`, `NeighborSummary`, `NeighborData`
 
 **vision_upload.ts** (112)

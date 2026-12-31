@@ -37,7 +37,8 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
   myTasks = [],
   onVisitStarted,
 }) => {
-  const t = useTranslations("Home");
+  const t = useTranslations("Neighbors");
+  const tHome = useTranslations("Home");
   const tGoals = useTranslations("TaskGoals");
   const locale = useLocale();
   const [neighbors, setNeighbors] = useState<NeighborSummary[]>([]);
@@ -110,10 +111,10 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
       if (res?.error) {
         setVisitError(
           res.error === "visits_closed"
-            ? "Hàng xóm này đang tắt tính năng ghé thăm."
+            ? t("errorVisitsClosed")
             : res.error === "neighbor_busy"
-            ? "Hàng xóm đang ở nhà người khác rồi."
-            : "Không thể mở chuyến ghé thăm."
+            ? t("errorBusy")
+            : t("errorGeneric")
         );
         return;
       }
@@ -123,7 +124,7 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
   };
 
   return (
-    <ModalShell onClose={onClose} label={t("neighbor")} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
+    <ModalShell onClose={onClose} label={tHome("neighbor")} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="bg-amber-50/95 border border-amber-200 w-full max-w-2xl max-h-[90vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
         {/* Modal Header */}
         <div className="p-4 sm:p-5 bg-white/80 border-b border-amber-100 flex items-center justify-between">
@@ -133,11 +134,11 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
             </div>
             <div>
               <h2 className="text-lg font-bold text-stone-800 flex items-center gap-2">
-                Ghé Thăm Hàng Xóm
+                {t("title")}
                 <GuideButton id="visits" auto />
               </h2>
               <p className="text-xs text-stone-500">
-                Khám phá nhà bạn bè, tham khảo task & cổ vũ cùng học tập!
+                {t("subtitle")}
               </p>
             </div>
           </div>
@@ -161,23 +162,23 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
               </div>
               <div className="text-xs">
                 <div className="font-bold text-stone-800 flex items-center gap-1.5">
-                  <span>Khu Phố Titroutine</span>
+                  <span>{t("town")}</span>
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse inline-block" />
                 </div>
                 <p className="text-[11px] text-stone-500">
-                  Tự động kết nối mọi cư dân • Cùng nhau giữ thói quen & học tập
+                  {t("townHint")}
                 </p>
               </div>
             </div>
             <span className="text-xs bg-amber-500 text-white font-bold px-3 py-1.5 rounded-xl shadow-xs whitespace-nowrap">
-              {neighbors.length} cư dân
+              {t("residents", { count: neighbors.length })}
             </span>
           </div>
 
           {/* Neighbor Selector Tabs */}
           {loadingList ? (
             <div className="text-xs text-stone-400 font-medium py-1 animate-pulse">
-              Đang tải danh sách hàng xóm...
+              {t("loadingList")}
             </div>
           ) : neighbors.length > 0 && (
             <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
@@ -199,7 +200,7 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
                     </div>
                     <span>{n.username}</span>
                     <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${isSelected ? "bg-amber-600 text-white" : "bg-amber-100 text-amber-800"}`}>
-                      🔥 {n.currentStreak}d
+                      {t("streakShort", { count: n.currentStreak })}
                     </span>
                   </button>
                 );
@@ -210,7 +211,7 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
           {/* Neighbor Room Details & View */}
           {loadingData ? (
             <div className="h-48 flex items-center justify-center text-stone-400 text-sm">
-              Đang tải căn phòng hàng xóm...
+              {t("loadingRoom")}
             </div>
           ) : neighborData ? (
             <div className="space-y-4">
@@ -219,18 +220,18 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
                 <div className="z-10 space-y-2 text-center sm:text-left">
                   <div className="flex items-center justify-center sm:justify-start gap-2">
                     <span className="text-lg font-extrabold text-stone-800">
-                      Căn phòng của {neighborData.profile.username}
+                      {t("roomOf", { name: neighborData.profile.username ?? "" })}
                     </span>
                   </div>
 
                   <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs">
                     <span className="bg-white/90 text-amber-800 border border-amber-300 font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shadow-sm">
                       <Flame size={13} className="text-amber-500" />
-                      Chuỗi {neighborData.profile.currentStreak} ngày
+                      {t("streak", { count: neighborData.profile.currentStreak })}
                     </span>
                     <span className="bg-white/90 text-rose-800 border border-rose-300 font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shadow-sm">
                       <Heart size={13} className="text-rose-500 fill-rose-500" />
-                      Thân thiết {neighborData.profile.affection}%
+                      {t("affection", { percent: neighborData.profile.affection })}
                     </span>
                   </div>
                   {isRealUser(neighborData.profile.id) && (
@@ -261,7 +262,7 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
                     className="mt-2 px-3 py-1 bg-rose-500 hover:bg-rose-600 text-white font-bold rounded-xl text-xs shadow-md transition-transform hover:scale-105 flex items-center gap-1.5"
                   >
                     <Sparkles size={13} />
-                    <span>Cổ vũ ✨</span>
+                    <span>{t("cheer")}</span>
                   </button>
 
                   {/* Open a visit session: my companion goes there, or theirs comes here */}
@@ -273,7 +274,7 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
                       className="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-[11px] shadow-sm transition-transform hover:scale-105 flex items-center gap-1 disabled:opacity-50"
                     >
                       <DoorOpen size={12} />
-                      <span>Sang chơi</span>
+                      <span>{t("goOver")}</span>
                     </button>
                     <button
                       type="button"
@@ -282,7 +283,7 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
                       className="px-2.5 py-1 bg-white hover:bg-amber-50 text-amber-700 border border-amber-300 font-bold rounded-xl text-[11px] shadow-sm transition-transform hover:scale-105 flex items-center gap-1 disabled:opacity-50"
                     >
                       <Home size={12} />
-                      <span>Mời qua</span>
+                      <span>{t("inviteOver")}</span>
                     </button>
                   </div>
                   {visitError && (
@@ -307,7 +308,7 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
                       }`}
                     >
                       <BookOpen size={14} />
-                      <span>Task ({neighborData.publicTasks.length + myTasks.length})</span>
+                      <span>{t("tabTasks", { count: neighborData.publicTasks.length + myTasks.length })}</span>
                     </button>
                     <button
                       type="button"
@@ -319,7 +320,7 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
                       }`}
                     >
                       <Sparkles size={14} />
-                      <span>Thói quen ({neighborData.publicHabits.length})</span>
+                      <span>{t("tabHabits", { count: neighborData.publicHabits.length })}</span>
                     </button>
                   </div>
                 </div>
@@ -327,7 +328,7 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
                 {/* Sub-Filter bar for Tasks tab */}
                 {activeTab === "tasks" && (() => {
                   const hostTasks = neighborData.publicTasks;
-                  const hostName = neighborData.profile.username || "Hàng xóm";
+                  const hostName = neighborData.profile.username || t("fallbackName");
                   const myTasksList = myTasks;
                   const ownerTasks =
                     taskFilter === "mine"
@@ -336,12 +337,12 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
                       ? hostTasks
                       : [...hostTasks, ...myTasksList.filter((mt) => !hostTasks.some((ht) => ht.id === mt.id))];
                   const displayedTasks =
-                    statusFilter === "all" ? ownerTasks : ownerTasks.filter((t) => t.status === statusFilter);
+                    statusFilter === "all" ? ownerTasks : ownerTasks.filter((task) => task.status === statusFilter);
                   const statusOptions: { key: "all" | Task["status"]; label: string; active: string }[] = [
-                    { key: "all", label: "📋 Mọi trạng thái", active: "bg-stone-600 text-white border-stone-700" },
-                    { key: "todo", label: "📝 Cần làm", active: "bg-orange-500 text-white border-orange-600" },
-                    { key: "in_progress", label: "🌱 Đang làm", active: "bg-emerald-600 text-white border-emerald-700" },
-                    { key: "done", label: "✨ Đã xong", active: "bg-violet-500 text-white border-violet-600" },
+                    { key: "all", label: t("statusAll"), active: "bg-stone-600 text-white border-stone-700" },
+                    { key: "todo", label: t("statusTodo"), active: "bg-orange-500 text-white border-orange-600" },
+                    { key: "in_progress", label: t("statusInProgress"), active: "bg-emerald-600 text-white border-emerald-700" },
+                    { key: "done", label: t("statusDone"), active: "bg-violet-500 text-white border-violet-600" },
                   ];
 
                   return (
@@ -357,7 +358,7 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
                               : "bg-white/90 text-stone-600 border-amber-200 hover:bg-white"
                           }`}
                         >
-                          <span>🌟 Tất cả task</span>
+                          <span>{t("filterAll")}</span>
                           <span className="text-[10px] opacity-80">({hostTasks.length + myTasksList.length})</span>
                         </button>
                         <button
@@ -369,7 +370,7 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
                               : "bg-white/90 text-stone-600 border-amber-200 hover:bg-white"
                           }`}
                         >
-                          <span>👤 Task của mình</span>
+                          <span>{t("filterMine")}</span>
                           <span className="text-[10px] opacity-80">({myTasksList.length})</span>
                         </button>
                         <button
@@ -381,7 +382,7 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
                               : "bg-white/90 text-stone-600 border-amber-200 hover:bg-white"
                           }`}
                         >
-                          <span>🏠 Task của {hostName}</span>
+                          <span>{t("filterNeighbor", { name: hostName })}</span>
                           <span className="text-[10px] opacity-80">({hostTasks.length})</span>
                         </button>
                       </div>
@@ -392,7 +393,7 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
                           const count =
                             opt.key === "all"
                               ? ownerTasks.length
-                              : ownerTasks.filter((t) => t.status === opt.key).length;
+                              : ownerTasks.filter((task) => task.status === opt.key).length;
                           return (
                             <button
                               key={opt.key}
@@ -415,22 +416,22 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
                       {displayedTasks.length === 0 ? (
                         <div className="p-8 text-center bg-white/60 rounded-2xl border border-dashed border-amber-200 text-stone-400 text-xs">
                           {statusFilter !== "all" && ownerTasks.length > 0
-                            ? "Không có task nào ở trạng thái này!"
+                            ? t("emptyStatus")
                             : taskFilter === "mine"
-                            ? "Bạn chưa có task nào!"
+                            ? t("emptyMine")
                             : taskFilter === "neighbor"
-                            ? `${hostName} chưa công khai task nào!`
-                            : "Không có task nào để hiển thị!"}
+                            ? t("emptyNeighbor", { name: hostName })
+                            : t("emptyAll")}
                         </div>
                       ) : (
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          {displayedTasks.map((t) => {
-                            const isMine = t.userId === myFriendCode || !hostTasks.some((ht) => ht.id === t.id && ht.userId !== myFriendCode);
+                          {displayedTasks.map((task) => {
+                            const isMine = task.userId === myFriendCode || !hostTasks.some((ht) => ht.id === task.id && ht.userId !== myFriendCode);
                             return (
                               <NeighborTaskCard
-                                key={t.id}
-                                task={t}
-                                ownerName={isMine ? "Tôi" : hostName}
+                                key={task.id}
+                                task={task}
+                                ownerName={isMine ? t("me") : hostName}
                                 isMine={isMine}
                                 onCopyTask={handleCopyTask}
                                 onSendVibe={handleSendVibe}
@@ -448,16 +449,16 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
                   <div>
                     {neighborData.publicHabits.length === 0 ? (
                       <div className="p-8 text-center bg-white/60 rounded-2xl border border-dashed border-amber-200 text-stone-400 text-xs">
-                        Hàng xóm chưa chia sẻ thói quen nào.
+                        {t("emptyHabits")}
                       </div>
                     ) : (
                       <div className="space-y-2">
                         <div className="text-[11px] font-bold text-stone-600 px-1">
-                          Hôm nay đã làm{" "}
-                          <span className="text-emerald-700">
-                            {neighborData.publicHabits.filter((h) => h.isCompleted).length}/{neighborData.publicHabits.length}
-                          </span>{" "}
-                          thói quen
+                          {t.rich("habitsDoneToday", {
+                            done: neighborData.publicHabits.filter((h) => h.isCompleted).length,
+                            total: neighborData.publicHabits.length,
+                            num: (chunks) => <span className="text-emerald-700">{chunks}</span>,
+                          })}
                         </div>
                         {neighborData.publicHabits.map((h) => (
                           <div
@@ -473,7 +474,7 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
                                     ? "bg-emerald-500 text-white"
                                     : "bg-stone-100 text-stone-300 border border-stone-200"
                                 }`}
-                                title={h.isCompleted ? "Hôm nay đã làm" : "Hôm nay chưa làm"}
+                                title={h.isCompleted ? t("doneToday") : t("notDoneToday")}
                               >
                                 {h.isCompleted ? "✓" : ""}
                               </span>
@@ -501,9 +502,9 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
                                   ? "bg-orange-50 text-orange-700 border-orange-200"
                                   : "bg-stone-50 text-stone-400 border-stone-200"
                               }`}
-                              title="Chuỗi ngày liên tiếp của thói quen này"
+                              title={t("habitStreakTitle")}
                             >
-                              🔥 {h.streak ?? 0} ngày
+                              {t("habitStreak", { count: h.streak ?? 0 })}
                             </span>
                           </div>
                         ))}
@@ -516,9 +517,9 @@ export const NeighborVisitModal: React.FC<NeighborVisitModalProps> = ({
           ) : (
             <div className="p-12 text-center bg-white/60 rounded-3xl border border-dashed border-amber-300 text-stone-500 space-y-2">
               <User size={32} className="mx-auto text-amber-400" />
-              <p className="font-bold text-sm text-stone-700">Chưa có hàng xóm nào khác</p>
+              <p className="font-bold text-sm text-stone-700">{t("emptyTitle")}</p>
               <p className="text-xs text-stone-500">
-                Khi có cư dân mới gia nhập Titroutine, họ sẽ tự động xuất hiện tại đây!
+                {t("emptyBody")}
               </p>
             </div>
           )}

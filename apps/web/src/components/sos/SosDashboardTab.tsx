@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   AlertTriangle,
   Megaphone,
@@ -9,13 +10,8 @@ import {
   ShieldCheck,
   TrendingUp,
 } from "lucide-react";
+import { useSosText } from "@/components/sos/useSosText";
 import type { SosComputedStats, SosProfile } from "@/lib/sos";
-
-const ALT_NEWS_QUOTES = [
-  "Mẹo: Đặt điện thoại cách giường 2 mét giảm 70% nguy cơ mất lý trí sau 23h.",
-  "Thông báo nội bộ: Uống 1 cốc nước lạnh giúp não bộ tỉnh táo lại sau 30 giây.",
-  "Cảnh báo: Thuật toán video ngắn hoạt động mạnh nhất khi bạn nằm trên giường.",
-];
 
 export function SosDashboardTab({
   sosProfile,
@@ -26,8 +22,17 @@ export function SosDashboardTab({
   stats: SosComputedStats;
   onQuickLog: () => void;
 }) {
+  const t = useTranslations("Sos.dashboard");
+  const text = useSosText();
   const [newsIdx, setNewsIdx] = useState(0);
-  const allNews = [stats.internalNews, ...ALT_NEWS_QUOTES];
+  const allNews = [
+    stats.totalRelapses === 0
+      ? t("newsNone")
+      : t("newsPeak", { time: stats.peakHourLabel }),
+    t("tip1"),
+    t("tip2"),
+    t("tip3"),
+  ];
   const currentNews = allNews[newsIdx % allNews.length];
 
   // SVG chart coordinates for Willpower Stock
@@ -60,15 +65,15 @@ export function SosDashboardTab({
       <div className="rounded-3xl bg-white/85 border border-theme-border p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <span className="text-[10px] font-black uppercase tracking-wider text-rose-600">
-            BẢN TIN NÓNG • THEO DÕI NGHỊ LỰC
+            {t("eyebrow")}
           </span>
           <h2 className="text-lg md:text-xl font-black text-theme-text mt-0.5 leading-snug">
-            Chào người có đôi tay bận rộn nhất hệ mặt trời.
+            {t("greeting")}
           </h2>
         </div>
         <span className="self-start sm:self-center inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-extrabold text-emerald-700 shrink-0">
           <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-          Còn thở
+          {t("alive")}
         </span>
       </div>
 
@@ -78,7 +83,7 @@ export function SosDashboardTab({
           <Megaphone className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
           <div className="min-w-0">
             <div className="text-[10px] font-black uppercase tracking-wider text-amber-800">
-              Tin tức nội bộ
+              {t("newsTitle")}
             </div>
             <p className="text-xs font-bold text-amber-950 leading-relaxed">
               {currentNews}
@@ -89,7 +94,7 @@ export function SosDashboardTab({
           type="button"
           onClick={() => setNewsIdx((i) => i + 1)}
           className="rounded-xl bg-white/80 border border-amber-200 p-2 text-amber-800 hover:bg-white transition shrink-0"
-          aria-label="Đổi tin tức"
+          aria-label={t("changeNews")}
         >
           <RefreshCw className="h-3.5 w-3.5" />
         </button>
@@ -98,48 +103,48 @@ export function SosDashboardTab({
       {/* 8-Card KPI Grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div className="rounded-2xl bg-white/85 border border-theme-border p-3.5 shadow-xs">
-          <div className="flex items-center justify-between text-[11px] font-bold text-theme-text/55">
-            <span>Ngày làm người tử tế</span>
+          <div className="flex items-center justify-between text-[11px] font-bold text-theme-text/65">
+            <span>{t("cleanDays")}</span>
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
           </div>
           <div className="mt-1.5 flex items-baseline gap-2">
             <span className="text-2xl font-black text-theme-text">
-              {stats.cleanDays} ngày
+              {t("days", { count: stats.cleanDays })}
             </span>
             {stats.cleanDays >= 7 && (
               <span className="text-[11px] font-extrabold text-emerald-600">
-                Kỳ tích
+                {t("miracle")}
               </span>
             )}
           </div>
         </div>
 
         <div className="rounded-2xl bg-white/85 border border-theme-border p-3.5 shadow-xs">
-          <div className="text-[11px] font-bold text-theme-text/55">
-            Độ ế toàn phần
+          <div className="text-[11px] font-bold text-theme-text/65">
+            {t("loneliness")}
           </div>
           <div className="mt-1.5 flex items-baseline gap-2">
             <span className="text-2xl font-black text-amber-600">
               {stats.lonelinessPct}%
             </span>
-            <span className="text-[11px] font-bold text-theme-text/45">
-              Ổn định
+            <span className="text-[11px] font-bold text-theme-text/65">
+              {t("stable")}
             </span>
           </div>
         </div>
 
         <div className="rounded-2xl bg-white/85 border border-theme-border p-3.5 shadow-xs">
-          <div className="text-[11px] font-bold text-theme-text/55">
-            Tổng số lần tự hủy
+          <div className="text-[11px] font-bold text-theme-text/65">
+            {t("relapses")}
           </div>
           <div className="mt-1.5 text-2xl font-black text-rose-600">
-            {stats.totalRelapses} lần
+            {t("times", { count: stats.totalRelapses })}
           </div>
         </div>
 
         <div className="rounded-2xl bg-white/85 border border-theme-border p-3.5 shadow-xs">
-          <div className="text-[11px] font-bold text-theme-text/55">
-            Nghị lực còn sót lại
+          <div className="text-[11px] font-bold text-theme-text/65">
+            {t("willpower")}
           </div>
           <div
             className={`mt-1.5 text-2xl font-black ${
@@ -155,26 +160,26 @@ export function SosDashboardTab({
         </div>
 
         <div className="rounded-2xl bg-white/85 border border-theme-border p-3.5 shadow-xs">
-          <div className="text-[11px] font-bold text-theme-text/55">
-            Số lần hứa sẽ bỏ
+          <div className="text-[11px] font-bold text-theme-text/65">
+            {t("pledges")}
           </div>
           <div className="mt-1.5 text-xl font-black text-theme-text">
-            {sosProfile.pledgeCount} lần
+            {t("times", { count: sosProfile.pledgeCount })}
           </div>
         </div>
 
         <div className="rounded-2xl bg-white/85 border border-theme-border p-3.5 shadow-xs">
-          <div className="text-[11px] font-bold text-theme-text/55">
-            Số lần thất hứa
+          <div className="text-[11px] font-bold text-theme-text/65">
+            {t("brokenPledges")}
           </div>
           <div className="mt-1.5 text-xl font-black text-rose-600">
-            {sosProfile.brokenPledgeCount} lần
+            {t("times", { count: sosProfile.brokenPledgeCount })}
           </div>
         </div>
 
         <div className="rounded-2xl bg-white/85 border border-theme-border p-3.5 shadow-xs">
-          <div className="text-[11px] font-bold text-theme-text/55">
-            KPI làm người (ngày đã khai)
+          <div className="text-[11px] font-bold text-theme-text/65">
+            {t("humanKpi")}
           </div>
           <div className="mt-1.5 text-xl font-black text-theme-accent">
             {stats.kpiHumanPct}%
@@ -182,20 +187,20 @@ export function SosDashboardTab({
         </div>
 
         <div className="rounded-2xl bg-white/85 border border-theme-border p-3.5 shadow-xs">
-          <div className="text-[11px] font-bold text-theme-text/55">
-            Tình trạng đôi tay
+          <div className="text-[11px] font-bold text-theme-text/65">
+            {t("hands")}
           </div>
           <div
             className={`mt-1.5 inline-flex items-center gap-1 text-base font-black ${
-              stats.handStatus === "Đang nghỉ"
+              stats.handStatus === "resting"
                 ? "text-emerald-600"
                 : "text-rose-600"
             }`}
           >
-            {stats.handStatus === "Cảnh báo" && (
+            {stats.handStatus === "warning" && (
               <AlertTriangle className="h-4 w-4" />
             )}
-            {stats.handStatus}
+            {t(stats.handStatus === "resting" ? "handResting" : "handWarning")}
           </div>
         </div>
       </div>
@@ -205,10 +210,10 @@ export function SosDashboardTab({
         <div className="flex items-start justify-between gap-2">
           <div>
             <h3 className="text-sm font-black text-theme-text">
-              Biến động cổ phiếu nghị lực
+              {t("stockTitle")}
             </h3>
-            <p className="text-[11px] font-semibold text-theme-text/55">
-              Xu hướng 10 ngày gần nhất (lên khi giữ chuỗi, giảm khi tái phạm).
+            <p className="text-[11px] font-semibold text-theme-text/65">
+              {t("stockHint")}
             </p>
           </div>
           <span
@@ -229,7 +234,7 @@ export function SosDashboardTab({
             viewBox={`0 0 ${chartW} ${chartH}`}
             className="w-full h-36"
             role="img"
-            aria-label="Biểu đồ cổ phiếu nghị lực"
+            aria-label={t("stockAria")}
           >
             <defs>
               <linearGradient id="sosWillpowerGrad" x1="0" y1="0" x2="0" y2="1">
@@ -262,10 +267,11 @@ export function SosDashboardTab({
               )}
             </g>
           </svg>
-          <div className="flex justify-between px-2 text-[10px] font-bold text-theme-text/45">
-            <span>{series[0]?.label}</span>
-            <span>{series[Math.floor(series.length / 2)]?.label}</span>
-            <span>{series[series.length - 1]?.label}</span>
+          <div className="flex justify-between px-2 text-[10px] font-bold text-theme-text/65">
+            <span>{series[0] && text.shortDate(series[0].date)}</span>
+            <span>{series.length > 0 &&
+                text.shortDate(series[Math.floor(series.length / 2)].date)}</span>
+            <span>{series.length > 0 && text.shortDate(series[series.length - 1].date)}</span>
           </div>
         </div>
       </section>
@@ -276,10 +282,10 @@ export function SosDashboardTab({
         <section className="rounded-3xl bg-white/85 border border-theme-border p-5 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-black text-theme-text">
-              Những ngày không muốn nhắc lại
+              {t("heatmapTitle")}
             </h3>
-            <span className="text-[11px] font-bold text-theme-text/50">
-              12 tuần
+            <span className="text-[11px] font-bold text-theme-text/65">
+              {t("weeks12")}
             </span>
           </div>
 
@@ -300,12 +306,12 @@ export function SosDashboardTab({
                   key={day.date}
                   title={`${day.date} — ${
                     day.status === "relapse"
-                      ? "Mất lý trí"
+                      ? t("dayRelapse")
                       : day.status === "resisted"
-                      ? "Vượt qua cám dỗ"
+                      ? t("dayResisted")
                       : day.status === "unknown"
-                      ? "Chưa khai báo"
-                      : "Tử tế"
+                      ? t("dayUnknown")
+                      : t("dayClean")
                   }`}
                   className={`aspect-square rounded-md ${colorClass}`}
                 />
@@ -313,10 +319,10 @@ export function SosDashboardTab({
             })}
           </div>
 
-          <div className="flex items-center justify-between text-[11px] font-bold text-theme-text/55 pt-1">
-            <span>Xanh: Tử tế • Đỏ: Mất lý trí • Xám: Chưa khai</span>
+          <div className="flex items-center justify-between text-[11px] font-bold text-theme-text/65 pt-1">
+            <span>{t("legend")}</span>
             <span className="text-amber-700">
-              {stats.totalRelapses === 0 ? "Thị trường đẹp" : "Thị trường ổn"}
+              {stats.totalRelapses === 0 ? t("marketGreat") : t("marketOk")}
             </span>
           </div>
         </section>
@@ -325,10 +331,10 @@ export function SosDashboardTab({
         <section className="rounded-3xl bg-white/85 border border-theme-border p-5 shadow-sm flex flex-col justify-between space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-black text-theme-text">
-              Giờ vàng mất nhân tính
+              {t("peakTitle")}
             </h3>
             <span className="text-xs font-extrabold text-rose-600">
-              Đỉnh: {stats.peakHourLabel}
+              {t("peak", { time: stats.peakHourLabel })}
             </span>
           </div>
 
@@ -340,10 +346,10 @@ export function SosDashboardTab({
                   : Math.max(22, Math.round((bucket.count / maxBucketCount) * 100));
               return (
                 <div
-                  key={bucket.label}
+                  key={bucket.hour}
                   className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end"
                 >
-                  <span className="text-[10px] font-extrabold text-theme-text/55">
+                  <span className="text-[10px] font-extrabold text-theme-text/65">
                     {bucket.count > 0 ? bucket.count : ""}
                   </span>
                   <div
@@ -356,8 +362,8 @@ export function SosDashboardTab({
                     }`}
                     style={{ height: `${pct}%` }}
                   />
-                  <span className="text-[11px] font-bold text-theme-text/60">
-                    {bucket.label}
+                  <span className="text-[11px] font-bold text-theme-text/65">
+                    {t("hour", { hour: bucket.hour })}
                   </span>
                 </div>
               );
@@ -370,7 +376,7 @@ export function SosDashboardTab({
             className="w-full inline-flex items-center justify-center gap-1.5 rounded-2xl bg-theme-accent py-2.5 text-xs font-black text-white shadow-sm hover:opacity-95 transition"
           >
             <Plus className="h-4 w-4" />
-            Lại Lọ nữa rồi! (Khai báo ngay)
+            {t("quickLog")}
           </button>
         </section>
       </div>

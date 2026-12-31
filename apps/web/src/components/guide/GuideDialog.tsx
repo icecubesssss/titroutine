@@ -49,7 +49,7 @@ function Sheet({
           ) : (
             <span className="h-11 w-11" aria-hidden />
           )}
-          <span className="flex-1 text-center text-sm font-bold text-theme-text/60">{t("heading")}</span>
+          <span className="flex-1 text-center text-sm font-bold text-theme-text/65">{t("heading")}</span>
           <button
             type="button"
             onClick={onClose}
@@ -137,9 +137,9 @@ export function GuideCenter({ onClose }: { onClose: () => void }) {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-bold">{t(`items.${id}.title`)}</span>
-                <span className="block truncate text-xs text-theme-text/60">{t(`items.${id}.purpose`)}</span>
+                <span className="block truncate text-xs text-theme-text/65">{t(`items.${id}.purpose`)}</span>
               </span>
-              <ChevronRight className="h-4 w-4 shrink-0 text-theme-text/40" />
+              <ChevronRight className="h-4 w-4 shrink-0 text-theme-text/65" />
             </button>
           </li>
         ))}

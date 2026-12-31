@@ -120,7 +120,28 @@
     "toastSlipped": "Đã ghi là vi phạm: {title}",
     "decrement": "Bớt 1 lần",
     "markHint": "Chạm ô: 1 lần là ✓, 2 lần là ✗, 3 lần để xoá.",
-    "goals": "Mục tiêu năm"
+    "goals": "Mục tiêu năm",
+    "neighborSidebar": "Hàng Xóm 🏡",
+    "currentHabitStreakHint": "Tính từ ngày mất chuỗi gần nhất hoặc ngày bắt đầu đến nay",
+    "tasksPending": "{count} việc cần làm",
+    "tasksOverdue": "{count} việc quá hạn",
+    "tasksDueToday": "{count} việc hạn hôm nay",
+    "tasksAllDone": "Đã xong hết việc",
+    "taskDone": "Đã xong",
+    "openTasks": "Xem Công việc",
+    "noTasksDue": "Không có công việc nào có hạn chót vào ngày này.",
+    "journalThatDay": "Nhật ký hôm đó",
+    "moodOfDay": "Cảm xúc: {mood}",
+    "yearOverviewTitle": "Tổng quan tiến độ cả năm",
+    "yearOverviewBody": "Xem biểu đồ thói quen, chuỗi ngày streak kỷ lục, phân bố hoàn thành theo tháng và lịch sử tâm trạng trong năm của bạn.",
+    "yearOverviewOpen": "Xem Thống kê & Phân tích chi tiết",
+    "backToWeek": "Quay lại Tuần",
+    "openWeek": "Xem tuần",
+    "backToThisMonth": "Về tháng này",
+    "selectedDay": "Ngày đang chọn",
+    "me": "Tôi",
+    "aFriend": "Một người bạn",
+    "notifications": "Thông báo"
   },
   "HabitModal": {
     "newTitle": "Thói quen mới",
@@ -310,7 +331,9 @@
     "taskCalendar": "Lịch tuần",
     "taskMonth": "Lịch tháng",
     "guides": "Hướng dẫn sử dụng",
-    "guidesSub": "Cách dùng từng tính năng"
+    "guidesSub": "Cách dùng từng tính năng",
+    "navSection": "Mục hiển thị",
+    "navHint": "Chọn những gì hiện ở thanh bên trái (máy tính) và trong “Thêm” (điện thoại). Ẩn đi không làm mất dữ liệu."
   },
   "Rooms": {
     "neighbors": "Hàng xóm"
@@ -400,7 +423,7 @@
       },
       "simplePhone": {
         "title": "Gọn hơn trên điện thoại",
-        "body": "Thanh dưới còn 4 nút, mọi thứ khác nằm trong “Thêm”. Thói quen và công việc chỉ cần chạm vòng tròn là xong."
+        "body": "Thanh dưới còn 4 nút, mọi thứ khác nằm trong “Thêm”. Thói quen chỉ cần chạm ô là xong."
       },
       "goals": {
         "title": "Mục tiêu năm và vision board",
@@ -412,7 +435,15 @@
       },
       "push": {
         "title": "Thông báo nhắc nhở",
-        "body": "Được nhắc thói quen, việc đến hạn và khi hàng xóm sang chơi, kể cả khi đã đóng app. Bật trong Cài đặt."
+        "body": "Được nhắc thói quen, việc chưa làm và khi hàng xóm sang chơi, kể cả khi đã đóng app. Bật trong Cài đặt."
+      },
+      "focusScreen": {
+        "title": "Tập trung toàn màn hình",
+        "body": "Tập trung giờ chiếm toàn màn hình. Trên điện thoại, bấm ▶ ở một việc để chuyển sang Đang làm và vào thẳng đó. Tải lại trang, đồng hồ vẫn chạy tiếp."
+      },
+      "chooseMenu": {
+        "title": "Tự chọn mục hiển thị",
+        "body": "Cân nặng, SOS và Xưởng Chibi tạm ẩn cho gọn, dữ liệu vẫn còn. Bật lại, hoặc ẩn bớt mục khác, trong Cài đặt → Mục hiển thị."
       }
     }
   },
@@ -717,7 +748,7 @@
         "purpose": "Phòng của bạn và bạn đồng hành, nơi bắt đầu mỗi ngày.",
         "s1": "Trên điện thoại, thẻ “Hôm nay” hiện việc tiếp theo. Bấm nút bên phải để làm, bấm vào tiêu đề để xem cả danh sách.",
         "s2": "Kéo bạn đồng hành để đi quanh phòng, bấm vào để mở cửa hàng.",
-        "s3": "Trên điện thoại, nút “Thêm” ở góc dưới chứa mọi tính năng còn lại và độ thân thiết. Trên máy tính, dùng thanh bên trái.",
+        "s3": "Trên điện thoại, nút “Thêm” ở góc dưới chứa mọi tính năng còn lại và độ thân thiết. Trên máy tính, dùng thanh bên trái. Chọn mục nào hiện trong Cài đặt → Mục hiển thị.",
         "s4": "“Tập trung & Nhạc” mở đồng hồ Pomodoro và nhạc nền. Trên điện thoại, mục này nằm trong “Thêm”.",
         "tip": "Bấm vào 🔥 để xem chuỗi ngày hoạt động thế nào. ❄️ hiện ra khi có ngày lỡ cần giữ chuỗi."
       },
@@ -743,8 +774,8 @@
         "title": "Công việc",
         "purpose": "Việc làm một lần, có thể kèm hạn chót.",
         "s1": "Bấm “Thêm việc”, đặt tên, độ ưu tiên, hạn chót và số phút cần tập trung.",
-        "s2": "Trên điện thoại, chạm vòng tròn là xong, chạm lại để bỏ. Trên máy tính, dùng nút trên thẻ hoặc kéo thả giữa các cột.",
-        "s3": "Bấm 🎧 ở một việc để bấm giờ tập trung và nghe nhạc.",
+        "s2": "Việc chia thành Chưa làm, Đang làm, Đã xong. Bấm ▶ để bắt đầu, ✓ khi xong, ↩ để đưa về Chưa làm. Lỡ tay thì bấm nút xanh ở Đã xong.",
+        "s3": "Trên điện thoại, bấm ▶ là vào thẳng màn hình tập trung. Trên máy tính, bấm 🎧 ở việc đang làm, hoặc kéo thả thẻ giữa các cột.",
         "s4": "Xong một việc, bạn nhận 🎯 bằng số phút tập trung đã đặt, dùng để mở khoá đồ trong cửa hàng.",
         "tip": "Hoàn thành sau hạn chót bị trừ 5% thân thiết. Không kịp thì dời hạn trước."
       },
@@ -754,7 +785,7 @@
         "s1": "Bấm chạy để bắt đầu. Nếu chọn một việc đang làm, đồng hồ lấy số phút của việc đó. Đĩa than quay khi đồng hồ chạy, kim đi dần vào giữa theo tiến độ. Chạm màn hình để bỏ qua đoạn mở đầu.",
         "s2": "Hết giờ sẽ có chuông và chuyển sang giờ nghỉ. Bấm chạy khi bạn sẵn sàng. Cứ 4 phiên thì được nghỉ dài.",
         "s3": "Trộn âm thanh nền hoặc dán link YouTube để nghe. Danh sách hay nghe có thể lưu lại.",
-        "s4": "Thu nhỏ để làm việc khác, đồng hồ và nhạc vẫn chạy. Bấm ✕ sẽ dừng nhạc.",
+        "s4": "Màn hình tập trung chiếm toàn màn hình. Thu nhỏ để làm việc khác, đồng hồ và nhạc vẫn chạy; mở lại app thì đồng hồ chạy tiếp. Trên điện thoại, khi còn việc đang làm, màn hình này tự mở lúc bạn vào app. Bấm ✕ để dừng hẳn.",
         "tip": "🎯 được cộng khi bạn đánh dấu việc đã xong, không phải khi đồng hồ chạy hết."
       },
       "shop": {
@@ -831,8 +862,8 @@
       "notifications": {
         "title": "Thông báo",
         "purpose": "Được nhắc đúng lúc, kể cả khi đã đóng app.",
-        "s1": "Bật trong Cài đặt, trên từng máy. iPhone cần thêm app vào màn hình chính trước.",
-        "s2": "Chọn giờ nhắc thói quen và giờ báo việc đến hạn. Thói quen đã đánh dấu hết thì không nhắc. Nếu chuỗi ngày sắp đứt, bạn được nhắc thêm lúc 21 giờ.",
+        "s1": "Bật trong Cài đặt, trên từng máy. Trên điện thoại: “Thêm” → “Thông báo”. iPhone cần thêm app vào màn hình chính trước.",
+        "s2": "Chọn giờ nhắc thói quen và giờ nhắc việc. Mỗi ngày bạn được báo các việc chưa làm, việc đến hạn và trễ hạn nêu trước. Mục tiêu năm chậm tiến độ thì báo mỗi tháng một lần. Thói quen đã đánh dấu hết thì không nhắc. Nếu chuỗi ngày sắp đứt, bạn được nhắc thêm lúc 21 giờ.",
         "s3": "Bạn được báo khi hàng xóm gửi lời chào, sang chơi hoặc làm hoạt động chung.",
         "s4": "Trên máy tính có thêm tiện ích trình duyệt: bấm biểu tượng để tích thói quen mà không cần mở app.",
         "tip": "Đang ở Chế độ đi nghỉ thì không có nhắc thói quen và việc."
@@ -860,16 +891,26 @@
     "now": "Cần làm ngay",
     "later": "Sắp tới",
     "someday": "Không có hạn",
-    "done": "Đã xong ({count})",
-    "allDone": "Xong hết rồi, nghỉ ngơi thôi!",
+    "allDone": "Không còn việc nào chưa làm.",
     "empty": "Chưa có việc nào. Thêm việc đầu tiên nhé.",
-    "inProgress": "Đang làm",
     "late": "Quá hạn từ {date}",
     "dueToday": "Hạn hôm nay",
     "due": "Hạn {date}",
     "urgent": "Gấp",
     "steps": "Bước {progress}",
-    "focus": "Tập trung làm: {title}"
+    "tab": {
+      "todo": "Chưa làm",
+      "in_progress": "Đang làm",
+      "done": "Đã xong"
+    },
+    "none": {
+      "in_progress": "Chưa có việc nào đang làm. Bấm ▶ ở một việc để bắt đầu.",
+      "done": "Chưa có việc nào xong."
+    },
+    "status": "Trạng thái công việc",
+    "start": "Bắt đầu làm: {title}",
+    "backToPending": "Chuyển về chưa làm: {title}",
+    "finish": "Đánh dấu xong: {title}"
   },
   "YearReview": {
     "title": "Nhìn lại năm {year}",
@@ -1151,8 +1192,8 @@
     "device": "Thông báo trên máy này",
     "habits": "Nhắc thói quen",
     "habitsHour": "Giờ nhắc thói quen",
-    "tasks": "Việc và mục tiêu đến hạn",
-    "tasksHour": "Giờ báo việc đến hạn",
+    "tasks": "Việc chưa làm và mục tiêu",
+    "tasksHour": "Giờ nhắc việc",
     "neighbours": "Hàng xóm tương tác",
     "focus": "Hết giờ tập trung",
     "test": "Gửi thử một thông báo",
@@ -1172,7 +1213,7 @@
     "streakTitle": "Giữ chuỗi {count} ngày nhé",
     "habitsBody": "Chưa đánh dấu: {titles}",
     "tasksTitle": "Hôm nay có {count} việc đến hạn",
-    "weekTitle": "Tuần mới, xem lại một chút",
+    "weekTitle": "Tháng mới, xem lại mục tiêu năm",
     "lateTasks": "{count} việc đã trễ hạn",
     "goalsBehind": "{count} mục tiêu đang chậm tiến độ",
     "vibeTitle": "{name} gửi bạn một lời chào",
@@ -1259,6 +1300,854 @@
         "s5": "Ghim biểu tượng Titroutine lên thanh trình duyệt. Bấm vào để tích thói quen, bấm “Ghim” để mở thành cửa sổ nhỏ.",
         "tip": "Bạn cần đăng nhập Titroutine trên cùng trình duyệt. Safari chưa dùng được tiện ích này."
       }
+    },
+    "openTitle": "Còn {count} việc chưa làm",
+    "otherTasks": "{count} việc khác chưa làm"
+  },
+  "Focus": {
+    "defaultPlaylist": "Playlist YouTube",
+    "defaultVideo": "Video YouTube",
+    "modes": {
+      "focus": "Tập trung",
+      "short_break": "Nghỉ ngắn",
+      "long_break": "Nghỉ dài"
+    },
+    "invalidLink": "Link YouTube chưa hợp lệ (hỗ trợ watch, youtu.be, live, playlist).",
+    "expandPomodoro": "Mở rộng Pomodoro",
+    "expand": "Mở rộng",
+    "freeFocus": "Focus tự do",
+    "onBreak": "Đang nghỉ",
+    "pause": "Tạm dừng",
+    "run": "Chạy",
+    "start": "Bắt đầu",
+    "musicPlaying": "Nhạc đang phát nền",
+    "tabFocus": "Focus",
+    "tabBreak": "Nghỉ {minutes}p",
+    "theme": "Theme {name}",
+    "themeLocked": "{name} — Mở khóa trong Cửa hàng ({price} 🎯)",
+    "minimizeHint": "Thu nhỏ thành thanh nổi (nhạc vẫn phát)",
+    "minimize": "Thu nhỏ",
+    "closeHint": "Đóng Pomodoro & dừng nhạc",
+    "close": "Đóng",
+    "parallel": "Đang chạy song song ({count})",
+    "finishTaskHint": "Đánh dấu xong task đang chọn",
+    "finishTask": "Xong task này",
+    "freeFocusHint": "Chế độ Focus tự do · Chuyển tab làm với AI thoải mái",
+    "reset": "Đặt lại đồng hồ",
+    "skip": "Chuyển sang phiên tiếp theo",
+    "sessions": "{count} phiên",
+    "ambientTab": "Ambient",
+    "unmuteAmbient": "Bật tiếng Ambient",
+    "muteAmbient": "Tắt tiếng Ambient",
+    "hideMusic": "Ẩn nhạc",
+    "showMusic": "Mở nhạc",
+    "demo": "Demo",
+    "loopOnHint": "Đang bật lặp lại (replay)",
+    "loopOffHint": "Bật lặp lại (replay)",
+    "loopOn": "Lặp",
+    "loopOff": "Không lặp",
+    "stopYt": "Dừng YT",
+    "savedLists": "List đã lưu ({count})",
+    "removeListHint": "Xóa list đã lưu",
+    "removeList": "Xóa {name}",
+    "linkPlaceholder": "Dán link YouTube hoặc playlist...",
+    "play": "Phát",
+    "saveHint": "Lưu vào danh sách của bạn và phát ngay",
+    "save": "Lưu",
+    "namePlaceholder": "Tên list (tuỳ chọn — để trống tự lấy tên YouTube)",
+    "openShop": "Mở Cửa hàng để mở khóa",
+    "volume": "Âm lượng {name}",
+    "mixHint": "Có thể trộn nhiều tiếng nền cùng lúc với nhạc YouTube.",
+    "saveCurrentHint": "Lưu list đang phát vào danh sách của bạn",
+    "saveCurrent": "Lưu list",
+    "looping": "🔁 Lặp lại",
+    "background": "Chạy nền",
+    "playerTitle": "YouTube Focus Player",
+    "ambient": {
+      "rain": {
+        "label": "Mưa rơi",
+        "description": "Tiếng mưa dịu đều ngoài hiên"
+      },
+      "brown": {
+        "label": "Brown Noise",
+        "description": "Âm trầm ấm giúp tập trung sâu"
+      },
+      "fireplace": {
+        "label": "Lò sưởi",
+        "description": "Tiếng lửa cháy lách tách ấm áp"
+      },
+      "wind": {
+        "label": "Gió nhẹ",
+        "description": "Gió thoảng qua tán cây yên tĩnh"
+      },
+      "ocean": {
+        "label": "Sóng biển",
+        "description": "Nhịp sóng vỗ bờ êm ái đều đặn"
+      },
+      "cafe": {
+        "label": "Quán cà phê",
+        "description": "Không gian rì rầm ấm cúng như tiệm quen"
+      },
+      "night_forest": {
+        "label": "Rừng đêm",
+        "description": "Gió đêm mát lành hòa tiếng dế ngân"
+      },
+      "train": {
+        "label": "Tàu hỏa",
+        "description": "Nhịp bánh tàu lăn đều trên đường ray"
+      }
+    },
+    "themes": {
+      "cozy_cream": {
+        "description": "Tông kem ấm áp mặc định"
+      },
+      "matcha": {
+        "description": "Xanh trà dịu mắt giúp thư giãn"
+      },
+      "midnight": {
+        "description": "Nền tối sâu cho phiên học đêm"
+      },
+      "sakura": {
+        "description": "Hồng phấn nhẹ nhàng mùa xuân"
+      },
+      "nord": {
+        "description": "Xanh băng Bắc Âu sắc nét, ít mỏi mắt"
+      },
+      "espresso": {
+        "description": "Nâu cà phê rang đậm và ánh hổ phách"
+      },
+      "sunset": {
+        "description": "Hoàng hôn cam đào rực rỡ ấm cúng"
+      },
+      "lavender": {
+        "description": "Tím oải hương dịu êm lúc chạng vạng"
+      }
+    }
+  },
+  "Tasks": {
+    "boardTitle": "📋 Bảng Công Việc",
+    "viewKanban": "Kanban",
+    "viewWeek": "Lịch tuần",
+    "viewMonth": "Lịch tháng",
+    "scopeWeek": "Tuần + Quá hạn",
+    "scopeAll": "Tất cả",
+    "add": "Thêm việc",
+    "close": "Đóng",
+    "status": {
+      "todo": "Chưa làm",
+      "in_progress": "Đang làm",
+      "done": "Đã xong"
+    },
+    "priority": {
+      "low": "Thấp",
+      "medium": "Thường",
+      "high": "Gấp"
+    },
+    "self": "Bản thân",
+    "pet": "Thỏ cưng",
+    "emptyColumn": "Kéo thả hoặc thêm việc vào đây",
+    "timeUp": "⏰ Hết giờ!",
+    "edit": "Chỉnh sửa công việc",
+    "subtasks": "Nhiệm vụ con",
+    "minutes": "{count} phút",
+    "overdue": "Quá hạn {date}",
+    "backToTodo": "Đưa về Chưa làm",
+    "openFocusHint": "Mở Pomodoro & Nhạc nền cho task này",
+    "openFocus": "Mở Pomodoro & Nhạc nền",
+    "startHint": "Bắt đầu làm",
+    "markDone": "Đánh dấu hoàn thành",
+    "start": "Bắt đầu",
+    "finish": "Xong",
+    "stillCreating": "Công việc đang được tạo, đợi một chút rồi thử lại nhé!",
+    "errorMove": "Lỗi chuyển cột: {error}",
+    "errorSubtask": "Lỗi cập nhật subtask: {error}",
+    "errorCreate": "Lỗi tạo công việc: {error}",
+    "errorUpdate": "Lỗi cập nhật chi tiết: {error}",
+    "errorDelete": "Lỗi xóa công việc: {error}"
+  },
+  "TaskCalendar": {
+    "weekday": {
+      "mon": "Thứ 2",
+      "tue": "Thứ 3",
+      "wed": "Thứ 4",
+      "thu": "Thứ 5",
+      "fri": "Thứ 6",
+      "sat": "Thứ 7",
+      "sun": "CN"
+    },
+    "weekdayShort": {
+      "mon": "T2",
+      "tue": "T3",
+      "wed": "T4",
+      "thu": "T5",
+      "fri": "T6",
+      "sat": "T7",
+      "sun": "CN"
+    },
+    "priority": {
+      "low": "Thấp",
+      "medium": "Vừa",
+      "high": "Cao"
+    },
+    "priorityDetail": {
+      "low": "Thấp",
+      "medium": "Vừa",
+      "high": "Gấp"
+    },
+    "overdueTitle": "Việc quá hạn chưa xong ({count})",
+    "overdueHint": "Kéo vào ngày mới trên lịch hoặc dời nhanh về hôm nay",
+    "prevMonth": "Tháng trước",
+    "nextMonth": "Tháng sau",
+    "thisMonth": "Tháng này",
+    "monthTitle": "Tháng {month} / {year}",
+    "monthDone": "{done}/{total} việc xong",
+    "dayDetail": "Chi tiết ngày {date}",
+    "dayDetailToday": "Chi tiết ngày {date} (Hôm nay)",
+    "add": "Thêm việc",
+    "addTo": "Thêm việc vào {day}",
+    "dayEmpty": "Chưa có việc vào ngày này. Kéo việc từ bên dưới thả vào ô ngày trên lịch nhé!",
+    "dropOnDay": "Thả vào ngày này",
+    "noTasks": "Chưa có việc",
+    "dropHere": "Thả vào đây",
+    "markDone": "Đánh dấu hoàn thành",
+    "markNotDone": "Đánh dấu chưa xong",
+    "dragTask": "Kéo thả công việc: {title}",
+    "startFocus": "Bắt đầu đếm giờ tập trung",
+    "startTimer": "Bắt đầu đếm giờ",
+    "startTimerMinutes": "Bắt đầu đếm giờ ({count}p)",
+    "minutesShort": "{count}p",
+    "unscheduledTitle": "📋 Việc chưa xếp lịch ({count})",
+    "dropToUnschedule": "Thả vào đây để bỏ hạn chót",
+    "unscheduledEmpty": "Kéo công việc từ lịch thả vào đây để bỏ hạn chót",
+    "unscheduledHint": "Kéo thả vào ngày trên lịch hoặc gán nhanh",
+    "today": "Hôm nay",
+    "oldDue": "Hạn cũ: {date}",
+    "focusMinutes": "{count} phút tập trung",
+    "overdueOn": "Quá hạn ({date})",
+    "redo": "Làm lại",
+    "complete": "Hoàn thành",
+    "edit": "Sửa"
+  },
+  "TaskForm": {
+    "titleEdit": "✏️ Sửa Công Việc",
+    "titleNew": "🌱 Thêm Công Việc Mới",
+    "close": "Đóng",
+    "nameLabel": "Tên công việc",
+    "namePlaceholder": "Ví dụ: Hoàn thành báo cáo môn học...",
+    "subtasksLabel": "Nhiệm vụ con (Subtasks)",
+    "subtaskPlaceholder": "Nhập nhiệm vụ con...",
+    "addSubtask": "Thêm",
+    "noSubtasks": "Chưa có nhiệm vụ con nào.",
+    "removeSubtask": "Xóa nhiệm vụ con",
+    "assigneeLabel": "Người làm",
+    "assigneeHint": "Người thực hiện công việc",
+    "self": "Bản thân",
+    "pet": "Thỏ cưng 🐰",
+    "priorityLabel": "Độ ưu tiên",
+    "priorityHint": "Độ ưu tiên công việc",
+    "priority": {
+      "low": "Thấp",
+      "medium": "Trung bình",
+      "high": "Cao"
+    },
+    "focusLabel": "Thời gian tập trung",
+    "focusHint": "Thời gian tập trung dự kiến",
+    "minutes": "{count} phút",
+    "minutesPomo": "{count} phút (Pomo)",
+    "customMinutes": "Tự nhập phút...",
+    "customPlaceholder": "Số phút...",
+    "minutesUnit": "phút",
+    "deadlineLabel": "Hạn chót",
+    "deadlineHint": "Hạn chót công việc",
+    "deadlinePlaceholder": "Chọn ngày hạn chót",
+    "clearDeadline": "Xoá hạn",
+    "today": "⚡ Hôm nay",
+    "tomorrow": "📅 Ngày mai",
+    "thisSaturday": "🌿 Thứ 7 này",
+    "rewardTitle": "Phần thưởng hoàn thành",
+    "rewardBody": "Nhận ngay <b>+{count} Focus Tokens</b> để mua sắm đồ tập trung!",
+    "delete": "Xoá",
+    "deleteConfirm": "Chắc chưa?",
+    "save": "Lưu thay đổi",
+    "create": "Tạo công việc"
+  },
+  "NeighborTask": {
+    "status": {
+      "todo": "📝 Chưa làm",
+      "in_progress": "🌱 Đang làm",
+      "done": "✨ Đã xong"
+    },
+    "priority": {
+      "low": "LOW",
+      "medium": "MEDIUM",
+      "high": "HIGH"
+    },
+    "me": "Tôi",
+    "mine": "Task của tôi",
+    "cheer": "Gửi lời cổ vũ",
+    "cheerSent": "Đã gửi!",
+    "copy": "Sao chép",
+    "copied": "Đã chép"
+  },
+  "Sos": {
+    "header": {
+      "title": "Lọ SOS",
+      "subtitle": "Không gian riêng tư theo dõi kỷ luật & rèn nghị lực."
+    },
+    "tabs": {
+      "dashboard": "Bản tin",
+      "log": "Khai báo",
+      "pledge": "Cai Lọ",
+      "academy": "Học viện",
+      "chat": "LọGPT"
+    },
+    "toast": {
+      "welcome": "Chào mừng tới Lọ SOS! +50 XP khởi đầu.",
+      "resisted": "Xuất sắc! Bạn đã giữ được liêm sỉ (+{xp} XP).",
+      "logged": "Đã lưu biên bản hiện trường. Đứng dậy làm lại từ bây giờ nhé!",
+      "backfilledSlip": "Đã khai báo bù. Thành thật với mình là bước khó nhất rồi, hôm nay làm lại nhé!",
+      "backfilled": "Đã khai báo bù, dữ liệu gọn gàng rồi!",
+      "deleted": "Đã xóa biên bản.",
+      "pledged": "Đã tuyên thệ hôm nay! +{xp} XP.",
+      "courseDone": "Hoàn thành khóa học! +{xp} XP."
+    },
+    "onboarding": {
+      "version": "Lọ SOS v4.0",
+      "private": "18+ • Riêng tư",
+      "title": "BẠN LẠI LỌ À?",
+      "lead": "Không sao, chúng tôi có cả một hệ thống quản trị dành riêng cho bạn.",
+      "motto": "“Ứng dụng không giúp bạn có người yêu, nhưng ít nhất giúp bạn có số liệu.”",
+      "truthLabel": "Sự thật {number}",
+      "truthCode": "SỰ THẬT {number}/{total}",
+      "next": "Tiếp",
+      "confirm18": "Tôi xác nhận đã <b>đủ 18 tuổi</b> và sẵn sàng đối mặt với sự thật phũ phàng của bản thân.",
+      "starting": "Đang khởi tạo hồ sơ...",
+      "start": "Cứu lấy cuộc đời tôi",
+      "regular": "Tôi là khách quen"
+    },
+    "truths": {
+      "1": {
+        "quote": "“Người ta có người yêu. Bạn có Dashboard.”",
+        "sub": "Cứu lấy đôi tay trước khi quá muộn."
+      },
+      "2": {
+        "quote": "“Nghị lực thường bốc hơi nhanh nhất sau 23 giờ.”",
+        "sub": "Số liệu không nói dối — ghi nhận để biết giờ nào cần tắt Wi-Fi."
+      },
+      "3": {
+        "quote": "“Thuật toán rất mạnh, nhưng bạn có nút bấm cắt cơn.”",
+        "sub": "Mỗi lần vượt qua cám dỗ đều được cộng điểm kinh nghiệm thực."
+      },
+      "4": {
+        "quote": "“Dữ liệu này 100% bí mật — chỉ riêng bạn thấy.”",
+        "sub": "Không hiện ở Hàng Xóm, không chia sẻ ra ngoài. Bắt đầu thôi!"
+      }
+    },
+    "dashboard": {
+      "eyebrow": "BẢN TIN NÓNG • THEO DÕI NGHỊ LỰC",
+      "greeting": "Chào người có đôi tay bận rộn nhất hệ mặt trời.",
+      "alive": "Còn thở",
+      "newsTitle": "Tin tức nội bộ",
+      "newsNone": "Chưa ghi nhận biến cố nào! Hệ thống đang theo dõi chặt chẽ sau 23 giờ.",
+      "newsPeak": "KHẨN: Phát hiện nghị lực giảm mạnh quanh khung {time}! Hãy cân nhắc tắt Wi-Fi sớm.",
+      "tip1": "Mẹo: Đặt điện thoại cách giường 2 mét giảm 70% nguy cơ mất lý trí sau 23h.",
+      "tip2": "Thông báo nội bộ: Uống 1 cốc nước lạnh giúp não bộ tỉnh táo lại sau 30 giây.",
+      "tip3": "Cảnh báo: Thuật toán video ngắn hoạt động mạnh nhất khi bạn nằm trên giường.",
+      "changeNews": "Đổi tin tức",
+      "cleanDays": "Ngày làm người tử tế",
+      "days": "{count} ngày",
+      "times": "{count} lần",
+      "miracle": "Kỳ tích",
+      "loneliness": "Độ ế toàn phần",
+      "stable": "Ổn định",
+      "relapses": "Tổng số lần tự hủy",
+      "willpower": "Nghị lực còn sót lại",
+      "pledges": "Số lần hứa sẽ bỏ",
+      "brokenPledges": "Số lần thất hứa",
+      "humanKpi": "KPI làm người (ngày đã khai)",
+      "hands": "Tình trạng đôi tay",
+      "handResting": "Đang nghỉ",
+      "handWarning": "Cảnh báo",
+      "stockTitle": "Biến động cổ phiếu nghị lực",
+      "stockHint": "Xu hướng 10 ngày gần nhất (lên khi giữ chuỗi, giảm khi tái phạm).",
+      "stockAria": "Biểu đồ cổ phiếu nghị lực",
+      "heatmapTitle": "Những ngày không muốn nhắc lại",
+      "weeks12": "12 tuần",
+      "dayRelapse": "Mất lý trí",
+      "dayResisted": "Vượt qua cám dỗ",
+      "dayUnknown": "Chưa khai báo",
+      "dayClean": "Tử tế",
+      "legend": "Xanh: Tử tế • Đỏ: Mất lý trí • Xám: Chưa khai",
+      "marketGreat": "Thị trường đẹp",
+      "marketOk": "Thị trường ổn",
+      "peakTitle": "Giờ vàng mất nhân tính",
+      "peak": "Đỉnh: {time}",
+      "hour": "{hour}h",
+      "quickLog": "Lại Lọ nữa rồi! (Khai báo ngay)"
+    },
+    "log": {
+      "eyebrow": "BIÊN BẢN HIỆN TRƯỜNG",
+      "title": "KHAI BÁO HÀNH VI BẤT ỔN",
+      "subtitle": "Mọi lời khai được lưu riêng tư để hệ thống phân tích giờ vàng và nguyên nhân.",
+      "incidents": "{count} biến cố",
+      "when": "Thời điểm gây án",
+      "moodBefore": "Tâm trạng trước khi mất lý trí",
+      "moodAfter": "Tâm trạng sau khi trở về thực tại",
+      "trigger": "Nguyên nhân dẫn đến biến cố",
+      "note": "Lời khai của đối tượng (tuỳ chọn)",
+      "notePlaceholder": "VD: Thuật toán TikTok đêm qua quá nguy hiểm, tôi đã không kịp phản kháng...",
+      "submitSlip": "Vâng, tôi lại Lọ",
+      "submitResisted": "Tôi vẫn còn liêm sỉ (+50 XP)",
+      "historyTitle": "Lịch sử những quyết định",
+      "historyEmpty": "Hồ sơ hiện đang sạch bóng. Tiếp tục phát huy nhé!",
+      "resistedItem": "Vượt qua cám dỗ — {reason}",
+      "today": "Hôm nay",
+      "daysAgo": "-{count} ngày",
+      "delete": "Xóa biên bản"
+    },
+    "options": {
+      "lonely": "Cô đơn có tổ chức",
+      "idle": "Rảnh rỗi sinh nông nổi",
+      "stressed": "Căng thẳng / Stress",
+      "bored": "Chán đời nhẹ",
+      "sleepless": "Mất ngủ lúc khuya",
+      "curious": "Tò mò vô hại",
+      "empty": "Trống rỗng toàn tập",
+      "regret": "Hối hận sâu sắc",
+      "sleepy": "Buồn ngủ ngang",
+      "existential": "Tự vấn nhân sinh",
+      "tired": "Bình thường nhưng mệt",
+      "proud": "Tự hào giữ được lý trí",
+      "triggerIdle": "Rảnh quá sinh nông nổi.",
+      "triggerFeed": "Thuật toán TikTok / Reels hãm hại",
+      "triggerLate": "Thức khuya sau 23h một mình",
+      "triggerPressure": "Áp lực công việc / học tập",
+      "triggerHabit": "Thói quen cũ tự động kích hoạt",
+      "triggerSleepless": "Mất ngủ không biết làm gì",
+      "unknown": "Không rõ",
+      "backfilled": "Khai báo bù"
+    },
+    "backfill": {
+      "allDone": "Mọi ngày đều đã được khai báo. Dữ liệu gọn gàng!",
+      "title": "Khai báo bù",
+      "hint": "Những ngày này chưa có dữ liệu. Lỡ thì ghi là lỡ, số liệu đúng mới giúp được bạn.",
+      "today": "Hôm nay",
+      "yesterday": "Hôm qua",
+      "twoDaysAgo": "Hôm kia",
+      "dayLabel": "{day}, {date}",
+      "hourAria": "Khoảng mấy giờ, {day}",
+      "hour": "Khoảng {hour}h",
+      "clean": "Sạch",
+      "slipped": "Lỡ rồi",
+      "saving": "Đang lưu…",
+      "save": "Lưu {count} ngày",
+      "restClean": "{count} ngày cũ còn lại đều sạch"
+    },
+    "weekdays": {
+      "0": "CN",
+      "1": "T2",
+      "2": "T3",
+      "3": "T4",
+      "4": "T5",
+      "5": "T6",
+      "6": "T7"
+    },
+    "reminder": {
+      "unsupported": "Trình duyệt này không hỗ trợ thông báo hệ thống.",
+      "blocked": "Thông báo đang bị chặn. Hãy cho phép trong cài đặt trang của trình duyệt.",
+      "title": "Nhắc khai báo",
+      "from": "Mỗi ngày từ",
+      "inApp": "Nhắc trong app",
+      "system": "Thông báo hệ thống",
+      "hint": "Thông báo hiện khi Titroutine đang mở trong một tab, và không nhắc tới Lọ SOS để giữ kín đáo."
+    },
+    "pledge": {
+      "status": "Đang giữ vững kỷ luật",
+      "title": "Thời gian làm người tử tế liên tục",
+      "subtitle": "Mỗi phút trôi qua là một lần não bộ hồi phục thêm một chút.",
+      "days": "Ngày",
+      "hours": "Giờ",
+      "minutes": "Phút",
+      "seconds": "Giây",
+      "done": "Hôm nay đã tuyên thệ giữ vững lý trí!",
+      "make": "Hứa sẽ bỏ hôm nay (+30 XP)",
+      "totals": "Tổng số lần hứa: {made} • Thất hứa: {broken}",
+      "urgentEyebrow": "CẮT CƠN KHẨN CẤP",
+      "urgentTitle": "Nghị lực sắp hết pin?",
+      "urgentHint": "Mở phòng Thiền định để hít thở 4-7-8 hạ nhiệt hệ thần kinh ngay lập tức.",
+      "openMeditation": "Mở Thiền định ngay",
+      "checklistTitle": "Checklist đánh lạc hướng trong 3 phút:",
+      "passed": "Đã vượt qua cơn bốc đồng?",
+      "logResisted": "Ghi nhận “Tôi vẫn còn liêm sỉ” (+50 XP)"
+    },
+    "checklist": {
+      "water": "Đứng dậy uống ngay 1 cốc nước lạnh",
+      "leave": "Rời khỏi phòng / đi ra chỗ có người",
+      "pushup": "Hít đất 15 cái hoặc giãn cơ 2 phút",
+      "wifi": "Đóng ngay TikTok / tab ẩn danh & đặt máy xuống"
+    },
+    "academy": {
+      "back": "Quay lại Học viện",
+      "levelOf": "Cấp {level}/12",
+      "currentTitle": "Danh hiệu hiện tại",
+      "toNext": "Còn {xp} XP nữa để lên chức {rank}.",
+      "maxed": "Bạn đã đạt cảnh giới tối thượng!",
+      "ranksTitle": "Hệ thống cấp bậc Lọ Vương (12 cấp)",
+      "rankRow": "Cấp {level}: {rank}",
+      "current": "Hiện tại",
+      "passed": "Đã qua",
+      "legend": "Huyền thoại",
+      "badgeCount": "{unlocked}/{total} huy hiệu",
+      "badgesTitle": "Bộ sưu tập thành tựu",
+      "openMeditation": "Mở phòng Thiền định",
+      "complete": "Hoàn thành (+{xp} XP)",
+      "eyebrow": "ĐÀO TẠO NHÂN PHẨM",
+      "title": "HỌC VIỆN CAI LỌ",
+      "subtitle": "Nơi rèn luyện kỷ luật và tích lũy XP thăng cấp Lọ Vương.",
+      "ranks": "Cấp bậc",
+      "rankSummary": "Cấp {level}/12 • {rank}",
+      "badges": "Thành tựu",
+      "learned": "Đã học",
+      "viewLesson": "Xem giáo án"
+    },
+    "ranks": {
+      "1": "Lọ tập sự",
+      "2": "Lọ chuyên viên",
+      "3": "Lọ tổ trưởng",
+      "4": "Lọ trưởng phòng",
+      "5": "Giám đốc nghị lực",
+      "6": "Tổng tư lệnh bàn tay",
+      "7": "Chủ tịch tập đoàn Lọ",
+      "8": "Lọ Vương",
+      "9": "Lọ Đế",
+      "10": "Thánh nhân hoàn lương",
+      "11": "Đại đạo vô Lọ",
+      "12": "Phi thăng khỏi nhân gian"
+    },
+    "courses": {
+      "course_01": {
+        "code": "Khóa 01",
+        "title": "Bàn tay nghe lời",
+        "duration": "15 phút",
+        "difficulty": "Dễ",
+        "description": "Bài tập cai nghiện phản xạ bấm nhầm vào tab ẩn danh lúc nửa đêm.",
+        "badge": "Cơ bản",
+        "action": "Vào học ngay",
+        "step1": "Nhận diện 3 dấu hiệu báo trước cơn bốc đồng (lướt feed vô thức, khóa cửa phòng, ở một mình khuya).",
+        "step2": "Đặt điện thoại cách giường ít nhất 2 mét trước giờ ngủ.",
+        "step3": "Quy tắc 5 phút: khi muốn mở tab ẩn danh, đứng dậy uống 1 ly nước lạnh trước."
+      },
+      "course_02": {
+        "code": "Khóa 02",
+        "title": "Hít thở thay vì suy nghĩ linh tinh",
+        "duration": "5 phút",
+        "difficulty": "Cấp tốc",
+        "description": "Chuyển sang phòng Thiền định để hít thở 4-7-8, hạ nhiệt hệ thần kinh trước khi quá muộn.",
+        "badge": "Mới",
+        "action": "Mở Thiền định",
+        "step1": "Hít vào bằng mũi 4 giây.",
+        "step2": "Giữ hơi thở 7 giây để làm chậm nhịp tim.",
+        "step3": "Thở ra chậm rãi 8 giây và lặp lại 4 chu kỳ."
+      },
+      "course_03": {
+        "code": "Khóa 03",
+        "title": "Ngủ sớm cứu lấy nhân phẩm",
+        "duration": "20 phút",
+        "difficulty": "Khó",
+        "description": "Đóng TikTok, tắt Wi-Fi và đi ngủ trước khi thuật toán dẫn lối sau 23h.",
+        "badge": "Cảnh báo 23h",
+        "action": "Xem giáo án",
+        "step1": "Đặt giới nghiêm màn hình lúc 22:45 — bật chế độ Không làm phiền.",
+        "step2": "Thay 15 phút lướt mạng trên giường bằng đọc sách giấy hoặc viết 3 dòng nhật ký.",
+        "step3": "Nếu không ngủ được sau 20 phút, ngồi dậy uống nước thay vì cầm điện thoại."
+      }
+    },
+    "badges": {
+      "onboard": {
+        "title": "Dám nhìn sự thật",
+        "description": "Hoàn tất thủ tục nhập môn Lọ SOS"
+      },
+      "day_1": {
+        "title": "24 giờ tử tế",
+        "description": "Giữ chuỗi sạch ít nhất 1 ngày"
+      },
+      "day_3": {
+        "title": "Qua cơn bĩ cực",
+        "description": "Giữ chuỗi sạch liên tiếp 3 ngày"
+      },
+      "day_7": {
+        "title": "Tuần lễ vàng",
+        "description": "Đạt 7 ngày làm người tử tế"
+      },
+      "day_14": {
+        "title": "Kỳ tích 2 tuần",
+        "description": "Đạt 14 ngày liên tiếp không mất lý trí"
+      },
+      "day_30": {
+        "title": "Bậc thầy tự chủ",
+        "description": "Đạt mốc 30 ngày sạch"
+      },
+      "first_pledge": {
+        "title": "Lời thề đầu tiên",
+        "description": "Bấm Hứa sẽ bỏ ít nhất 1 lần"
+      },
+      "first_resist": {
+        "title": "Còn liêm sỉ",
+        "description": "Vượt qua cám dỗ thành công 1 lần"
+      },
+      "student": {
+        "title": "Học viên gương mẫu",
+        "description": "Hoàn thành ít nhất 1 khóa tại Học viện"
+      },
+      "xp_1000": {
+        "title": "Giám đốc nghị lực",
+        "description": "Tích lũy từ 1.000 XP trở lên"
+      }
+    },
+    "chat": {
+      "name": "LọGPT",
+      "tagline": "AI không thể cứu cả thế giới, nhưng đang cố cứu bạn.",
+      "meditation": "Thiền định",
+      "online": "Online",
+      "byline": "LọGPT • Gemini AI",
+      "welcome": "Chào bạn. Tôi đã đọc hồ sơ ({days} ngày tử tế, giờ nguy hiểm nhất quanh {time}) và cần vài giây để bình tĩnh. Hôm nay bạn cần cứu nguy chuyện gì?",
+      "prompt1": "Cứu tôi, nghị lực sắp hết pin.",
+      "prompt2": "Phân tích những quyết định gần đây của tôi.",
+      "prompt3": "Cho tôi kế hoạch sống sót qua 23 giờ đêm nay.",
+      "busy": "LọGPT đang bận thở sâu, bạn thử gửi lại nhé.",
+      "offline": "Không kết nối được tới Gemini API. Bạn kiểm tra mạng và thử lại nhé.",
+      "thinking": "LọGPT đang suy ngẫm...",
+      "placeholder": "Tâm sự với LọGPT...",
+      "send": "Gửi tin nhắn",
+      "noKey": "Chưa cấu hình GEMINI_API_KEY trong .env.local nên LọGPT chưa thể trả lời.",
+      "emptyMessage": "Tin nhắn không được để trống.",
+      "overloaded": "LọGPT đang quá tải, bạn thử lại sau vài giây nhé.",
+      "failed": "Có lỗi xảy ra khi kết nối LọGPT."
+    },
+    "errors": {
+      "readFailed": "Không đọc được dữ liệu Lọ SOS. Hãy chắc chắn đã chạy migration 22_sos_recovery.sql.",
+      "future": "Thời điểm khai báo không thể ở tương lai.",
+      "saveFailed": "Không thể lưu khai báo.",
+      "outOfRange": "Có ngày nằm ngoài khoảng được khai báo bù.",
+      "badTime": "Thời điểm khai báo bù không hợp lệ.",
+      "badStatus": "Trạng thái ngày không hợp lệ.",
+      "noDays": "Chưa chọn ngày nào để khai báo.",
+      "cleanFailed": "Chưa lưu được ngày sạch. Hãy chắc chắn đã chạy migration 23_sos_clean_days.sql.",
+      "backfillFailed": "Không thể lưu khai báo bù.",
+      "noCourse": "Khóa học không tồn tại.",
+      "completeFailed": "Không thể ghi nhận hoàn thành."
+    }
+  },
+  "Meditation": {
+    "title": "Thiền định",
+    "subtitle": "Thay thế thói quen hằng ngày · Giữ chuỗi & nhận xu cùng {name}",
+    "days": "{count} ngày",
+    "seconds": "{count} giây",
+    "minutes": "{count} phút",
+    "minutesSeconds": "{mins}p {secs}s",
+    "minutesShort": "{count}p",
+    "sessions": "{count} phiên",
+    "savedWithCoins": "Đã lưu phiên thiền {duration}! +{coins} 🪙 & đã tính vào chuỗi hôm nay.",
+    "savedNoCoins": "Đã lưu phiên thiền {duration}! (Đã nhận tối đa phần thưởng xu hôm nay, phiên vẫn được ghi nhận.)",
+    "statusWarmup": "🌬️ Hít thở cùng {name}...",
+    "statusPaused": "⏸️ Tạm dừng",
+    "statusMeditating": "🪷 {name} đang ngồi thiền cùng bạn",
+    "statusDone": "✨ Chúc mừng bạn hoàn thành phiên thiền!",
+    "statusReady": "🌱 Sẵn sàng ngồi yên cùng {name}",
+    "modeTimed": "⏱️ Hẹn giờ (Đếm ngược)",
+    "modeOpen": "♾️ Tự do (Đếm xuôi)",
+    "durationBig": "<num>{count}</num><unit>phút</unit>",
+    "durationAria": "Thời lượng thiền (phút)",
+    "openHint": "Ngồi tự do không giới hạn thời gian — bấm kết thúc bất cứ khi nào bạn muốn (tối thiểu 1 phút để nhận thưởng).",
+    "bellTitle": "Chuông mở & kết",
+    "preview": "Nghe thử",
+    "bells": {
+      "singing_bowl": "Chuông xoay",
+      "temple_bell": "Chuông chùa",
+      "soft_gong": "Chiêng trầm",
+      "none": "Im lặng"
+    },
+    "sessionOptions": "Tùy chọn phiên",
+    "intervalBell": "Chuông nhắc giữa phiên",
+    "intervalNone": "Tắt",
+    "intervalHalfway": "Giữa phiên",
+    "intervalEvery5": "Mỗi 5 phút",
+    "warmupOption": "3 nhịp thở chuẩn bị",
+    "ambientTitle": "Âm thanh nền",
+    "ambientActive": "Âm thanh nền ({count} đang bật)",
+    "unmute": "Bật tiếng",
+    "mute": "Tắt tiếng",
+    "ambientStopAll": "Tắt hết",
+    "ambientCollapse": "Thu gọn",
+    "ambientMix": "Trộn âm",
+    "shopLocked": "Shop",
+    "start": "Bắt đầu ngồi thiền",
+    "inhale": "Hít vào...",
+    "hold": "Giữ nhẹ...",
+    "exhale": "Thở ra...",
+    "breathCount": "Nhịp {current} / {total}",
+    "skipWarmup": "Bỏ qua, vào thiền ngay →",
+    "elapsed": "Đã ngồi {time}",
+    "openMode": "Chế độ tự do",
+    "resume": "Tiếp tục",
+    "pause": "Tạm dừng",
+    "ambientUnmute": "Bật âm nền",
+    "ambientMute": "Tắt âm nền",
+    "finish": "Hoàn thành",
+    "cancel": "Hủy",
+    "sessionLength": "Thời lượng phiên",
+    "moodQuestion": "Cảm giác của bạn sau khi ngồi thiền?",
+    "moods": {
+      "an_yen": "An yên",
+      "nhe_nhang": "Nhẹ nhàng",
+      "tap_trung": "Tập trung",
+      "thu_gian": "Thư giãn",
+      "buon_ngu": "Buồn ngủ"
+    },
+    "noteLabel": "Ghi chú nhanh (không bắt buộc)",
+    "notePlaceholder": "VD: Tâm trí khá tĩnh, hơi mỏi lưng ở phút thứ 8...",
+    "skip": "Bỏ qua",
+    "saving": "Đang lưu...",
+    "save": "Lưu phiên & nhận thưởng 🪙",
+    "today": "Hôm nay",
+    "streakTitle": "Chuỗi thiền",
+    "consecutive": "Liên tiếp",
+    "total": "Tổng cộng",
+    "rhythmTitle": "Nhịp thiền 14 ngày gần nhất",
+    "rhythmHint": "Mỗi chấm = 1 ngày có ngồi thiền",
+    "dayTooltip": "{date}: {minutes} phút ({sessions} phiên)",
+    "historyTitle": "Lịch sử gần đây",
+    "historyEmpty": "Chưa có phiên thiền nào. Hãy thử ngồi 3–5 phút đầu tiên nhé!",
+    "deleteSession": "Xóa phiên thiền"
+  },
+  "Health": {
+    "title": "Cân nặng & BMI",
+    "subtitle": "Ghi nhận cân nặng mỗi ngày và theo dõi chỉ số BMI đơn giản, gọn nhẹ.",
+    "days": "{count} ngày",
+    "today": "Hôm nay",
+    "errorWeightInput": "Vui lòng nhập cân nặng hợp lệ (20 – 300 kg).",
+    "errorHeightInput": "Chiều cao cần nằm trong khoảng 80 – 250 cm.",
+    "errorTargetInput": "Cân nặng mục tiêu cần nằm trong khoảng 25 – 250 kg.",
+    "errorHeightRange": "Chiều cao phải nằm trong khoảng 80–250 cm.",
+    "errorWeightRange": "Cân nặng phải nằm trong khoảng 20–350 kg.",
+    "savedWithCoins": "Đã lưu {weight} kg! +{coins} xu chăm chỉ 🪙",
+    "weightUpdated": "Đã cập nhật cân nặng {weight} kg.",
+    "deleted": "Đã xóa bản ghi cân nặng.",
+    "metricsSaved": "Đã cập nhật chiều cao & mục tiêu BMI.",
+    "logTitle": "Nhập cân nặng mỗi ngày",
+    "logHint": "Cân vào buổi sáng trước khi ăn để số liệu ổn định nhất.",
+    "weightLabel": "Cân nặng (kg)",
+    "weightPlaceholder": "VD: 65.5",
+    "dateLabel": "Ngày cân",
+    "noteLabel": "Ghi chú (tuỳ chọn)",
+    "notePlaceholder": "VD: Sau khi chạy bộ, ngủ đủ giấc...",
+    "saving": "Đang lưu...",
+    "updateToday": "Cập nhật cân nặng hôm nay",
+    "saveWeight": "Lưu cân nặng",
+    "bmiTitle": "Chỉ số BMI của bạn",
+    "bmiSubtitle": "Tính tự động từ cân nặng mới nhất & chiều cao (chuẩn WHO châu Á).",
+    "close": "Đóng",
+    "height": "Chiều cao",
+    "heightLabel": "Chiều cao (cm)",
+    "heightPlaceholder": "VD: 170",
+    "targetLabel": "Mục tiêu (kg)",
+    "optional": "Tuỳ chọn",
+    "saveMetrics": "Lưu thông số",
+    "bmi": {
+      "underweight": {
+        "label": "Thiếu cân",
+        "hint": "BMI '<' 18.5 — Nên bổ sung thêm dinh dưỡng và nghỉ ngơi hợp lý."
+      },
+      "normal": {
+        "label": "Bình thường",
+        "hint": "BMI 18.5 – 22.9 (chuẩn châu Á) — Chỉ số rất tốt, tiếp tục duy trì nhé!"
+      },
+      "overweight": {
+        "label": "Thừa cân",
+        "hint": "BMI 23.0 – 24.9 — Vận động nhẹ đều đặn giúp quay lại vùng lý tưởng."
+      },
+      "obese": {
+        "label": "Béo phì",
+        "hint": "BMI ≥ 25.0 — Nên đặt mục tiêu giảm cân từ từ, bền vững mỗi tuần."
+      }
+    },
+    "heightValue": "Cao {height} cm",
+    "idealWeight": "Cân nặng lý tưởng theo chiều cao",
+    "bmiEmpty": "Nhập chiều cao và ít nhất 1 lần cân để tính chỉ số BMI tự động.",
+    "enterHeight": "Nhập chiều cao ngay",
+    "latestWeight": "Cân nặng gần nhất",
+    "deltaPrev": "{delta} kg so với lần trước",
+    "avg7": "Trung bình 7 ngày",
+    "avg7Hint": "Giảm nhiễu dao động ngày",
+    "goalTitle": "Mục tiêu cân nặng",
+    "notSet": "Chưa đặt",
+    "goalProgress": "Đạt {percent}% lộ trình",
+    "goalHint": "Bấm Chiều cao để đặt",
+    "totalLogs": "Tổng số lần cân",
+    "last90": "Trong 90 ngày gần nhất",
+    "trendTitle": "Biểu đồ xu hướng cân nặng",
+    "trendHint": "Hiển thị tối đa 30 lần cân gần nhất.",
+    "historyTitle": "Lịch sử cân nặng",
+    "historyEmpty": "Chưa có bản ghi nào. Nhập cân nặng hôm nay ở khung phía trên nhé!",
+    "deleteLog": "Xóa bản ghi",
+    "chartEmpty": "Chưa có dữ liệu cân nặng. Ghi nhận lần đầu tiên để bắt đầu vẽ biểu đồ xu hướng!",
+    "chartTarget": "Mục tiêu: {weight} kg"
+  },
+  "Neighbors": {
+    "title": "Ghé Thăm Hàng Xóm",
+    "subtitle": "Khám phá nhà bạn bè, tham khảo task & cổ vũ cùng học tập!",
+    "town": "Khu Phố Titroutine",
+    "townHint": "Tự động kết nối mọi cư dân • Cùng nhau giữ thói quen & học tập",
+    "residents": "{count} cư dân",
+    "fallbackName": "Hàng xóm",
+    "me": "Tôi",
+    "loadingList": "Đang tải danh sách hàng xóm...",
+    "loadingRoom": "Đang tải căn phòng hàng xóm...",
+    "streakShort": "🔥 {count}d",
+    "roomOf": "Căn phòng của {name}",
+    "streak": "Chuỗi {count} ngày",
+    "affection": "Thân thiết {percent}%",
+    "cheer": "Cổ vũ ✨",
+    "goOver": "Sang chơi",
+    "inviteOver": "Mời qua",
+    "errorVisitsClosed": "Hàng xóm này đang tắt tính năng ghé thăm.",
+    "errorBusy": "Hàng xóm đang ở nhà người khác rồi.",
+    "errorGeneric": "Không thể mở chuyến ghé thăm.",
+    "tabTasks": "Task ({count})",
+    "tabHabits": "Thói quen ({count})",
+    "filterAll": "🌟 Tất cả task",
+    "filterMine": "👤 Task của mình",
+    "filterNeighbor": "🏠 Task của {name}",
+    "statusAll": "📋 Mọi trạng thái",
+    "statusTodo": "📝 Cần làm",
+    "statusInProgress": "🌱 Đang làm",
+    "statusDone": "✨ Đã xong",
+    "emptyStatus": "Không có task nào ở trạng thái này!",
+    "emptyMine": "Bạn chưa có task nào!",
+    "emptyNeighbor": "{name} chưa công khai task nào!",
+    "emptyAll": "Không có task nào để hiển thị!",
+    "emptyHabits": "Hàng xóm chưa chia sẻ thói quen nào.",
+    "habitsDoneToday": "Hôm nay đã làm <num>{done}/{total}</num> thói quen",
+    "doneToday": "Hôm nay đã làm",
+    "notDoneToday": "Hôm nay chưa làm",
+    "habitStreakTitle": "Chuỗi ngày liên tiếp của thói quen này",
+    "habitStreak": "🔥 {count} ngày",
+    "emptyTitle": "Chưa có hàng xóm nào khác",
+    "emptyBody": "Khi có cư dân mới gia nhập Titroutine, họ sẽ tự động xuất hiện tại đây!",
+    "demo": {
+      "mochi_t1": "🧘‍♀️ Tập yoga 15 phút buổi sáng",
+      "mochi_t2": "📚 Đọc 10 trang sách Phát triển bản thân",
+      "mochi_t3": "💧 Uống đủ 2L nước mỗi ngày",
+      "mochi_h1": "Thiền định 10 phút 🧘",
+      "mochi_h2": "Uống trà thảo mộc 🍵",
+      "biscuit_t1": "📐 Giải 5 bài tập Toán Cao Cấp",
+      "biscuit_t2": "🇬🇧 Ôn 20 từ vựng IELTS mỗi ngày",
+      "biscuit_t3": "💪 Tập chống đẩy 30 cái",
+      "biscuit_h1": "Viết nhật ký công việc 📝",
+      "biscuit_h2": "Chạy bộ 2km 🏃",
+      "luna_t1": "🎨 Vẽ phác thảo tranh phong cảnh",
+      "luna_t2": "🌿 Tưới cây & chăm sóc hoa ban công",
+      "luna_h1": "Nghe nhạc Lo-Fi thư giãn 🎧"
     }
   }
 }

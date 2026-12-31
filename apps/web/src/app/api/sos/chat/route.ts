@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
+import { routing } from "@/i18n/routing";
 import { createClient } from "@/utils/supabase/server";
 
 interface ChatTurn {
@@ -17,7 +19,29 @@ interface SosContextSummary {
   topTriggers?: string[];
 }
 
+type Locale = (typeof routing.locales)[number];
+
+const isLocale = (value: unknown): value is Locale =>
+  routing.locales.includes(value as Locale);
+
+// The prompt itself stays in Vietnamese; this is what the user reads.
+const REPLY: Record<Locale, { language: string; meditationTab: string; reminder: string }> = {
+  vi: { language: "tiếng Việt", meditationTab: "Thiền định", reminder: "" },
+  en: {
+    language: "tiếng Anh",
+    meditationTab: "Meditation",
+    reminder:
+      "Always reply in English, whatever language these instructions or the user data are in.",
+  },
+  zh: {
+    language: "tiếng Trung giản thể",
+    meditationTab: "冥想",
+    reminder: "无论这些说明或用户数据使用什么语言，始终用简体中文回复。",
+  },
+};
+
 export async function POST(req: NextRequest) {
+  let locale: Locale = routing.defaultLocale;
   try {
     const supabase = await createClient();
     const {
@@ -28,6 +52,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    const body = (await req.json()) as {
+      locale?: string;
+      messages?: ChatTurn[];
+      context?: SosContextSummary;
+    };
+
+    if (isLocale(body.locale)) locale = body.locale;
+    const t = await getTranslations({ locale, namespace: "Sos.chat" });
+    const tRanks = await getTranslations({ locale, namespace: "Sos.ranks" });
+
     const apiKey = (
       process.env.GEMINI_API_KEY ||
       process.env.GOOGLE_GENERATIVE_AI_API_KEY ||
@@ -37,43 +71,39 @@ export async function POST(req: NextRequest) {
     if (!apiKey) {
       return NextResponse.json(
         {
-          error:
-            "Chưa cấu hình GEMINI_API_KEY trong .env.local nên LọGPT chưa thể trả lời.",
+          error: t("noKey"),
         },
         { status: 503 }
       );
     }
-
-    const body = (await req.json()) as {
-      messages?: ChatTurn[];
-      context?: SosContextSummary;
-    };
 
     const messages = Array.isArray(body.messages)
       ? body.messages.slice(-12)
       : [];
     if (messages.length === 0) {
       return NextResponse.json(
-        { error: "Tin nhắn không được để trống." },
+        { error: t("emptyMessage") },
         { status: 400 }
       );
     }
 
     const ctx = body.context ?? {};
+    const { language, meditationTab, reminder } = REPLY[locale];
     const systemPrompt = [
-      "Bạn là LọGPT — trợ lý AI đồng hành cai thói quen xấu & rèn kỷ luật trong ứng dụng Titroutine.",
+      `Bạn là ${t("name")} — trợ lý AI đồng hành cai thói quen xấu & rèn kỷ luật trong ứng dụng Titroutine.`,
       "Phong cách: hài hước kiểu tỉnh bơ (deadpan), thẳng thắn nhưng ấm áp, tôn trọng, KHÔNG phán xét độc hại, KHÔNG mô tả nội dung 18+ nhạy cảm.",
-      "Mục tiêu: giúp người dùng bình tĩnh lại, cắt cơn bốc đồng, đưa ra hành động thực tế ngay lúc này (uống nước, rời phòng, mở tab Thiền định hít thở 4-7-8, tắt Wi-Fi đi ngủ).",
-      "Trả lời bằng tiếng Việt tự nhiên, ngắn gọn (tối đa 3-4 câu hoặc gạch đầu dòng ngắn gọn).",
+      `Mục tiêu: giúp người dùng bình tĩnh lại, cắt cơn bốc đồng, đưa ra hành động thực tế ngay lúc này (uống nước, rời phòng, mở tab ${meditationTab} hít thở 4-7-8, tắt Wi-Fi đi ngủ).`,
+      `Trả lời bằng ${language} tự nhiên, ngắn gọn (tối đa 3-4 câu hoặc gạch đầu dòng ngắn gọn).`,
       "Dữ liệu hiện tại của người dùng:",
       `- Chuỗi ngày tử tế: ${ctx.cleanDays ?? 0} ngày`,
-      `- Cấp bậc: ${ctx.rankTitle ?? "Lọ tập sự"} (${ctx.xp ?? 0} XP)`,
+      `- Cấp bậc: ${ctx.rankTitle ?? tRanks("1")} (${ctx.xp ?? 0} XP)`,
       `- Nghị lực ước tính: ${ctx.willpowerPct ?? 50}%`,
       `- Số lần tái phạm đã ghi nhận: ${ctx.totalRelapses ?? 0}, số lần giữ được liêm sỉ: ${ctx.totalResisted ?? 0}`,
       `- Giờ vàng hay yếu lòng: ${ctx.peakHourLabel ?? "23:00"}`,
       ctx.topTriggers && ctx.topTriggers.length > 0
         ? `- Nguyên nhân hay gặp: ${ctx.topTriggers.join(", ")}`
         : "",
+      reminder,
     ]
       .filter(Boolean)
       .join("\n");
@@ -130,8 +160,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           error:
-            lastError ||
-            "LọGPT đang quá tải, bạn thử lại sau vài giây nhé.",
+            lastError || t("overloaded"),
         },
         { status: 502 }
       );
@@ -140,8 +169,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ reply: replyText });
   } catch (err) {
     console.error("[api/sos/chat] error:", err);
+    const t = await getTranslations({ locale, namespace: "Sos.chat" });
     return NextResponse.json(
-      { error: "Có lỗi xảy ra khi kết nối LọGPT." },
+      { error: t("failed") },
       { status: 500 }
     );
   }

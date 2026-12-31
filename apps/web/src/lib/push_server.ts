@@ -135,11 +135,10 @@ async function remindUser(admin: SupabaseClient, userId: string, now: Date): Pro
     admin.from("habit_logs").select("habit_id, date, is_completed, is_failed").eq("user_id", userId).gte("date", shiftDay(today, -6)),
     admin
       .from("tasks")
-      .select("*") // parent_id does not exist before migration 24
+      .select("*") // goal_id and parent_id do not exist before migration 24
       .eq("user_id", userId)
       .neq("status", "done")
-      .not("deadline", "is", null)
-      .lt("deadline", `${shiftDay(today, 1)}T00:00:00.000Z`),
+      .order("deadline", { ascending: true, nullsFirst: false }),
   ]);
 
   // Never remind on data that failed to load.
@@ -175,20 +174,34 @@ async function remindUser(admin: SupabaseClient, userId: string, now: Date): Pro
       settings,
       onVacation: false,
       today,
-      tasks: tasks.data.map((t) => ({ id: t.id, title: t.title, due: String(t.deadline).slice(0, 10), parentId: t.parent_id ?? null })),
+      tasks: tasks.data.map((t) => ({
+        id: t.id,
+        title: t.title,
+        due: t.deadline ? String(t.deadline).slice(0, 10) : null,
+        isInProgress: t.status === "in_progress",
+        isGoalStep: Boolean(t.goal_id),
+        parentId: t.parent_id ?? null,
+      })),
       goalsBehind: goals.filter((g) => goalProgress(g, today).status === "behind").length,
     });
     if (due && (await claim(admin, userId, "tasks", today))) {
+      const hasDue = due.due.length > 0;
+      const rest = [...due.late, ...due.others];
       sent += await sendPush(admin, userId, (t) => ({
-        title: due.due.length > 0 ? t("tasksTitle", { count: due.due.length }) : t("weekTitle"),
+        title: hasDue
+          ? t("tasksTitle", { count: due.due.length })
+          : rest.length > 0
+            ? t("openTitle", { count: rest.length })
+            : t("weekTitle"),
         body: [
-          due.due.length > 0 && listTitles(due.due),
-          due.late > 0 && t("lateTasks", { count: due.late }),
+          (hasDue || rest.length > 0) && listTitles(hasDue ? due.due : rest),
+          due.late.length > 0 && t("lateTasks", { count: due.late.length }),
+          hasDue && due.others.length > 0 && t("otherTasks", { count: due.others.length }),
           due.goalsBehind > 0 && t("goalsBehind", { count: due.goalsBehind }),
         ]
           .filter(Boolean)
           .join(". "),
-        path: due.due.length === 0 && due.goalsBehind > 0 ? "/goals" : "?tab=tasks",
+        path: !hasDue && rest.length === 0 ? "/goals" : "?tab=tasks",
         tag: "titroutine-tasks",
       }));
     }

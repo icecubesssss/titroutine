@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   CheckCircle2,
   Flower2,
@@ -37,6 +38,7 @@ export function SosPledgeTab({
   onOpenMeditation: () => void;
   onGoToLog: () => void;
 }) {
+  const t = useTranslations("Sos");
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [checkedIds, setCheckedIds] = useState<string[]>([]);
 
@@ -60,24 +62,24 @@ export function SosPledgeTab({
       <section className="rounded-3xl bg-white/85 border border-theme-border p-6 shadow-sm text-center space-y-4">
         <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-extrabold text-emerald-700">
           <Shield className="h-3.5 w-3.5" />
-          Đang giữ vững kỷ luật
+          {t("pledge.status")}
         </div>
 
         <div>
           <h2 className="text-base font-black text-theme-text">
-            Thời gian làm người tử tế liên tục
+            {t("pledge.title")}
           </h2>
-          <p className="text-xs font-semibold text-theme-text/55 mt-0.5">
-            Mỗi phút trôi qua là một lần não bộ hồi phục thêm một chút.
+          <p className="text-xs font-semibold text-theme-text/65 mt-0.5">
+            {t("pledge.subtitle")}
           </p>
         </div>
 
         <div className="grid grid-cols-4 gap-2.5 max-w-md mx-auto">
           {[
-            { value: elapsed.days, label: "Ngày" },
-            { value: elapsed.hours, label: "Giờ" },
-            { value: elapsed.minutes, label: "Phút" },
-            { value: elapsed.seconds, label: "Giây" },
+            { value: elapsed.days, label: t("pledge.days") },
+            { value: elapsed.hours, label: t("pledge.hours") },
+            { value: elapsed.minutes, label: t("pledge.minutes") },
+            { value: elapsed.seconds, label: t("pledge.seconds") },
           ].map((box) => (
             <div
               key={box.label}
@@ -86,7 +88,7 @@ export function SosPledgeTab({
               <div className="text-2xl md:text-3xl font-black tabular-nums text-theme-text">
                 {String(box.value).padStart(2, "0")}
               </div>
-              <div className="text-[10px] font-bold uppercase tracking-wider text-theme-text/50 mt-0.5">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-theme-text/65 mt-0.5">
                 {box.label}
               </div>
             </div>
@@ -108,18 +110,20 @@ export function SosPledgeTab({
             {pledgedToday ? (
               <>
                 <CheckCircle2 className="h-4 w-4" />
-                Hôm nay đã tuyên thệ giữ vững lý trí!
+                {t("pledge.done")}
               </>
             ) : (
               <>
                 <HandHeart className="h-4 w-4" />
-                Hứa sẽ bỏ hôm nay (+30 XP)
+                {t("pledge.make")}
               </>
             )}
           </button>
-          <p className="text-[11px] font-semibold text-theme-text/50">
-            Tổng số lần hứa: {sosProfile.pledgeCount} • Thất hứa:{" "}
-            {sosProfile.brokenPledgeCount}
+          <p className="text-[11px] font-semibold text-theme-text/65">
+            {t("pledge.totals", {
+              made: sosProfile.pledgeCount,
+              broken: sosProfile.brokenPledgeCount,
+            })}
           </p>
         </div>
       </section>
@@ -129,13 +133,13 @@ export function SosPledgeTab({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <span className="text-[10px] font-black uppercase tracking-wider text-rose-600">
-              CẮT CƠN KHẨN CẤP
+              {t("pledge.urgentEyebrow")}
             </span>
             <h3 className="text-base font-black text-theme-text mt-0.5">
-              Nghị lực sắp hết pin?
+              {t("pledge.urgentTitle")}
             </h3>
-            <p className="text-xs font-semibold text-theme-text/55">
-              Mở phòng Thiền định để hít thở 4-7-8 hạ nhiệt hệ thần kinh ngay lập tức.
+            <p className="text-xs font-semibold text-theme-text/65">
+              {t("pledge.urgentHint")}
             </p>
           </div>
           <button
@@ -144,14 +148,14 @@ export function SosPledgeTab({
             className="inline-flex items-center justify-center gap-2 rounded-2xl bg-theme-accent px-4 py-2.5 text-xs font-black text-white shadow-sm hover:opacity-95 transition shrink-0"
           >
             <Flower2 className="h-4 w-4" />
-            Mở Thiền định ngay
+            {t("pledge.openMeditation")}
           </button>
         </div>
 
         {/* 4-step distraction checklist */}
         <div className="space-y-2">
           <div className="text-xs font-extrabold text-theme-text/70">
-            Checklist đánh lạc hướng trong 3 phút:
+            {t("pledge.checklistTitle")}
           </div>
           {SOS_DISTRACTION_CHECKLIST.map((item) => {
             const done = checkedIds.includes(item.id);
@@ -167,7 +171,7 @@ export function SosPledgeTab({
                 }`}
               >
                 <span className="text-base">{item.emoji}</span>
-                <span className="text-xs font-bold flex-1">{item.label}</span>
+                <span className="text-xs font-bold flex-1">{t(`checklist.${item.id}`)}</span>
                 <CheckCircle2
                   className={`h-4 w-4 shrink-0 ${
                     done ? "text-emerald-600" : "text-theme-text/20"
@@ -179,8 +183,8 @@ export function SosPledgeTab({
         </div>
 
         <div className="pt-2 border-t border-theme-border/70 flex items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold text-theme-text/55">
-            Đã vượt qua cơn bốc đồng?
+          <span className="text-[11px] font-semibold text-theme-text/65">
+            {t("pledge.passed")}
           </span>
           <button
             type="button"
@@ -188,7 +192,7 @@ export function SosPledgeTab({
             className="inline-flex items-center gap-1 text-xs font-black text-emerald-700 hover:underline"
           >
             <Sparkles className="h-3.5 w-3.5" />
-            Ghi nhận “Tôi vẫn còn liêm sỉ” (+50 XP)
+            {t("pledge.logResisted")}
           </button>
         </div>
       </section>

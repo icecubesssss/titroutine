@@ -109,7 +109,7 @@ modal routing) and renders the companion's room inline.
   used daily live in `MoreSheet.tsx` (phone: "More" tab, desktop: the room's ☰).
 - Mobile: the room is the base screen; the habits/tasks panel is an overlay
   (`isMobilePanelOpen`). Phones get a deliberately reduced UI: 4 bottom tabs, one
-  tap to mark a habit (box) or task (circle), calendar tools behind the 📅 button (`isSimple` in
+  tap to mark a habit (box) or move a task (▶ / ✓), calendar tools behind the 📅 button (`isSimple` in
   HabitsPanel). Don't add a control there without taking one away.
 
 ### Component Map (by feature)
@@ -133,7 +133,7 @@ modal routing) and renders the companion's room inline.
 | Component | File | Purpose |
 |---|---|---|
 | TaskBoard | `components/tasks/TaskBoard.tsx` | Kanban board (todo/in_progress/done) with drag-and-drop |
-| MobileTaskList | `components/tasks/MobileTaskList.tsx` | Phone view of the tasks: done / not done list, one tap to switch |
+| MobileTaskList | `components/tasks/MobileTaskList.tsx` | Phone view of the tasks: Pending / In progress / Done tabs; ▶ starts + opens the focus screen, ✓ finishes, ↩ or the green ✓ goes back to pending |
 | TaskDrawer | `components/tasks/TaskDrawer.tsx` | Create/edit task form (modal) |
 
 #### Other modules
@@ -143,7 +143,7 @@ modal routing) and renders the companion's room inline.
 | HealthView | `components/health/HealthView.tsx` | Weight + body metrics |
 | SosView | `components/sos/SosView.tsx` | SOS recovery (tabs in `components/sos/`) |
 | ChibiStudio | `components/chibi/ChibiStudio.tsx` | AI chibi generator |
-| FloatingPomodoro | `components/focus/FloatingPomodoro.tsx` | Pomodoro + YouTube/ambient audio |
+| FloatingPomodoro | `components/focus/FloatingPomodoro.tsx` | Focus screen: full screen on every device, or a small pill when minimized; Pomodoro + YouTube/ambient audio. The timer survives a reload (`lib/focus_session.ts`). Opens by itself on phones only |
 | PushSettings / PushSetupHelp / PushNudge / PushSync | `components/push/*` | Notification settings, "is it set up?" check + how-to, offer on the home screen, silent re-registration |
 | VinylPlayer / FocusIntro | `components/focus/{VinylPlayer,FocusIntro}.tsx` | The timer drawn as a record; short intro before a fresh focus session |
 | GoalsView (+ GoalCard, GoalSteps, StepSheet, GoalForm…) | `components/goals/*` | Yearly goals page; optimistic changes through `patchGoals` in `goal_ui.ts` |
@@ -180,6 +180,7 @@ modal routing) and renders the companion's room inline.
 | DesktopSidebar | `components/home/DesktopSidebar.tsx` | Left sidebar (desktop) |
 | BottomNav | `components/home/BottomNav.tsx` | Phone navigation: Home, Habits, Tasks, More |
 | MoreSheet | `components/home/MoreSheet.tsx` | Every other feature, grouped |
+| (rules) nav | `lib/nav.ts` | Which features show in the left bar and in MoreSheet: `isNavShown`; chosen in Settings (`preferences.nav`). Health, SOS and Chibi are hidden by default |
 | SettingsModal | `components/home/SettingsModal.tsx` | Settings |
 
 #### Shop & Economy
@@ -322,6 +323,9 @@ Generated/binary, never relevant: `node_modules/`, `apps/web/.next/`,
 `.turbo/`, `apps/web/tsconfig.tsbuildinfo`.
 
 ## Known gotchas
+
+- **Anything fixed to the bottom needs `env(safe-area-inset-bottom)`** (e.g. `bottom-[calc(6rem+env(safe-area-inset-bottom))]`),
+  or it sits under the iPhone/iPad home indicator. The layout sets `viewportFit: "cover"`, so the value is real.
 
 - **Signup needs email confirmation** (`mailer_autoconfirm: false` on the live
   Supabase). New users must confirm via email before login; the UI shows

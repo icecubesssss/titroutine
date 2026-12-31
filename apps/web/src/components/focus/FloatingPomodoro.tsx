@@ -49,13 +49,20 @@ import {
 } from "@/lib/pomodoroThemes";
 import { useTranslations } from "next-intl";
 import { notifyFocusEnd } from "@/lib/push_client";
+import { readFocusSession, saveFocusSession, type FocusMode } from "@/lib/focus_session";
 
-type PomodoroMode = "focus" | "short_break" | "long_break";
+type PomodoroMode = FocusMode;
 type AudioTab = "youtube" | "ambient";
 
 const THEME_STORAGE_KEY = "titroutine:pomodoroTheme";
 const SAVED_YT_STORAGE_KEY = "titroutine:savedYouTubeLists";
 const PREFERRED_YT_STORAGE_KEY = "titroutine:preferredYouTube";
+
+/** Default names from lib/youtube are stored as they are and only translated when shown. */
+const DEFAULT_YT_LABEL_KEYS: Record<string, string> = {
+  [defaultLabelForSource({ playlistId: "x" })]: "defaultPlaylist",
+  [defaultLabelForSource({ videoId: "x" })]: "defaultVideo",
+};
 
 interface StoredYouTubeSelection {
   source: ParsedYouTubeSource;
@@ -130,6 +137,10 @@ function formatClock(totalSeconds: number): string {
 export interface FloatingPomodoroProps {
   /** Whether the floating Pomodoro widget is mounted/visible. */
   isOpen: boolean;
+  /** Goes up with every request to open it: a minimized timer comes back to full screen. */
+  openCount?: number;
+  /** Opened by itself: music waits until the user starts the timer or picks a song. */
+  isQuiet?: boolean;
   /** All tasks currently in `in_progress` (supports 2+ parallel tasks). */
   inProgressTasks: Task[];
   /** Currently focused task ID (optional — can also run standalone). */
@@ -157,13 +168,15 @@ const EMPTY_AMBIENT_VOLUMES: Record<AmbientChannelId, number> = {
 
 export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
   isOpen,
+  openCount = 0,
+  isQuiet = false,
   inProgressTasks,
   activeTaskId,
   unlockedItems = [],
   externalThemeId = null,
   onSelectTask,
   onCompleteTask,
-  onOpenShop,
+  onOpenShop: openShop,
   onClose,
 }) => {
   const activeTask = useMemo(
@@ -171,8 +184,14 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
     [inProgressTasks, activeTaskId]
   );
 
+  const t = useTranslations("Focus");
   const tPush = useTranslations("Push");
   const [isMinimized, setIsMinimized] = useState(false);
+  // The shop would open underneath the full screen.
+  const onOpenShop = openShop && (() => {
+    setIsMinimized(true);
+    openShop();
+  });
   const [mode, setMode] = useState<PomodoroMode>("focus");
   const [themeId, setThemeId] = useState<PomodoroThemeId>("cozy_cream");
   const [sessionsDone, setSessionsDone] = useState(0);
@@ -206,6 +225,7 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
   const [ytNameInput, setYtNameInput] = useState("");
   const [ytError, setYtError] = useState<string | null>(null);
   const [ytLoop, setYtLoop] = useState(true);
+  const [isMusicAllowed, setIsMusicAllowed] = useState(true);
   const [savedYtLists, setSavedYtLists] = useState<SavedYouTubeItem[]>([]);
 
   const engineRef = useRef<AmbientAudioEngine | null>(null);
@@ -261,6 +281,19 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
       setYtSource(preferred.source);
       setYtLabel(preferred.label);
       setYtError(null);
+      setIsMusicAllowed(!isQuiet);
+      setShowAudioPanel(false);
+
+      // Go on with the timer that was running before a reload or another page.
+      const session = readFocusSession();
+      if (session && session.taskId === (activeTask?.id ?? null)) {
+        lastTaskIdRef.current = session.taskId;
+        endTimeRef.current = session.endsAt;
+        setMode(session.mode);
+        setSessionsDone(session.sessionsDone);
+        setRemaining(session.endsAt ? Math.ceil((session.endsAt - Date.now()) / 1000) : session.remaining);
+        setIsRunning(session.endsAt !== null);
+      }
     } else {
       engineRef.current?.dispose();
       engineRef.current = null;
@@ -270,7 +303,35 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
       setYtLabel("");
       setAmbientVolumes({ ...EMPTY_AMBIENT_VOLUMES });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when it opens or closes
   }, [isOpen]);
+
+  useEffect(() => setIsMinimized(false), [isOpen, openCount]);
+
+  // Escape steps out of the full screen; a dialog on top of it gets the key first.
+  useEffect(() => {
+    if (!isOpen || isMinimized) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.isComposing || document.querySelector('[aria-modal="true"]')) return;
+      setIsMinimized(true);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, isMinimized]);
+
+  // Remember the timer. While it runs the end time says it all, so ticks are not saved.
+  const pausedAt = isRunning ? null : remaining;
+  useEffect(() => {
+    if (!isOpen) return;
+    saveFocusSession({
+      taskId: activeTask?.id ?? null,
+      mode,
+      endsAt: isRunning ? endTimeRef.current : null,
+      remaining,
+      sessionsDone,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- see pausedAt
+  }, [isOpen, isRunning, pausedAt, mode, sessionsDone, activeTask?.id]);
 
   useEffect(() => {
     return () => {
@@ -372,6 +433,7 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
     setRemaining(secs);
     endTimeRef.current = Date.now() + secs * 1000;
     setIsRunning(true);
+    setIsMusicAllowed(true);
   };
 
   const toggleRun = () => {
@@ -423,6 +485,7 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
       setYtError(null);
       setYtSource(source);
       setYtLabel(label);
+      setIsMusicAllowed(true);
       persistPreferredYouTube(source, label);
     },
     [persistPreferredYouTube]
@@ -494,7 +557,7 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
   const applyYouTubeInput = (shouldSave: boolean) => {
     const parsed = parseYouTubeInput(ytInput);
     if (!parsed) {
-      setYtError("Link YouTube chưa hợp lệ (hỗ trợ watch, youtu.be, live, playlist).");
+      setYtError(t("invalidLink"));
       return;
     }
     const customLabel = ytNameInput.trim();
@@ -534,20 +597,30 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
   const progress = modeDuration > 0 ? Math.min(1, Math.max(0, (modeDuration - remaining) / modeDuration)) : 0;
   const ringColor = mode === "focus" ? theme.ringFocus : theme.ringBreak;
 
-  const modeLabel = mode === "focus" ? "Tập trung" : mode === "short_break" ? "Nghỉ ngắn" : "Nghỉ dài";
+  const modeLabel = t(`modes.${mode}`);
+  const showYtLabel = (label: string) => {
+    const key = DEFAULT_YT_LABEL_KEYS[label];
+    return key ? t(key) : label;
+  };
 
   // Ring of the minimized pill
   const miniRadius = 13;
   const miniCircumference = 2 * Math.PI * miniRadius;
   const miniDashOffset = miniCircumference * (1 - progress);
 
-  const ytEmbedUrl = ytSource ? buildYouTubeEmbedUrl(ytSource, true, ytLoop) : null;
+  const ytEmbedUrl = ytSource ? buildYouTubeEmbedUrl(ytSource, isMusicAllowed, ytLoop) : null;
   const isCurrentYtSaved = Boolean(
     ytSource && savedYtLists.some((item) => isSameYouTubeSource(item, ytSource))
   );
 
   return (
-    <div className="fixed z-40 bottom-20 left-1/2 -translate-x-1/2 md:translate-x-0 md:bottom-6 md:left-24 select-none">
+    <div
+      className={`fixed select-none ${
+        !isMinimized
+          ? `inset-0 z-50 flex flex-col overflow-y-auto overscroll-contain pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[env(safe-area-inset-top)] ${theme.cardBg}`
+          : "z-40 bottom-[calc(5rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 md:translate-x-0 md:bottom-[calc(1.5rem+env(safe-area-inset-bottom))] md:left-24"
+      }`}
+    >
       {showIntro && (
         <FocusIntro
           taskTitle={activeTask?.title ?? null}
@@ -568,8 +641,8 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
             type="button"
             onClick={() => setIsMinimized(false)}
             className="relative w-8 h-8 flex items-center justify-center shrink-0"
-            title="Mở rộng Pomodoro"
-            aria-label="Mở rộng Pomodoro"
+            title={t("expandPomodoro")}
+            aria-label={t("expandPomodoro")}
           >
             <svg className="w-8 h-8 -rotate-90" viewBox="0 0 32 32">
               <circle cx="16" cy="16" r={miniRadius} fill="none" stroke={theme.ringTrack} strokeWidth="3" />
@@ -599,7 +672,7 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
               {formatClock(remaining)}
             </div>
             <div className={`text-[10px] font-bold truncate mt-0.5 ${theme.textMuted}`}>
-              {activeTask ? activeTask.title : mode === "focus" ? "Focus tự do" : "Đang nghỉ"}
+              {activeTask ? activeTask.title : mode === "focus" ? t("freeFocus") : t("onBreak")}
             </div>
           </button>
 
@@ -607,8 +680,8 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
             type="button"
             onClick={toggleRun}
             className={`w-7 h-7 rounded-full flex items-center justify-center transition-transform active:scale-95 ${theme.accentBg} ${theme.accentText}`}
-            title={isRunning ? "Tạm dừng" : "Chạy"}
-            aria-label={isRunning ? "Tạm dừng" : "Chạy"}
+            title={isRunning ? t("pause") : t("run")}
+            aria-label={isRunning ? t("pause") : t("run")}
           >
             {isRunning ? <Pause size={13} /> : <Play size={13} className="ml-0.5" />}
           </button>
@@ -616,7 +689,7 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
           {hasAnyAudio && (
             <span
               className="flex items-center gap-0.5 text-[10px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600"
-              title="Nhạc đang phát nền"
+              title={t("musicPlaying")}
             >
               <Headphones size={11} />
             </span>
@@ -626,35 +699,35 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
             type="button"
             onClick={() => setIsMinimized(false)}
             className={`p-1 rounded-full hover:bg-black/5 ${theme.textMuted}`}
-            title="Mở rộng"
-            aria-label="Mở rộng"
+            title={t("expand")}
+            aria-label={t("expand")}
           >
             <Maximize2 size={13} />
           </button>
         </div>
       )}
 
-      {/* Expanded Floating Card */}
+      {/* Full screen on every device, so nothing else asks for attention */}
       <div
         className={`${
           isMinimized ? "hidden" : "flex"
-        } flex-col w-[344px] max-w-[calc(100vw-1.5rem)] rounded-[28px] border-2 shadow-2xl overflow-hidden transition-colors ${theme.cardBg} ${theme.cardBorder} ${theme.textPrimary}`}
+        } mx-auto w-full max-w-2xl flex-1 shrink-0 flex-col transition-colors ${theme.textPrimary}`}
       >
         {/* Top bar: Mode selector + Theme dots + Window controls */}
-        <div className="flex items-center justify-between gap-2 px-4 pt-3.5 pb-2">
-          <div className={`flex items-center p-0.5 rounded-full text-[10px] font-black ${theme.surfaceBg}`}>
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3.5 pb-2">
+          <div className={`flex items-center p-0.5 rounded-full font-black text-xs ${theme.surfaceBg}`}>
             {(
               [
-                { id: "focus", label: "Focus" },
-                { id: "short_break", label: "Nghỉ 5p" },
-                { id: "long_break", label: "Nghỉ 15p" },
+                { id: "focus", label: t("tabFocus") },
+                { id: "short_break", label: t("tabBreak", { minutes: 5 }) },
+                { id: "long_break", label: t("tabBreak", { minutes: 15 }) },
               ] as const
             ).map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => switchMode(tab.id, false)}
-                className={`px-2.5 py-1 rounded-full transition-all ${
+                className={`px-2.5 rounded-full transition-all min-h-10 ${
                   mode === tab.id
                     ? `${theme.accentBg} ${theme.accentText} shadow-xs`
                     : `${theme.textMuted} hover:opacity-80`
@@ -665,55 +738,55 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
             ))}
           </div>
 
-          <div className="flex items-center gap-1">
-            {/* Theme swatches */}
-            <div className="flex items-center gap-1 mr-1 flex-wrap max-w-[120px] justify-end">
-              {POMODORO_THEMES.map((t) => {
-                const unlocked = isPomodoroThemeUnlocked(t, unlockedItems);
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => handleSelectTheme(t.id)}
-                    className={`relative w-3.5 h-3.5 rounded-full transition-transform flex items-center justify-center ${
-                      themeId === t.id
-                        ? "scale-125 ring-2 ring-offset-1 ring-current"
-                        : unlocked
-                        ? "opacity-75 hover:opacity-100"
-                        : "opacity-35 hover:opacity-75 ring-1 ring-dashed ring-current"
-                    }`}
-                    style={{ backgroundColor: t.swatch }}
-                    title={
-                      unlocked
-                        ? `Theme ${t.name}`
-                        : `${t.name} — Mở khóa trong Cửa hàng (${t.price} 🎯)`
-                    }
-                    aria-label={`Theme ${t.name}`}
-                  >
-                    {!unlocked && <Lock size={7} className="text-white drop-shadow" />}
-                  </button>
-                );
-              })}
-            </div>
+          {/* Theme swatches: a row of their own, gone while the timer runs */}
+          <div className={`order-last w-full justify-center gap-3 pt-2 ${isRunning ? "hidden" : "flex"}`}>
+            {POMODORO_THEMES.map((item) => {
+              const unlocked = isPomodoroThemeUnlocked(item, unlockedItems);
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleSelectTheme(item.id)}
+                  className={`relative h-7 w-7 rounded-full transition-transform flex items-center justify-center ${
+                    themeId === item.id
+                      ? "scale-125 ring-2 ring-offset-1 ring-current"
+                      : unlocked
+                      ? "opacity-75 hover:opacity-100"
+                      : "opacity-35 hover:opacity-75 ring-1 ring-dashed ring-current"
+                  }`}
+                  style={{ backgroundColor: item.swatch }}
+                  title={
+                    unlocked
+                      ? t("theme", { name: item.name })
+                      : t("themeLocked", { name: item.name, price: item.price })
+                  }
+                  aria-label={t("theme", { name: item.name })}
+                >
+                  {!unlocked && <Lock size={7} className="text-white drop-shadow" />}
+                </button>
+              );
+            })}
+          </div>
 
-            <GuideButton id="pomodoro" auto className="!h-7 !w-7" />
+          <div className="flex items-center gap-1">
+            <GuideButton id="pomodoro" auto={!isQuiet} />
             <button
               type="button"
               onClick={() => setIsMinimized(true)}
-              className={`p-1.5 rounded-full hover:bg-black/5 ${theme.textMuted}`}
-              title="Thu nhỏ thành thanh nổi (nhạc vẫn phát)"
-              aria-label="Thu nhỏ"
+              className={`flex items-center justify-center rounded-full hover:bg-black/5 h-11 w-11 ${theme.textMuted}`}
+              title={t("minimizeHint")}
+              aria-label={t("minimize")}
             >
-              <Minimize2 size={14} />
+              <Minimize2 size={20} />
             </button>
             <button
               type="button"
               onClick={onClose}
-              className={`p-1.5 rounded-full hover:bg-black/5 ${theme.textMuted}`}
-              title="Đóng Pomodoro & dừng nhạc"
-              aria-label="Đóng"
+              className={`flex items-center justify-center rounded-full hover:bg-black/5 h-11 w-11 ${theme.textMuted}`}
+              title={t("closeHint")}
+              aria-label={t("close")}
             >
-              <X size={14} />
+              <X size={20} />
             </button>
           </div>
         </div>
@@ -724,16 +797,20 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
             <div className={`rounded-2xl p-2 ${theme.surfaceBg}`}>
               <div className="flex items-center justify-between gap-2 mb-1">
                 <span className={`text-[10px] font-black uppercase tracking-wider ${theme.textMuted}`}>
-                  Đang chạy song song ({inProgressTasks.length})
+                  {t("parallel", { count: inProgressTasks.length })}
                 </span>
                 {activeTask && onCompleteTask && (
                   <button
                     type="button"
-                    onClick={() => onCompleteTask(activeTask.id)}
-                    className="flex items-center gap-1 text-[10px] font-black text-emerald-600 hover:text-emerald-700 px-1.5 py-0.5 rounded-lg hover:bg-emerald-500/10 transition-colors"
-                    title="Đánh dấu xong task đang chọn"
+                    onClick={() => {
+                      onCompleteTask(activeTask.id);
+                      // Nothing left to focus on: give the screen back.
+                      if (inProgressTasks.length === 1) onClose();
+                    }}
+                    className="flex items-center gap-1 min-h-11 text-sm font-black text-emerald-600 hover:text-emerald-700 px-1.5 py-0.5 rounded-lg hover:bg-emerald-500/10 transition-colors"
+                    title={t("finishTaskHint")}
                   >
-                    <CheckCircle2 size={11} /> Xong task này
+                    <CheckCircle2 size={16} /> {t("finishTask")}
                   </button>
                 )}
               </div>
@@ -745,7 +822,7 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
                       key={t.id}
                       type="button"
                       onClick={() => onSelectTask(t.id)}
-                      className={`px-2.5 py-1 rounded-xl text-[11px] font-bold whitespace-nowrap max-w-[160px] truncate transition-all ${
+                      className={`px-2.5 rounded-xl font-bold whitespace-nowrap min-h-11 max-w-[240px] text-sm truncate transition-all ${
                         selected
                           ? `${theme.accentBg} ${theme.accentText} shadow-xs`
                           : `bg-white/60 text-stone-700 hover:bg-white`
@@ -760,20 +837,20 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
             </div>
           ) : (
             <div className={`text-center text-[11px] font-semibold py-1.5 rounded-xl ${theme.surfaceBg} ${theme.textMuted}`}>
-              Chế độ Focus tự do · Chuyển tab làm với AI thoải mái
+              {t("freeFocusHint")}
             </div>
           )}
         </div>
 
         {/* The session as a record: it spins while the timer runs, the arm moves in with the progress */}
-        <div className="flex flex-col items-center py-2 px-4">
+        <div className="flex flex-1 flex-col items-center justify-center gap-2 py-2 px-4">
           <VinylPlayer
             isSpinning={isRunning}
             progress={progress}
             label={formatClock(remaining)}
-            title={mode === "focus" ? activeTask?.title || ytLabel : modeLabel}
+            title={mode === "focus" ? activeTask?.title || showYtLabel(ytLabel) : modeLabel}
             accent={ringColor}
-            size={120}
+            size={220}
             className={theme.textPrimary}
           />
           <span className={`text-[10px] font-bold uppercase tracking-wider ${theme.textMuted}`}>
@@ -785,9 +862,9 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
             <button
               type="button"
               onClick={resetTimer}
-              className={`p-2 rounded-full transition-colors hover:bg-black/5 ${theme.textMuted}`}
-              title="Đặt lại đồng hồ"
-              aria-label="Đặt lại đồng hồ"
+              className={`p-3.5 rounded-full transition-colors hover:bg-black/5 ${theme.textMuted}`}
+              title={t("reset")}
+              aria-label={t("reset")}
             >
               <RotateCcw size={16} />
             </button>
@@ -795,18 +872,18 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
             <button
               type="button"
               onClick={toggleRun}
-              className={`px-6 py-2.5 rounded-full font-black text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-md active:scale-95 transition-all ${theme.accentBg} ${theme.accentText}`}
+              className={`px-8 py-4 text-sm rounded-full font-black uppercase tracking-wider flex items-center gap-1.5 shadow-md active:scale-95 transition-all ${theme.accentBg} ${theme.accentText}`}
             >
               {isRunning ? <Pause size={15} /> : <Play size={15} />}
-              <span>{isRunning ? "Tạm dừng" : "Bắt đầu"}</span>
+              <span>{isRunning ? t("pause") : t("start")}</span>
             </button>
 
             <button
               type="button"
               onClick={skipInterval}
-              className={`p-2 rounded-full transition-colors hover:bg-black/5 ${theme.textMuted}`}
-              title="Chuyển sang phiên tiếp theo"
-              aria-label="Chuyển sang phiên tiếp theo"
+              className={`p-3.5 rounded-full transition-colors hover:bg-black/5 ${theme.textMuted}`}
+              title={t("skip")}
+              aria-label={t("skip")}
             >
               <SkipForward size={16} />
             </button>
@@ -824,7 +901,7 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
               />
             ))}
             <span className={`text-[10px] font-bold ml-1 ${theme.textMuted}`}>
-              {sessionsDone} phiên
+              {t("sessions", { count: sessionsDone })}
             </span>
           </div>
         </div>
@@ -860,7 +937,7 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
                     : `${theme.surfaceBg} ${theme.textMuted}`
                 }`}
               >
-                <CloudRain size={12} /> Ambient
+                <CloudRain size={12} /> {t("ambientTab")}
                 {activeAmbientCount > 0 && (
                   <span className="text-[9px] px-1 rounded-full bg-black/15">
                     {activeAmbientCount}
@@ -875,7 +952,7 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
                   type="button"
                   onClick={toggleAmbientMute}
                   className={`p-1 rounded-full hover:bg-black/5 ${theme.textMuted}`}
-                  title={isAmbientMuted ? "Bật tiếng Ambient" : "Tắt tiếng Ambient"}
+                  title={isAmbientMuted ? t("unmuteAmbient") : t("muteAmbient")}
                 >
                   {isAmbientMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
                 </button>
@@ -885,7 +962,7 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
                 onClick={() => setShowAudioPanel((v) => !v)}
                 className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${theme.surfaceBg} ${theme.textMuted}`}
               >
-                {showAudioPanel ? "Ẩn nhạc" : "Mở nhạc"}
+                {showAudioPanel ? t("hideMusic") : t("showMusic")}
               </button>
             </div>
           </div>
@@ -922,7 +999,7 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
                       <span>{preset.emoji} {preset.label}</span>
                       {preset.isDemo && (
                         <span className="text-[9px] font-black uppercase px-1 py-0.2 rounded bg-black/15">
-                          Demo
+                          {t("demo")}
                         </span>
                       )}
                     </button>
@@ -936,9 +1013,9 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
                       ? "bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/25"
                       : `${theme.surfaceBg} ${theme.textMuted} opacity-75 hover:opacity-100`
                   }`}
-                  title={ytLoop ? "Đang bật lặp lại (replay)" : "Bật lặp lại (replay)"}
+                  title={ytLoop ? t("loopOnHint") : t("loopOffHint")}
                 >
-                  <Repeat size={11} /> {ytLoop ? "Lặp" : "Không lặp"}
+                  <Repeat size={11} /> {ytLoop ? t("loopOn") : t("loopOff")}
                 </button>
                 {ytSource && (
                   <button
@@ -949,7 +1026,7 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
                     }}
                     className="px-2 py-1 rounded-xl text-[11px] font-bold bg-red-500/15 text-red-600 hover:bg-red-500/25"
                   >
-                    Dừng YT
+                    {t("stopYt")}
                   </button>
                 )}
               </div>
@@ -957,7 +1034,7 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
               {savedYtLists.length > 0 && (
                 <div className="space-y-1">
                   <div className={`text-[10px] font-black uppercase tracking-wider ${theme.textMuted}`}>
-                    List đã lưu ({savedYtLists.length})
+                    {t("savedLists", { count: savedYtLists.length })}
                   </div>
                   <div className="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto pr-0.5">
                     {savedYtLists.map((item) => {
@@ -986,16 +1063,16 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
                               }
                             }}
                             className="pl-2.5 pr-1.5 py-1 truncate max-w-[180px]"
-                            title={item.label}
+                            title={showYtLabel(item.label)}
                           >
-                            📌 {item.label}
+                            📌 {showYtLabel(item.label)}
                           </button>
                           <button
                             type="button"
                             onClick={() => removeSavedYouTubeItem(item.id)}
                             className="pr-2 pl-0.5 py-1 opacity-60 hover:opacity-100"
-                            title="Xóa list đã lưu"
-                            aria-label={`Xóa ${item.label}`}
+                            title={t("removeListHint")}
+                            aria-label={t("removeList", { name: showYtLabel(item.label) })}
                           >
                             <X size={11} />
                           </button>
@@ -1014,7 +1091,7 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
                       type="text"
                       value={ytInput}
                       onChange={(e) => setYtInput(e.target.value)}
-                      placeholder="Dán link YouTube hoặc playlist..."
+                      placeholder={t("linkPlaceholder")}
                       className="w-full bg-transparent text-[11px] font-semibold focus:outline-none placeholder:opacity-60"
                     />
                   </div>
@@ -1022,15 +1099,15 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
                     type="submit"
                     className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black shrink-0 ${theme.accentBg} ${theme.accentText}`}
                   >
-                    Phát
+                    {t("play")}
                   </button>
                   <button
                     type="button"
                     onClick={() => applyYouTubeInput(true)}
                     className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black shrink-0 flex items-center gap-1 ${theme.surfaceBg} ${theme.textPrimary} hover:opacity-85`}
-                    title="Lưu vào danh sách của bạn và phát ngay"
+                    title={t("saveHint")}
                   >
-                    <BookmarkPlus size={12} /> Lưu
+                    <BookmarkPlus size={12} /> {t("save")}
                   </button>
                 </div>
                 {ytInput.trim().length > 0 && (
@@ -1038,7 +1115,7 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
                     type="text"
                     value={ytNameInput}
                     onChange={(e) => setYtNameInput(e.target.value)}
-                    placeholder="Tên list (tuỳ chọn — để trống tự lấy tên YouTube)"
+                    placeholder={t("namePlaceholder")}
                     className={`w-full px-2.5 py-1 rounded-xl text-[11px] font-semibold focus:outline-none placeholder:opacity-60 ${theme.surfaceBg}`}
                   />
                 )}
@@ -1064,11 +1141,11 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
                         </span>
                         <div className="min-w-0">
                           <div className="text-[11px] font-bold leading-tight truncate flex items-center gap-1">
-                            <span>{ch.label}</span>
+                            <span>{t(`ambient.${ch.id}.label`)}</span>
                             <Lock size={10} className={theme.textMuted} />
                           </div>
                           <div className={`text-[9px] truncate ${theme.textMuted}`}>
-                            {ch.description}
+                            {t(`ambient.${ch.id}.description`)}
                           </div>
                         </div>
                       </div>
@@ -1076,7 +1153,7 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
                         type="button"
                         onClick={() => onOpenShop?.()}
                         className="px-2 py-1 rounded-lg bg-orange-500/15 hover:bg-orange-500/25 text-orange-600 text-[10px] font-black shrink-0 transition-colors"
-                        title="Mở Cửa hàng để mở khóa"
+                        title={t("openShop")}
                       >
                         🎯 {ch.price}
                       </button>
@@ -1097,13 +1174,13 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
                       className={`text-sm w-6 h-6 rounded-lg flex items-center justify-center transition-transform active:scale-95 ${
                         isOn ? "bg-emerald-500/20 scale-105" : "opacity-60"
                       }`}
-                      title={ch.description}
+                      title={t(`ambient.${ch.id}.description`)}
                     >
                       {ch.emoji}
                     </button>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between text-[11px] font-bold leading-tight">
-                        <span>{ch.label}</span>
+                        <span>{t(`ambient.${ch.id}.label`)}</span>
                         <span className={`text-[10px] tabular-nums ${theme.textMuted}`}>
                           {Math.round(vol * 100)}%
                         </span>
@@ -1115,7 +1192,7 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
                         step={0.05}
                         value={vol}
                         onChange={(e) => handleAmbientChange(ch.id, parseFloat(e.target.value))}
-                        aria-label={`Âm lượng ${ch.label}`}
+                        aria-label={t("volume", { name: t(`ambient.${ch.id}.label`) })}
                         className="w-full h-1.5 accent-orange-500 cursor-pointer mt-1"
                       />
                     </div>
@@ -1123,7 +1200,7 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
                 );
               })}
               <p className={`text-[10px] font-medium ${theme.textMuted}`}>
-                Có thể trộn nhiều tiếng nền cùng lúc với nhạc YouTube.
+                {t("mixHint")}
               </p>
             </div>
           )}
@@ -1136,32 +1213,32 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
         <div
           className={
             !isMinimized && showAudioPanel && audioTab === "youtube"
-              ? `mt-2 w-[344px] max-w-[calc(100vw-1.5rem)] rounded-2xl overflow-hidden border-2 shadow-lg ${theme.cardBorder} ${theme.cardBg}`
+              ? `mt-2 shrink-0 mx-auto w-[calc(100%-1.5rem)] max-w-2xl rounded-2xl overflow-hidden border-2 shadow-lg ${theme.cardBorder} ${theme.cardBg}`
               : "w-px h-px overflow-hidden opacity-0 pointer-events-none fixed -bottom-10 -left-10"
           }
         >
           {!isMinimized && showAudioPanel && audioTab === "youtube" && (
             <div className={`px-3 py-1 text-[10px] font-bold flex items-center justify-between gap-2 ${theme.surfaceBg} ${theme.textMuted}`}>
-              <span className="truncate">▶ {ytLabel || "YouTube"}</span>
+              <span className="truncate">▶ {showYtLabel(ytLabel) || "YouTube"}</span>
               <div className="flex items-center gap-2 shrink-0">
                 {ytSource && !isCurrentYtSaved && (
                   <button
                     type="button"
                     onClick={() => saveYouTubeItem(ytSource, ytLabel)}
                     className="flex items-center gap-0.5 text-[10px] font-black text-orange-600 hover:text-orange-700"
-                    title="Lưu list đang phát vào danh sách của bạn"
+                    title={t("saveCurrentHint")}
                   >
-                    <BookmarkPlus size={11} /> Lưu list
+                    <BookmarkPlus size={11} /> {t("saveCurrent")}
                   </button>
                 )}
-                <span>{ytLoop ? "🔁 Lặp lại" : "Chạy nền"}</span>
+                <span>{ytLoop ? t("looping") : t("background")}</span>
               </div>
             </div>
           )}
           <iframe
             key={ytEmbedUrl}
             src={ytEmbedUrl}
-            title="YouTube Focus Player"
+            title={t("playerTitle")}
             className="w-full h-[140px]"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen

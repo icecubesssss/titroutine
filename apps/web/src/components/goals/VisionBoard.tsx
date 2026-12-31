@@ -761,7 +761,7 @@ export function VisionBoard({
             }}
             className="fixed inset-0 z-50 flex items-end justify-center bg-stone-950/70 p-0 md:items-center md:p-4"
           >
-            <div className="max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-theme-card-bg p-4 text-theme-text shadow-2xl md:rounded-3xl md:p-6">
+            <div className="max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-theme-card-bg p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-theme-text shadow-2xl md:rounded-3xl md:p-6">
               <div className="flex items-center justify-end">
                 <button
                   type="button"

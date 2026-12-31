@@ -25,6 +25,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#FDFBF7",
+  // Without this, every env(safe-area-inset-*) is 0 and the bottom bar sits on the home indicator.
+  viewportFit: "cover",
 };
 
 export default async function RootLayout({
@@ -48,7 +50,7 @@ export default async function RootLayout({
   return (
     <html lang={locale}>
       <body
-        className={`${quicksand.variable} antialiased`}
+        className={`${quicksand.variable} pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] antialiased`}
       >
         <NextIntlClientProvider messages={messages}>
           {children}

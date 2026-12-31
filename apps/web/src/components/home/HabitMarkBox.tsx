@@ -38,7 +38,7 @@ export function HabitMarkBox({
       ? "border-red-500 bg-red-500 text-white"
       : size === "lg"
       ? "border-theme-text/35 bg-white/60 group-hover:border-green-600"
-      : "border-theme-text/20 bg-black/[0.03] text-theme-text/60 group-hover:border-green-600";
+      : "border-theme-text/20 bg-black/[0.03] text-theme-text/65 group-hover:border-green-600";
   const icon = size === "lg" ? "h-6 w-6" : "h-4 w-4";
 
   return (

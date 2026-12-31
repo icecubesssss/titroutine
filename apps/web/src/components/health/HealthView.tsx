@@ -1,11 +1,9 @@
 "use client";
 
 import React, { useMemo, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { useLocale } from "next-intl";
 import confetti from "canvas-confetti";
+import { useLocale, useTranslations } from "next-intl";
 import {
-  ArrowLeft,
   CheckCircle2,
   Flame,
   Pencil,
@@ -17,9 +15,9 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { GuideButton } from "@/components/guide/GuideButton";
-import { DesktopSidebar } from "@/components/home/DesktopSidebar";
+import { Page, PageHeader } from "@/components/shell/Page";
 import { CharacterCompanion } from "@/components/pet/CharacterCompanion";
-import { WeightTrendChart } from "@/components/health/WeightTrendChart";
+import { WeightTrendChart, formatLogDate } from "@/components/health/WeightTrendChart";
 import {
   computeHealthStats,
   type HealthGoal,
@@ -35,36 +33,22 @@ import {
 
 const BMI_META = {
   underweight: {
-    label: "Thiếu cân",
     badgeClass: "bg-sky-50 text-sky-700 border-sky-200",
     barColor: "bg-sky-400",
-    hint: "BMI < 18.5 — Nên bổ sung thêm dinh dưỡng và nghỉ ngơi hợp lý.",
   },
   normal: {
-    label: "Bình thường",
     badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
     barColor: "bg-emerald-500",
-    hint: "BMI 18.5 – 22.9 (chuẩn châu Á) — Chỉ số rất tốt, tiếp tục duy trì nhé!",
   },
   overweight: {
-    label: "Thừa cân",
     badgeClass: "bg-amber-50 text-amber-800 border-amber-200",
     barColor: "bg-amber-400",
-    hint: "BMI 23.0 – 24.9 — Vận động nhẹ đều đặn giúp quay lại vùng lý tưởng.",
   },
   obese: {
-    label: "Béo phì",
     badgeClass: "bg-rose-50 text-rose-700 border-rose-200",
     barColor: "bg-rose-500",
-    hint: "BMI ≥ 25.0 — Nên đặt mục tiêu giảm cân từ từ, bền vững mỗi tuần.",
   },
 } as const;
-
-function formatDateVi(iso: string, today: string): string {
-  if (iso === today) return "Hôm nay";
-  const [y, m, d] = iso.split("-");
-  return `${d}/${m}/${y}`;
-}
 
 function bmiMarkerPercent(bmiValue: number): number {
   // Visual range 15 -> 32
@@ -73,7 +57,7 @@ function bmiMarkerPercent(bmiValue: number): number {
 }
 
 export function HealthView({ data }: { data: HealthPageData }) {
-  const router = useRouter();
+  const t = useTranslations("Health");
   const locale = useLocale();
   const [isPending, startTransition] = useTransition();
 
@@ -127,7 +111,7 @@ export function HealthView({ data }: { data: HealthPageData }) {
     e.preventDefault();
     const parsed = Number(weightInput.replace(",", "."));
     if (!Number.isFinite(parsed) || parsed < 20 || parsed > 300) {
-      showToast("err", "Vui lòng nhập cân nặng hợp lệ (20 – 300 kg).");
+      showToast("err", t("errorWeightInput"));
       return;
     }
 
@@ -168,10 +152,10 @@ export function HealthView({ data }: { data: HealthPageData }) {
         });
         showToast(
           "ok",
-          `Đã lưu ${parsed} kg! +${res.coinsAwarded} xu chăm chỉ 🪙`
+          t("savedWithCoins", { weight: parsed, coins: res.coinsAwarded ?? 0 })
         );
       } else {
-        showToast("ok", `Đã cập nhật cân nặng ${parsed} kg.`);
+        showToast("ok", t("weightUpdated", { weight: parsed }));
       }
       setWeightNote("");
     });
@@ -185,7 +169,7 @@ export function HealthView({ data }: { data: HealthPageData }) {
         return;
       }
       setWeightLogs((prev) => prev.filter((w) => w.id !== logId));
-      showToast("ok", "Đã xóa bản ghi cân nặng.");
+      showToast("ok", t("deleted"));
     });
   };
 
@@ -193,7 +177,7 @@ export function HealthView({ data }: { data: HealthPageData }) {
     e.preventDefault();
     const parsedHeight = Number(heightInput.replace(",", "."));
     if (!Number.isFinite(parsedHeight) || parsedHeight < 80 || parsedHeight > 250) {
-      showToast("err", "Chiều cao cần nằm trong khoảng 80 – 250 cm.");
+      showToast("err", t("errorHeightInput"));
       return;
     }
     const parsedTarget =
@@ -204,7 +188,7 @@ export function HealthView({ data }: { data: HealthPageData }) {
       parsedTarget !== null &&
       (!Number.isFinite(parsedTarget) || parsedTarget < 25 || parsedTarget > 250)
     ) {
-      showToast("err", "Cân nặng mục tiêu cần nằm trong khoảng 25 – 250 kg.");
+      showToast("err", t("errorTargetInput"));
       return;
     }
 
@@ -236,63 +220,26 @@ export function HealthView({ data }: { data: HealthPageData }) {
           prev.startWeightKg ?? stats.latestWeight?.weightKg ?? null,
       }));
       setEditingMetrics(false);
-      showToast("ok", "Đã cập nhật chiều cao & mục tiêu BMI.");
+      showToast("ok", t("metricsSaved"));
     });
   };
 
-  const bmiMeta = stats.bmi ? BMI_META[stats.bmi.category] : null;
+  const bmiCategory = stats.bmi?.category ?? null;
+  const bmiMeta = bmiCategory ? BMI_META[bmiCategory] : null;
 
   return (
-    <div className="flex h-dvh w-full overflow-hidden bg-theme-bg text-theme-text">
-      <DesktopSidebar
-        activeTab="health"
-        onHome={() => router.push(`/${locale}`)}
-        onTasks={() => router.push(`/${locale}?tab=tasks`)}
-        onMeditation={() => router.push(`/${locale}/meditation`)}
-        onSos={() => router.push(`/${locale}/sos`)}
-        onHealth={() => {}}
-        onShop={() => router.push(`/${locale}?open=shop`)}
-        onAnalytics={() => router.push(`/${locale}/analytics`)}
-        onSettings={() => router.push(`/${locale}?open=settings`)}
-        onNeighbor={() => router.push(`/${locale}?open=neighbor`)}
-      />
-
-      <main className="flex-1 overflow-y-auto px-4 py-5 md:px-8 md:py-7">
-        <div className="mx-auto max-w-4xl space-y-5 pb-12">
-          {/* Top Header */}
-          <header className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => router.push(`/${locale}`)}
-                className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-white/75 border border-theme-border text-theme-text shadow-sm"
-                aria-label="Quay lại"
-              >
-                <ArrowLeft className="h-5 w-5" />
-              </button>
-              <div>
-                <h1 className="text-xl md:text-2xl font-black tracking-tight flex items-center gap-2">
-                  <Scale className="h-6 w-6 text-theme-accent" />
-                  Cân nặng & BMI
-                </h1>
-                <p className="text-xs font-semibold text-theme-text/55">
-                  Ghi nhận cân nặng mỗi ngày và theo dõi chỉ số BMI đơn giản, gọn nhẹ.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
+    <Page>
+          <PageHeader Icon={Scale} title={t("title")} subtitle={t("subtitle")}>
               <GuideButton id="health" auto />
               <div className="inline-flex items-center gap-1.5 rounded-full bg-white/80 border border-theme-border px-3 py-1.5 text-xs font-extrabold shadow-xs">
                 <Flame className="h-3.5 w-3.5 text-amber-500" />
-                <span>{stats.healthStreak} ngày</span>
+                <span>{t("days", { count: stats.healthStreak })}</span>
               </div>
               <div className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-3 py-1.5 text-xs font-extrabold text-amber-800">
                 <span>🪙</span>
                 <span>{coins}</span>
               </div>
-            </div>
-          </header>
+          </PageHeader>
 
           {/* Toast */}
           {toast && (
@@ -315,10 +262,10 @@ export function HealthView({ data }: { data: HealthPageData }) {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="text-base font-black text-theme-text">
-                    Nhập cân nặng mỗi ngày
+                    {t("logTitle")}
                   </h2>
-                  <p className="text-xs font-semibold text-theme-text/55 mt-0.5">
-                    Cân vào buổi sáng trước khi ăn để số liệu ổn định nhất.
+                  <p className="text-xs font-semibold text-theme-text/65 mt-0.5">
+                    {t("logHint")}
                   </p>
                 </div>
                 <div className="w-12 h-14 shrink-0 -mt-1 flex items-center justify-center overflow-hidden">
@@ -333,8 +280,8 @@ export function HealthView({ data }: { data: HealthPageData }) {
               <form onSubmit={handleLogWeight} className="space-y-3">
                 <div className="grid grid-cols-2 gap-3">
                   <label className="block">
-                    <span className="text-[11px] font-bold text-theme-text/60">
-                      Cân nặng (kg)
+                    <span className="text-[11px] font-bold text-theme-text/65">
+                      {t("weightLabel")}
                     </span>
                     <input
                       type="number"
@@ -342,7 +289,7 @@ export function HealthView({ data }: { data: HealthPageData }) {
                       min="20"
                       max="300"
                       required
-                      placeholder="VD: 65.5"
+                      placeholder={t("weightPlaceholder")}
                       value={weightInput}
                       onChange={(e) => setWeightInput(e.target.value)}
                       className="mt-1 w-full rounded-2xl border border-theme-border bg-white px-3.5 py-2.5 text-base font-black text-theme-text outline-none focus:border-theme-accent"
@@ -350,8 +297,8 @@ export function HealthView({ data }: { data: HealthPageData }) {
                   </label>
 
                   <label className="block">
-                    <span className="text-[11px] font-bold text-theme-text/60">
-                      Ngày cân
+                    <span className="text-[11px] font-bold text-theme-text/65">
+                      {t("dateLabel")}
                     </span>
                     <input
                       type="date"
@@ -364,13 +311,13 @@ export function HealthView({ data }: { data: HealthPageData }) {
                 </div>
 
                 <label className="block">
-                  <span className="text-[11px] font-bold text-theme-text/60">
-                    Ghi chú (tuỳ chọn)
+                  <span className="text-[11px] font-bold text-theme-text/65">
+                    {t("noteLabel")}
                   </span>
                   <input
                     type="text"
                     maxLength={120}
-                    placeholder="VD: Sau khi chạy bộ, ngủ đủ giấc..."
+                    placeholder={t("notePlaceholder")}
                     value={weightNote}
                     onChange={(e) => setWeightNote(e.target.value)}
                     className="mt-1 w-full rounded-2xl border border-theme-border bg-white px-3.5 py-2 text-xs font-semibold text-theme-text outline-none focus:border-theme-accent"
@@ -383,10 +330,10 @@ export function HealthView({ data }: { data: HealthPageData }) {
                   className="w-full rounded-2xl bg-theme-accent py-2.5 text-sm font-black text-white shadow-sm transition hover:opacity-95 disabled:opacity-60"
                 >
                   {isPending
-                    ? "Đang lưu..."
+                    ? t("saving")
                     : todayExisting && weightDate === data.today
-                    ? "Cập nhật cân nặng hôm nay"
-                    : "Lưu cân nặng"}
+                    ? t("updateToday")
+                    : t("saveWeight")}
                 </button>
               </form>
             </section>
@@ -396,10 +343,10 @@ export function HealthView({ data }: { data: HealthPageData }) {
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <h2 className="text-base font-black text-theme-text">
-                    Chỉ số BMI của bạn
+                    {t("bmiTitle")}
                   </h2>
-                  <p className="text-xs font-semibold text-theme-text/55 mt-0.5">
-                    Tính tự động từ cân nặng mới nhất & chiều cao (chuẩn WHO châu Á).
+                  <p className="text-xs font-semibold text-theme-text/65 mt-0.5">
+                    {t("bmiSubtitle")}
                   </p>
                 </div>
                 <button
@@ -408,7 +355,7 @@ export function HealthView({ data }: { data: HealthPageData }) {
                   className="shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-xl border border-theme-border bg-white px-2.5 py-1.5 text-[11px] font-bold text-theme-text/75 hover:bg-theme-accent-light hover:text-theme-accent transition"
                 >
                   <Pencil className="h-3 w-3" />
-                  {editingMetrics ? "Đóng" : "Chiều cao"}
+                  {editingMetrics ? t("close") : t("height")}
                 </button>
               </div>
 
@@ -420,7 +367,7 @@ export function HealthView({ data }: { data: HealthPageData }) {
                   <div className="grid grid-cols-2 gap-3">
                     <label className="block">
                       <span className="text-[11px] font-bold text-theme-text/65 flex items-center gap-1">
-                        <Ruler className="h-3 w-3" /> Chiều cao (cm)
+                        <Ruler className="h-3 w-3" /> {t("heightLabel")}
                       </span>
                       <input
                         type="number"
@@ -428,7 +375,7 @@ export function HealthView({ data }: { data: HealthPageData }) {
                         min="80"
                         max="250"
                         required
-                        placeholder="VD: 170"
+                        placeholder={t("heightPlaceholder")}
                         value={heightInput}
                         onChange={(e) => setHeightInput(e.target.value)}
                         className="mt-1 w-full rounded-xl border border-theme-border bg-white px-3 py-2 text-sm font-black outline-none focus:border-theme-accent"
@@ -436,14 +383,14 @@ export function HealthView({ data }: { data: HealthPageData }) {
                     </label>
                     <label className="block">
                       <span className="text-[11px] font-bold text-theme-text/65 flex items-center gap-1">
-                        <Target className="h-3 w-3" /> Mục tiêu (kg)
+                        <Target className="h-3 w-3" /> {t("targetLabel")}
                       </span>
                       <input
                         type="number"
                         step="0.1"
                         min="25"
                         max="250"
-                        placeholder="Tuỳ chọn"
+                        placeholder={t("optional")}
                         value={targetWeightInput}
                         onChange={(e) => setTargetWeightInput(e.target.value)}
                         className="mt-1 w-full rounded-xl border border-theme-border bg-white px-3 py-2 text-sm font-black outline-none focus:border-theme-accent"
@@ -455,7 +402,7 @@ export function HealthView({ data }: { data: HealthPageData }) {
                     disabled={isPending}
                     className="w-full rounded-xl bg-theme-accent py-2 text-xs font-black text-white shadow-xs hover:opacity-95 disabled:opacity-60"
                   >
-                    {isPending ? "Đang lưu..." : "Lưu thông số"}
+                    {isPending ? t("saving") : t("saveMetrics")}
                   </button>
                 </form>
               ) : stats.bmi && bmiMeta ? (
@@ -468,11 +415,11 @@ export function HealthView({ data }: { data: HealthPageData }) {
                       <span
                         className={`rounded-full border px-2.5 py-0.5 text-xs font-extrabold ${bmiMeta.badgeClass}`}
                       >
-                        {bmiMeta.label}
+                        {t(`bmi.${bmiCategory}.label`)}
                       </span>
                     </div>
-                    <span className="text-xs font-bold text-theme-text/55">
-                      Cao {goal.heightCm} cm
+                    <span className="text-xs font-bold text-theme-text/65">
+                      {t("heightValue", { height: goal.heightCm ?? 0 })}
                     </span>
                   </div>
 
@@ -488,7 +435,7 @@ export function HealthView({ data }: { data: HealthPageData }) {
                         style={{ left: `${bmiMarkerPercent(stats.bmi.value)}%` }}
                       />
                     </div>
-                    <div className="relative h-4 text-[10px] font-bold text-theme-text/45">
+                    <div className="relative h-4 text-[10px] font-bold text-theme-text/65">
                       <span className="absolute left-0">15</span>
                       <span
                         className="absolute -translate-x-1/2"
@@ -513,12 +460,12 @@ export function HealthView({ data }: { data: HealthPageData }) {
                   </div>
 
                   <p className="text-xs font-semibold text-theme-text/65 leading-relaxed">
-                    {bmiMeta.hint}
+                    {t(`bmi.${bmiCategory}.hint`)}
                   </p>
 
                   {stats.healthyWeightRange && (
                     <div className="rounded-2xl bg-theme-bg/70 border border-theme-border px-3.5 py-2 text-xs font-bold text-theme-text/75 flex items-center justify-between">
-                      <span>Cân nặng lý tưởng theo chiều cao</span>
+                      <span>{t("idealWeight")}</span>
                       <span className="font-black text-emerald-700">
                         {stats.healthyWeightRange.minKg} – {stats.healthyWeightRange.maxKg} kg
                       </span>
@@ -528,7 +475,7 @@ export function HealthView({ data }: { data: HealthPageData }) {
               ) : (
                 <div className="rounded-2xl border border-dashed border-theme-border bg-theme-bg/40 p-5 text-center space-y-2">
                   <p className="text-xs font-bold text-theme-text/65">
-                    Nhập chiều cao và ít nhất 1 lần cân để tính chỉ số BMI tự động.
+                    {t("bmiEmpty")}
                   </p>
                   {!goal.heightCm && (
                     <button
@@ -536,7 +483,7 @@ export function HealthView({ data }: { data: HealthPageData }) {
                       onClick={() => setEditingMetrics(true)}
                       className="inline-flex items-center gap-1 rounded-xl bg-theme-accent px-3.5 py-1.5 text-xs font-black text-white"
                     >
-                      <Ruler className="h-3.5 w-3.5" /> Nhập chiều cao ngay
+                      <Ruler className="h-3.5 w-3.5" /> {t("enterHeight")}
                     </button>
                   )}
                 </div>
@@ -547,8 +494,8 @@ export function HealthView({ data }: { data: HealthPageData }) {
           {/* Quick Stats Strip */}
           <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="rounded-2xl bg-white/80 border border-theme-border p-3.5 shadow-xs">
-              <div className="text-[11px] font-bold text-theme-text/55">
-                Cân nặng gần nhất
+              <div className="text-[11px] font-bold text-theme-text/65">
+                {t("latestWeight")}
               </div>
               <div className="mt-1 flex items-baseline gap-1.5">
                 <span className="text-xl font-black">
@@ -568,45 +515,46 @@ export function HealthView({ data }: { data: HealthPageData }) {
                   ) : (
                     <TrendingUp className="h-3 w-3" />
                   )}
-                  {stats.weightDeltaPrev > 0 ? "+" : ""}
-                  {stats.weightDeltaPrev} kg so với lần trước
+                  {t("deltaPrev", {
+                    delta: `${stats.weightDeltaPrev > 0 ? "+" : ""}${stats.weightDeltaPrev}`,
+                  })}
                 </div>
               )}
             </div>
 
             <div className="rounded-2xl bg-white/80 border border-theme-border p-3.5 shadow-xs">
-              <div className="text-[11px] font-bold text-theme-text/55">
-                Trung bình 7 ngày
+              <div className="text-[11px] font-bold text-theme-text/65">
+                {t("avg7")}
               </div>
               <div className="mt-1 text-xl font-black">
                 {stats.avg7DayWeight ? `${stats.avg7DayWeight} kg` : "--"}
               </div>
-              <div className="mt-1 text-[11px] font-semibold text-theme-text/45">
-                Giảm nhiễu dao động ngày
+              <div className="mt-1 text-[11px] font-semibold text-theme-text/65">
+                {t("avg7Hint")}
               </div>
             </div>
 
             <div className="rounded-2xl bg-white/80 border border-theme-border p-3.5 shadow-xs">
-              <div className="text-[11px] font-bold text-theme-text/55">
-                Mục tiêu cân nặng
+              <div className="text-[11px] font-bold text-theme-text/65">
+                {t("goalTitle")}
               </div>
               <div className="mt-1 text-xl font-black">
-                {goal.targetWeightKg ? `${goal.targetWeightKg} kg` : "Chưa đặt"}
+                {goal.targetWeightKg ? `${goal.targetWeightKg} kg` : t("notSet")}
               </div>
-              <div className="mt-1 text-[11px] font-semibold text-theme-text/45">
+              <div className="mt-1 text-[11px] font-semibold text-theme-text/65">
                 {stats.weightGoalProgressPct !== null
-                  ? `Đạt ${stats.weightGoalProgressPct}% lộ trình`
-                  : "Bấm Chiều cao để đặt"}
+                  ? t("goalProgress", { percent: stats.weightGoalProgressPct })
+                  : t("goalHint")}
               </div>
             </div>
 
             <div className="rounded-2xl bg-white/80 border border-theme-border p-3.5 shadow-xs">
-              <div className="text-[11px] font-bold text-theme-text/55">
-                Tổng số lần cân
+              <div className="text-[11px] font-bold text-theme-text/65">
+                {t("totalLogs")}
               </div>
               <div className="mt-1 text-xl font-black">{weightLogs.length}</div>
-              <div className="mt-1 text-[11px] font-semibold text-theme-text/45">
-                Trong 90 ngày gần nhất
+              <div className="mt-1 text-[11px] font-semibold text-theme-text/65">
+                {t("last90")}
               </div>
             </div>
           </section>
@@ -616,10 +564,10 @@ export function HealthView({ data }: { data: HealthPageData }) {
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-base font-black text-theme-text">
-                  Biểu đồ xu hướng cân nặng
+                  {t("trendTitle")}
                 </h2>
-                <p className="text-xs font-semibold text-theme-text/55">
-                  Hiển thị tối đa 30 lần cân gần nhất.
+                <p className="text-xs font-semibold text-theme-text/65">
+                  {t("trendHint")}
                 </p>
               </div>
             </div>
@@ -632,12 +580,12 @@ export function HealthView({ data }: { data: HealthPageData }) {
           {/* Weight History List */}
           <section className="rounded-3xl bg-white/80 backdrop-blur-md border border-theme-border p-5 shadow-sm space-y-3">
             <h2 className="text-base font-black text-theme-text">
-              Lịch sử cân nặng
+              {t("historyTitle")}
             </h2>
 
             {weightLogs.length === 0 ? (
-              <p className="text-xs font-semibold text-theme-text/50 py-4 text-center">
-                Chưa có bản ghi nào. Nhập cân nặng hôm nay ở khung phía trên nhé!
+              <p className="text-xs font-semibold text-theme-text/65 py-4 text-center">
+                {t("historyEmpty")}
               </p>
             ) : (
               <div className="divide-y divide-theme-border/60">
@@ -651,12 +599,12 @@ export function HealthView({ data }: { data: HealthPageData }) {
                         <span className="text-sm font-black text-theme-text">
                           {log.weightKg} kg
                         </span>
-                        <span className="text-xs font-bold text-theme-text/50">
-                          {formatDateVi(log.date, data.today)}
+                        <span className="text-xs font-bold text-theme-text/65">
+                          {log.date === data.today ? t("today") : formatLogDate(log.date, locale)}
                         </span>
                       </div>
                       {log.note && (
-                        <p className="text-xs font-medium text-theme-text/60 truncate mt-0.5">
+                        <p className="text-xs font-medium text-theme-text/65 truncate mt-0.5">
                           {log.note}
                         </p>
                       )}
@@ -666,8 +614,8 @@ export function HealthView({ data }: { data: HealthPageData }) {
                       type="button"
                       disabled={isPending}
                       onClick={() => handleDeleteWeight(log.id)}
-                      className="rounded-xl p-2 text-theme-text/40 hover:bg-rose-50 hover:text-rose-600 transition"
-                      aria-label="Xóa bản ghi"
+                      className="rounded-xl p-2 text-theme-text/65 hover:bg-rose-50 hover:text-rose-600 transition"
+                      aria-label={t("deleteLog")}
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -676,8 +624,6 @@ export function HealthView({ data }: { data: HealthPageData }) {
               </div>
             )}
           </section>
-        </div>
-      </main>
-    </div>
+    </Page>
   );
 }

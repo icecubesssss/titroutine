@@ -25,7 +25,7 @@ export default async function AnalyticsPage(props: {
   const t = await getTranslations({ locale, namespace: "Analytics" });
 
   return (
-    <main className="flex h-dvh flex-col bg-stone-50 text-stone-800 w-full overflow-y-auto relative pb-12">
+    <main className="flex h-dvh flex-col bg-stone-50 text-stone-800 w-full overflow-y-auto relative pb-[calc(3rem+env(safe-area-inset-bottom))]">
       {/* Header */}
       <div className="sticky top-0 bg-white/80 backdrop-blur-md z-10 border-b-2 border-stone-100 px-6 py-4">
         <div className="w-full max-w-5xl mx-auto flex items-center justify-between">

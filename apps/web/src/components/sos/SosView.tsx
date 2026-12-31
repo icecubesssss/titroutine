@@ -2,10 +2,9 @@
 
 import React, { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import confetti from "canvas-confetti";
 import {
-  ArrowLeft,
   Bot,
   CheckCircle2,
   ClipboardList,
@@ -15,13 +14,14 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { GuideButton } from "@/components/guide/GuideButton";
-import { DesktopSidebar } from "@/components/home/DesktopSidebar";
+import { Page, PageHeader } from "@/components/shell/Page";
 import { SosOnboarding } from "@/components/sos/SosOnboarding";
 import { SosDashboardTab } from "@/components/sos/SosDashboardTab";
 import { SosLogTab } from "@/components/sos/SosLogTab";
 import { SosPledgeTab } from "@/components/sos/SosPledgeTab";
 import { SosAcademyTab } from "@/components/sos/SosAcademyTab";
 import { SosChatTab } from "@/components/sos/SosChatTab";
+import { useSosText } from "@/components/sos/useSosText";
 import {
   computeSosStats,
   dateInTimezone,
@@ -50,14 +50,13 @@ type SosTab = "dashboard" | "log" | "pledge" | "academy" | "chat";
 
 const TABS: {
   id: SosTab;
-  label: string;
   Icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { id: "dashboard", label: "Bản tin", Icon: LayoutDashboard },
-  { id: "log", label: "Khai báo", Icon: ClipboardList },
-  { id: "pledge", label: "Cai Lọ", Icon: Shield },
-  { id: "academy", label: "Học viện", Icon: GraduationCap },
-  { id: "chat", label: "LọGPT", Icon: Bot },
+  { id: "dashboard", Icon: LayoutDashboard },
+  { id: "log", Icon: ClipboardList },
+  { id: "pledge", Icon: Shield },
+  { id: "academy", Icon: GraduationCap },
+  { id: "chat", Icon: Bot },
 ];
 
 export function SosView({
@@ -69,6 +68,8 @@ export function SosView({
 }) {
   const router = useRouter();
   const locale = useLocale();
+  const t = useTranslations("Sos");
+  const text = useSosText();
   const [isPending, startTransition] = useTransition();
 
   const [sosProfile, setSosProfile] = useState<SosProfile>(data.sosProfile);
@@ -119,7 +120,7 @@ export function SosView({
       }
       if (res.sosProfile) setSosProfile(res.sosProfile);
       confetti({ particleCount: 40, spread: 55, origin: { y: 0.7 } });
-      showToast("ok", "Chào mừng tới Lọ SOS! +50 XP khởi đầu.");
+      showToast("ok", t("toast.welcome"));
     });
   };
 
@@ -152,12 +153,12 @@ export function SosView({
         confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } });
         showToast(
           "ok",
-          `Xuất sắc! Bạn đã giữ được liêm sỉ (+${res.xpAwarded ?? 50} XP).`
+          t("toast.resisted", { xp: res.xpAwarded ?? 50 })
         );
       } else {
         showToast(
           "ok",
-          "Đã lưu biên bản hiện trường. Đứng dậy làm lại từ bây giờ nhé!"
+          t("toast.logged")
         );
       }
     });
@@ -184,8 +185,8 @@ export function SosView({
       showToast(
         "ok",
         added.length > 0
-          ? "Đã khai báo bù. Thành thật với mình là bước khó nhất rồi, hôm nay làm lại nhé!"
-          : "Đã khai báo bù, dữ liệu gọn gàng rồi!"
+          ? t("toast.backfilledSlip")
+          : t("toast.backfilled")
       );
     });
   };
@@ -202,7 +203,7 @@ export function SosView({
         const cleanSince = res.cleanSince;
         setSosProfile((prev) => ({ ...prev, cleanSince }));
       }
-      showToast("ok", "Đã xóa biên bản.");
+      showToast("ok", t("toast.deleted"));
     });
   };
 
@@ -216,7 +217,7 @@ export function SosView({
       if (res.sosProfile) setSosProfile(res.sosProfile);
       if ((res.xpAwarded ?? 0) > 0) {
         confetti({ particleCount: 45, spread: 55, origin: { y: 0.7 } });
-        showToast("ok", `Đã tuyên thệ hôm nay! +${res.xpAwarded} XP.`);
+        showToast("ok", t("toast.pledged", { xp: res.xpAwarded ?? 0 }));
       }
     });
   };
@@ -235,7 +236,7 @@ export function SosView({
       confetti({ particleCount: 50, spread: 65, origin: { y: 0.7 } });
       showToast(
         "ok",
-        `Hoàn thành khóa học! +${res.xpAwarded ?? 100} XP.`
+        t("toast.courseDone", { xp: res.xpAwarded ?? 100 })
       );
     });
   };
@@ -244,53 +245,17 @@ export function SosView({
   const openMeditation = () => router.push(`/${locale}/meditation`);
 
   return (
-    <div className="flex h-dvh w-full overflow-hidden bg-theme-bg text-theme-text">
-      <DesktopSidebar
-        activeTab="sos"
-        onHome={() => router.push(`/${locale}`)}
-        onTasks={() => router.push(`/${locale}?tab=tasks`)}
-        onMeditation={openMeditation}
-        onSos={() => {}}
-        onHealth={() => router.push(`/${locale}/health`)}
-        onShop={() => router.push(`/${locale}?open=shop`)}
-        onAnalytics={() => router.push(`/${locale}/analytics`)}
-        onSettings={() => router.push(`/${locale}?open=settings`)}
-        onNeighbor={() => router.push(`/${locale}?open=neighbor`)}
-      />
-
-      <main className="flex-1 overflow-y-auto px-4 py-5 md:px-8 md:py-7">
-        <div className="mx-auto max-w-4xl space-y-5 pb-20 md:pb-10">
-          {/* Top Bar */}
-          <header className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => router.push(`/${locale}`)}
-                className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-white/75 border border-theme-border text-theme-text shadow-sm"
-                aria-label="Quay lại"
-              >
-                <ArrowLeft className="h-5 w-5" />
-              </button>
-              <div>
-                <h1 className="text-xl md:text-2xl font-black tracking-tight flex items-center gap-2">
-                  <ShieldAlert className="h-6 w-6 text-theme-accent" />
-                  Lọ SOS
-                </h1>
-                <p className="text-xs font-semibold text-theme-text/55">
-                  Không gian riêng tư theo dõi kỷ luật & rèn nghị lực.
-                </p>
-              </div>
-            </div>
-
+    <Page>
+          <PageHeader Icon={ShieldAlert} title={t("header.title")} subtitle={t("header.subtitle")}>
             {sosProfile.onboardedAt && (
               <div className="flex shrink-0 items-center gap-2">
                 <GuideButton id="sos" auto />
                 <span className="rounded-full bg-amber-50 border border-amber-200 px-3 py-1.5 text-xs font-black text-amber-800">
-                  {sosProfile.xp.toLocaleString("vi-VN")} XP
+                  {text.number(sosProfile.xp)} XP
                 </span>
               </div>
             )}
-          </header>
+          </PageHeader>
 
           {/* Toast */}
           {toast && (
@@ -316,7 +281,7 @@ export function SosView({
             <>
               {/* Desktop / Tablet Segmented Tab Bar */}
               <nav className="grid grid-cols-5 gap-1.5 rounded-2xl bg-white/80 border border-theme-border p-1.5 shadow-xs">
-                {TABS.map(({ id, label, Icon }) => {
+                {TABS.map(({ id, Icon }) => {
                   const active = activeTab === id;
                   return (
                     <button
@@ -326,11 +291,11 @@ export function SosView({
                       className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 rounded-xl py-2 px-2 text-[11px] sm:text-xs font-extrabold transition ${
                         active
                           ? "bg-theme-accent text-white shadow-xs"
-                          : "text-theme-text/60 hover:bg-theme-bg hover:text-theme-text"
+                          : "text-theme-text/65 hover:bg-theme-bg hover:text-theme-text"
                       }`}
                     >
                       <Icon className="h-4 w-4 shrink-0" />
-                      <span className="truncate">{label}</span>
+                      <span className="truncate">{t(`tabs.${id}`)}</span>
                       {id === "log" && missedCount > 0 && (
                         <span className="rounded-full bg-rose-500 px-1.5 text-[10px] font-black text-white">
                           {missedCount}
@@ -394,8 +359,6 @@ export function SosView({
               )}
             </>
           )}
-        </div>
-      </main>
-    </div>
+    </Page>
   );
 }

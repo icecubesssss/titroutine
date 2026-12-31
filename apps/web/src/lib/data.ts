@@ -2,6 +2,7 @@ import { wornFrom } from "./wardrobe";
 import "server-only";
 
 import { createClient } from "@/utils/supabase/server";
+import { getTranslations } from "next-intl/server";
 import { format, parseISO, startOfWeek, addDays } from "date-fns";
 import {
   ratchetStage,
@@ -11,6 +12,7 @@ import {
 import { WHATS_NEW_VERSION } from "./announcements";
 import { characterDisplayName, getCharacter } from "./characters";
 import { isCoopKind } from "./coop";
+import { parseNavChoice } from "./nav";
 import { countCoopsSentToday } from "./coop_server";
 import { isScheduledDay, weeklyQuotaStreak, weeklyTarget } from "./habit_schedule";
 import { loadStreak } from "./streak_server";
@@ -99,6 +101,8 @@ export async function getDashboard(targetDateStr?: string): Promise<DashboardDat
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return null;
+  // Falls back to the default locale when called from an API route.
+  const tHome = await getTranslations("Home");
 
   const { data: profile } = await supabase
     .from("profiles")
@@ -291,7 +295,7 @@ export async function getDashboard(targetDateStr?: string): Promise<DashboardDat
         const npcParticipant = npcProfiles[npcId] || npcProfiles.mochi;
         const myParticipant: VisitParticipant = {
           id: user.id,
-          username: profile?.username ?? "Tôi",
+          username: profile?.username ?? tHome("me"),
           characterId: getCharacter(profile?.character_id).id,
           characterName: characterDisplayName(profile?.character_id, profile?.character_name),
           worn: wornFrom(inventoryData?.equipped_items),
@@ -474,6 +478,7 @@ export async function getDashboard(targetDateStr?: string): Promise<DashboardDat
         calendarView: (preferencesRow.preferences as Record<string, unknown>).calendar_view as "week" | "month" | "year" ?? "week",
         taskView: (preferencesRow.preferences as Record<string, unknown>).task_view as "kanban" | "calendar" | "week" | "month" ?? "kanban",
         claimedFreezeMilestones: ((preferencesRow.preferences as Record<string, unknown>).claimed_freeze_milestones as number[]) ?? [],
+        nav: parseNavChoice((preferencesRow.preferences as Record<string, unknown>).nav),
       } : {
         activeTab: "habits",
         calendarView: "week",
@@ -497,7 +502,7 @@ export async function getDashboard(targetDateStr?: string): Promise<DashboardDat
       return {
         id: v.id,
         senderId: v.sender_id,
-        senderUsername: senderProfile?.username || "Một người bạn",
+        senderUsername: senderProfile?.username || tHome("aFriend"),
         vibeType: v.vibe_type,
       };
     }),

@@ -56,161 +56,121 @@ export interface SosBackfillEntry {
   localHour?: number;
 }
 
+// All display text lives in messages under "Sos", looked up by the ids below.
+
 export interface SosRank {
+  /** Title: Sos.ranks.<level> */
   level: number;
-  title: string;
   minXp: number;
-  badge?: string;
+  /** Shown as "legend" instead of its XP threshold. */
+  legendary?: boolean;
 }
 
 export const SOS_RANKS: SosRank[] = [
-  { level: 1, title: "Lọ tập sự", minXp: 0 },
-  { level: 2, title: "Lọ chuyên viên", minXp: 150 },
-  { level: 3, title: "Lọ tổ trưởng", minXp: 350 },
-  { level: 4, title: "Lọ trưởng phòng", minXp: 650 },
-  { level: 5, title: "Giám đốc nghị lực", minXp: 1000 },
-  { level: 6, title: "Tổng tư lệnh bàn tay", minXp: 1500 },
-  { level: 7, title: "Chủ tịch tập đoàn Lọ", minXp: 2500 },
-  { level: 8, title: "Lọ Vương", minXp: 4000 },
-  { level: 9, title: "Lọ Đế", minXp: 6000 },
-  { level: 10, title: "Thánh nhân hoàn lương", minXp: 10000 },
-  { level: 11, title: "Đại đạo vô Lọ", minXp: 15000 },
-  { level: 12, title: "Phi thăng khỏi nhân gian", minXp: 25000, badge: "Huyền thoại" },
+  { level: 1, minXp: 0 },
+  { level: 2, minXp: 150 },
+  { level: 3, minXp: 350 },
+  { level: 4, minXp: 650 },
+  { level: 5, minXp: 1000 },
+  { level: 6, minXp: 1500 },
+  { level: 7, minXp: 2500 },
+  { level: 8, minXp: 4000 },
+  { level: 9, minXp: 6000 },
+  { level: 10, minXp: 10000 },
+  { level: 11, minXp: 15000 },
+  { level: 12, minXp: 25000, legendary: true },
 ];
 
 export interface SosCourse {
+  /** Text: Sos.courses.<id> */
   id: string;
-  code: string;
-  title: string;
-  durationLabel: string;
-  difficulty: string;
   xp: number;
-  description: string;
-  badge?: string;
-  badgeTone?: "emerald" | "purple" | "rose";
-  actionLabel: string;
+  badgeTone: "emerald" | "purple" | "rose";
   redirectToMeditation?: boolean;
-  steps: string[];
+  /** Steps are Sos.courses.<id>.step1 … step<stepCount> */
+  stepCount: number;
 }
 
 export const SOS_COURSES: SosCourse[] = [
-  {
-    id: "course_01",
-    code: "Khóa 01",
-    title: "Bàn tay nghe lời",
-    durationLabel: "15 phút",
-    difficulty: "Dễ",
-    xp: 150,
-    description:
-      "Bài tập cai nghiện phản xạ bấm nhầm vào tab ẩn danh lúc nửa đêm.",
-    badge: "Cơ bản",
-    badgeTone: "emerald",
-    actionLabel: "Vào học ngay",
-    steps: [
-      "Nhận diện 3 dấu hiệu báo trước cơn bốc đồng (lướt feed vô thức, khóa cửa phòng, ở một mình khuya).",
-      "Đặt điện thoại cách giường ít nhất 2 mét trước giờ ngủ.",
-      "Quy tắc 5 phút: khi muốn mở tab ẩn danh, đứng dậy uống 1 ly nước lạnh trước.",
-    ],
-  },
+  { id: "course_01", xp: 150, badgeTone: "emerald", stepCount: 3 },
   {
     id: "course_02",
-    code: "Khóa 02",
-    title: "Hít thở thay vì suy nghĩ linh tinh",
-    durationLabel: "5 phút",
-    difficulty: "Cấp tốc",
     xp: 100,
-    description:
-      "Chuyển sang phòng Thiền định để hít thở 4-7-8, hạ nhiệt hệ thần kinh trước khi quá muộn.",
-    badge: "Mới",
     badgeTone: "purple",
-    actionLabel: "Mở Thiền định",
     redirectToMeditation: true,
-    steps: [
-      "Hít vào bằng mũi 4 giây.",
-      "Giữ hơi thở 7 giây để làm chậm nhịp tim.",
-      "Thở ra chậm rãi 8 giây và lặp lại 4 chu kỳ.",
-    ],
+    stepCount: 3,
   },
-  {
-    id: "course_03",
-    code: "Khóa 03",
-    title: "Ngủ sớm cứu lấy nhân phẩm",
-    durationLabel: "20 phút",
-    difficulty: "Khó",
-    xp: 200,
-    description:
-      "Đóng TikTok, tắt Wi-Fi và đi ngủ trước khi thuật toán dẫn lối sau 23h.",
-    badge: "Cảnh báo 23h",
-    badgeTone: "rose",
-    actionLabel: "Xem giáo án",
-    steps: [
-      "Đặt giới nghiêm màn hình lúc 22:45 — bật chế độ Không làm phiền.",
-      "Thay 15 phút lướt mạng trên giường bằng đọc sách giấy hoặc viết 3 dòng nhật ký.",
-      "Nếu không ngủ được sau 20 phút, ngồi dậy uống nước thay vì cầm điện thoại.",
-    ],
-  },
+  { id: "course_03", xp: 200, badgeTone: "rose", stepCount: 3 },
 ];
 
-export const ONBOARDING_TRUTHS = [
-  {
-    code: "SỰ THẬT 01/04",
-    quote: "“Người ta có người yêu. Bạn có Dashboard.”",
-    sub: "Cứu lấy đôi tay trước khi quá muộn.",
-  },
-  {
-    code: "SỰ THẬT 02/04",
-    quote: "“Nghị lực thường bốc hơi nhanh nhất sau 23 giờ.”",
-    sub: "Số liệu không nói dối — ghi nhận để biết giờ nào cần tắt Wi-Fi.",
-  },
-  {
-    code: "SỰ THẬT 03/04",
-    quote: "“Thuật toán rất mạnh, nhưng bạn có nút bấm cắt cơn.”",
-    sub: "Mỗi lần vượt qua cám dỗ đều được cộng điểm kinh nghiệm thực.",
-  },
-  {
-    code: "SỰ THẬT 04/04",
-    quote: "“Dữ liệu này 100% bí mật — chỉ riêng bạn thấy.”",
-    sub: "Không hiện ở Hàng Xóm, không chia sẻ ra ngoài. Bắt đầu thôi!",
-  },
-] as const;
+/** Sos.truths.<n>, n = 1 … ONBOARDING_TRUTH_COUNT */
+export const ONBOARDING_TRUTH_COUNT = 4;
 
-export const MOOD_BEFORE_OPTIONS = [
-  "Cô đơn có tổ chức",
-  "Rảnh rỗi sinh nông nổi",
-  "Căng thẳng / Stress",
-  "Chán đời nhẹ",
-  "Mất ngủ lúc khuya",
-  "Tò mò vô hại",
-] as const;
+// Moods and reasons are SAVED in the database as these Vietnamese strings and grouped
+// for statistics. Never change the values; translate on display with their id
+// (Sos.options.<id>).
+const MOOD_BEFORE_IDS = {
+  "Cô đơn có tổ chức": "lonely",
+  "Rảnh rỗi sinh nông nổi": "idle",
+  "Căng thẳng / Stress": "stressed",
+  "Chán đời nhẹ": "bored",
+  "Mất ngủ lúc khuya": "sleepless",
+  "Tò mò vô hại": "curious",
+} as const;
 
-export const MOOD_AFTER_OPTIONS = [
-  "Trống rỗng toàn tập",
-  "Hối hận sâu sắc",
-  "Buồn ngủ ngang",
-  "Tự vấn nhân sinh",
-  "Bình thường nhưng mệt",
-] as const;
+const MOOD_AFTER_IDS = {
+  "Trống rỗng toàn tập": "empty",
+  "Hối hận sâu sắc": "regret",
+  "Buồn ngủ ngang": "sleepy",
+  "Tự vấn nhân sinh": "existential",
+  "Bình thường nhưng mệt": "tired",
+} as const;
 
-export const TRIGGER_REASON_OPTIONS = [
-  "Rảnh quá sinh nông nổi.",
-  "Thuật toán TikTok / Reels hãm hại",
-  "Thức khuya sau 23h một mình",
-  "Áp lực công việc / học tập",
-  "Thói quen cũ tự động kích hoạt",
-  "Mất ngủ không biết làm gì",
-] as const;
+const TRIGGER_REASON_IDS = {
+  "Rảnh quá sinh nông nổi.": "triggerIdle",
+  "Thuật toán TikTok / Reels hãm hại": "triggerFeed",
+  "Thức khuya sau 23h một mình": "triggerLate",
+  "Áp lực công việc / học tập": "triggerPressure",
+  "Thói quen cũ tự động kích hoạt": "triggerHabit",
+  "Mất ngủ không biết làm gì": "triggerSleepless",
+} as const;
 
+export const MOOD_BEFORE_OPTIONS = Object.keys(MOOD_BEFORE_IDS);
+export const MOOD_AFTER_OPTIONS = Object.keys(MOOD_AFTER_IDS);
+export const TRIGGER_REASON_OPTIONS = Object.keys(TRIGGER_REASON_IDS);
+
+/** Stored as mood_after when an urge was resisted. */
+export const SOS_RESISTED_MOOD = "Tự hào giữ được lý trí";
+/** Stored when a mood or reason is missing. */
+export const SOS_UNKNOWN = "Không rõ";
+/** Stored as the reason of a relapse declared afterwards. */
+export const SOS_BACKFILL_REASON = "Khai báo bù";
+
+const OPTION_IDS = new Map<string, string>([
+  ...Object.entries(MOOD_BEFORE_IDS),
+  ...Object.entries(MOOD_AFTER_IDS),
+  ...Object.entries(TRIGGER_REASON_IDS),
+  [SOS_RESISTED_MOOD, "proud"],
+  [SOS_UNKNOWN, "unknown"],
+  [SOS_BACKFILL_REASON, "backfilled"],
+]);
+
+/** Message id of a stored mood or reason; null for anything else. */
+export function sosOptionId(stored: string): string | null {
+  return OPTION_IDS.get(stored) ?? null;
+}
+
+/** Labels: Sos.checklist.<id> */
 export const SOS_DISTRACTION_CHECKLIST = [
-  { id: "water", label: "Đứng dậy uống ngay 1 cốc nước lạnh", emoji: "💧" },
-  { id: "leave", label: "Rời khỏi phòng / đi ra chỗ có người", emoji: "🚪" },
-  { id: "pushup", label: "Hít đất 15 cái hoặc giãn cơ 2 phút", emoji: "💪" },
-  { id: "wifi", label: "Đóng ngay TikTok / tab ẩn danh & đặt máy xuống", emoji: "📵" },
+  { id: "water", emoji: "💧" },
+  { id: "leave", emoji: "🚪" },
+  { id: "pushup", emoji: "💪" },
+  { id: "wifi", emoji: "📵" },
 ] as const;
 
 export interface SosBadge {
+  /** Text: Sos.badges.<id> */
   id: string;
-  title: string;
-  description: string;
   emoji: string;
   unlocked: boolean;
 }
@@ -285,17 +245,17 @@ export interface SosComputedStats {
   willpowerPct: number;
   kpiHumanPct: number;
   lonelinessPct: number;
-  handStatus: "Đang nghỉ" | "Cảnh báo";
+  handStatus: "resting" | "warning";
   peakHourLabel: string;
   peakHour: number | null;
-  internalNews: string;
-  willpowerSeries: { label: string; value: number }[];
+  willpowerSeries: { date: string; value: number }[];
   willpowerDeltaPct: number;
   heatmapDays: {
     date: string;
     status: "clean" | "relapse" | "today" | "resisted" | "unknown";
   }[];
-  hourBuckets: { label: string; count: number; isPeak: boolean }[];
+  /** `hour`: two digits, the hour the bucket is named after. */
+  hourBuckets: { hour: string; count: number; isPeak: boolean }[];
   badges: SosBadge[];
   unlockedBadgeCount: number;
 }
@@ -374,7 +334,7 @@ export function computeSosStats(
   );
 
   // 10-point willpower stock series over last 10 days
-  const willpowerSeries: { label: string; value: number }[] = [];
+  const willpowerSeries: { date: string; value: number }[] = [];
   let running = 52;
   for (let i = 9; i >= 0; i--) {
     const d = shiftDateStr(today, -i);
@@ -385,8 +345,7 @@ export function computeSosStats(
     } else if (!isUndeclared(d)) {
       running = Math.min(100, running + 5);
     }
-    const [, m, day] = d.split("-");
-    willpowerSeries.push({ label: `${day}/${m}`, value: running });
+    willpowerSeries.push({ date: d, value: running });
   }
   const firstVal = willpowerSeries[0]?.value ?? 50;
   const lastVal = willpowerSeries[willpowerSeries.length - 1]?.value ?? 50;
@@ -395,15 +354,15 @@ export function computeSosStats(
 
   // Golden hour buckets: 08h (6-10), 12h (11-14), 17h (15-18), 21h (19-21), 23h (22-23), 01h (0-5)
   const bucketDefs = [
-    { label: "08h", test: (h: number) => h >= 6 && h <= 10 },
-    { label: "12h", test: (h: number) => h >= 11 && h <= 14 },
-    { label: "17h", test: (h: number) => h >= 15 && h <= 18 },
-    { label: "21h", test: (h: number) => h >= 19 && h <= 21 },
-    { label: "23h", test: (h: number) => h >= 22 && h <= 23 },
-    { label: "01h", test: (h: number) => h >= 0 && h <= 5 },
+    { hour: "08", test: (h: number) => h >= 6 && h <= 10 },
+    { hour: "12", test: (h: number) => h >= 11 && h <= 14 },
+    { hour: "17", test: (h: number) => h >= 15 && h <= 18 },
+    { hour: "21", test: (h: number) => h >= 19 && h <= 21 },
+    { hour: "23", test: (h: number) => h >= 22 && h <= 23 },
+    { hour: "01", test: (h: number) => h >= 0 && h <= 5 },
   ];
   const rawCounts = bucketDefs.map((b) => ({
-    label: b.label,
+    hour: b.hour,
     count: relapses.filter((r) => b.test(r.localHour)).length,
   }));
   const maxCount = Math.max(0, ...rawCounts.map((b) => b.count));
@@ -430,81 +389,56 @@ export function computeSosStats(
   const peakHourLabel =
     peakHour !== null ? `${String(peakHour).padStart(2, "0")}:00` : "23:00";
 
-  const internalNews =
-    relapses.length === 0
-      ? "Chưa ghi nhận biến cố nào! Hệ thống đang theo dõi chặt chẽ sau 23 giờ."
-      : `KHẨN: Phát hiện nghị lực giảm mạnh quanh khung ${peakHourLabel}! Hãy cân nhắc tắt Wi-Fi sớm.`;
-
   // 10 Achievements / Badges
   const uniqueCourses = new Set(courseCompletions.map((c) => c.courseId)).size;
   const badges: SosBadge[] = [
     {
       id: "onboard",
-      title: "Dám nhìn sự thật",
-      description: "Hoàn tất thủ tục nhập môn Lọ SOS",
       emoji: "🪪",
       unlocked: Boolean(sosProfile.onboardedAt),
     },
     {
       id: "day_1",
-      title: "24 giờ tử tế",
-      description: "Giữ chuỗi sạch ít nhất 1 ngày",
       emoji: "🌱",
       unlocked: cleanDays >= 1,
     },
     {
       id: "day_3",
-      title: "Qua cơn bĩ cực",
-      description: "Giữ chuỗi sạch liên tiếp 3 ngày",
       emoji: "🛡️",
       unlocked: cleanDays >= 3,
     },
     {
       id: "day_7",
-      title: "Tuần lễ vàng",
-      description: "Đạt 7 ngày làm người tử tế",
       emoji: "🏅",
       unlocked: cleanDays >= 7,
     },
     {
       id: "day_14",
-      title: "Kỳ tích 2 tuần",
-      description: "Đạt 14 ngày liên tiếp không mất lý trí",
       emoji: "🏆",
       unlocked: cleanDays >= 14,
     },
     {
       id: "day_30",
-      title: "Bậc thầy tự chủ",
-      description: "Đạt mốc 30 ngày sạch",
       emoji: "👑",
       unlocked: cleanDays >= 30,
     },
     {
       id: "first_pledge",
-      title: "Lời thề đầu tiên",
-      description: "Bấm Hứa sẽ bỏ ít nhất 1 lần",
       emoji: "🤝",
       unlocked: sosProfile.pledgeCount >= 1,
     },
     {
       id: "first_resist",
-      title: "Còn liêm sỉ",
-      description: "Vượt qua cám dỗ thành công 1 lần",
       emoji: "⚡",
       unlocked: resisted.length >= 1,
     },
     {
       id: "student",
-      title: "Học viên gương mẫu",
-      description: "Hoàn thành ít nhất 1 khóa tại Học viện",
       emoji: "🎓",
       unlocked: uniqueCourses >= 1,
     },
     {
       id: "xp_1000",
-      title: "Giám đốc nghị lực",
-      description: "Tích lũy từ 1.000 XP trở lên",
       emoji: "💎",
       unlocked: sosProfile.xp >= 1000,
     },
@@ -517,10 +451,9 @@ export function computeSosStats(
     willpowerPct,
     kpiHumanPct,
     lonelinessPct,
-    handStatus: relapsedToday ? "Cảnh báo" : "Đang nghỉ",
+    handStatus: relapsedToday ? "warning" : "resting",
     peakHourLabel,
     peakHour,
-    internalNews,
     willpowerSeries,
     willpowerDeltaPct,
     heatmapDays,

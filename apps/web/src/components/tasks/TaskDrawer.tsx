@@ -51,6 +51,7 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
 }) => {
   const isEdit = Boolean(task);
   const t = useTranslations("TaskGoals");
+  const tForm = useTranslations("TaskForm");
   const locale = useLocale();
   const router = useRouter();
 
@@ -207,19 +208,19 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
   return createPortal(
     <ModalShell
       onClose={onClose}
-      label={isEdit ? "✏️ Sửa Công Việc" : "🌱 Thêm Công Việc Mới"}
+      label={tForm(isEdit ? "titleEdit" : "titleNew")}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200"
     >
       <div className="w-full max-w-md bg-[#fdfaf6] rounded-3xl shadow-2xl overflow-hidden border-4 border-[#ebdcc5] flex flex-col max-h-[calc(100dvh-2rem)]">
         {/* Header */}
         <div className="shrink-0 pt-6 pb-4 px-6 flex items-center justify-between border-b-2 border-[#ebdcc5] bg-white">
           <h2 className="text-xl font-black text-[#5c4033] flex items-center gap-2">
-            {isEdit ? "✏️ Sửa Công Việc" : "🌱 Thêm Công Việc Mới"}
+            {tForm(isEdit ? "titleEdit" : "titleNew")}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Đóng"
+            aria-label={tForm("close")}
             className="p-1.5 rounded-full bg-stone-100 hover:bg-stone-200 transition-colors text-stone-500"
           >
             <X size={18} />
@@ -232,12 +233,12 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
           {/* Title */}
           <div className="space-y-1">
             <label className="text-xs font-black text-[#8b7355] uppercase tracking-wider">
-              Tên công việc
+              {tForm("nameLabel")}
             </label>
             <input
               type="text"
               required
-              placeholder="Ví dụ: Hoàn thành báo cáo môn học..."
+              placeholder={tForm("namePlaceholder")}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               className="w-full bg-white border-2 border-[#ebdcc5] px-4 py-3 rounded-2xl text-sm font-bold text-[#5c4033] placeholder-stone-400 focus:outline-none focus:border-theme-accent transition-colors"
@@ -247,12 +248,12 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
           {/* Subtasks */}
           <div className="space-y-2">
             <label className="text-xs font-black text-[#8b7355] uppercase tracking-wider">
-              Nhiệm vụ con (Subtasks)
+              {tForm("subtasksLabel")}
             </label>
             <div className="flex gap-2">
               <input
                 type="text"
-                placeholder="Nhập nhiệm vụ con..."
+                placeholder={tForm("subtaskPlaceholder")}
                 value={newSubtaskText}
                 onChange={(e) => setNewSubtaskText(e.target.value)}
                 onKeyDown={(e) => {
@@ -268,14 +269,14 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
                 onClick={handleAddSubtask}
                 className="bg-[#5c4033] hover:brightness-110 text-white font-black text-xs px-4 py-2.5 rounded-2xl shadow-sm transition-all"
               >
-                Thêm
+                {tForm("addSubtask")}
               </button>
             </div>
 
             <div className="space-y-2 max-h-[160px] overflow-y-auto pr-1">
               {subtasks.length === 0 ? (
                 <p className="text-[11px] text-stone-400 font-semibold italic text-center py-3 bg-stone-50 rounded-2xl border border-dashed border-stone-200">
-                  Chưa có nhiệm vụ con nào.
+                  {tForm("noSubtasks")}
                 </p>
               ) : (
                 subtasks.map((sub, index) => (
@@ -290,7 +291,7 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
                       type="button"
                       onClick={() => handleRemoveSubtask(sub.id)}
                       className="p-1 hover:bg-red-50 rounded-lg text-stone-400 hover:text-red-500 transition-colors"
-                      title="Xóa nhiệm vụ con"
+                      title={tForm("removeSubtask")}
                     >
                       <Trash2 size={14} />
                     </button>
@@ -304,34 +305,34 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
               <label htmlFor="assignee-select" className="text-xs font-black text-[#8b7355] uppercase tracking-wider flex items-center gap-1">
-                <User size={12} /> Người làm
+                <User size={12} /> {tForm("assigneeLabel")}
               </label>
               <select
                 id="assignee-select"
-                title="Người thực hiện công việc"
+                title={tForm("assigneeHint")}
                 value={assigneeType}
                 onChange={(e) => setAssigneeType(e.target.value as "self" | "pet")}
                 className="w-full bg-white border-2 border-[#ebdcc5] px-3 py-2.5 rounded-2xl text-sm font-bold text-[#5c4033] focus:outline-none focus:border-theme-accent"
               >
-                <option value="self">Bản thân</option>
-                <option value="pet">Thỏ cưng 🐰</option>
+                <option value="self">{tForm("self")}</option>
+                <option value="pet">{tForm("pet")}</option>
               </select>
             </div>
 
             <div className="space-y-1">
               <label htmlFor="priority-select" className="text-xs font-black text-[#8b7355] uppercase tracking-wider">
-                Độ ưu tiên
+                {tForm("priorityLabel")}
               </label>
               <select
                 id="priority-select"
-                title="Độ ưu tiên công việc"
+                title={tForm("priorityHint")}
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as "low" | "medium" | "high")}
                 className="w-full bg-white border-2 border-[#ebdcc5] px-3 py-2.5 rounded-2xl text-sm font-bold text-[#5c4033] focus:outline-none focus:border-theme-accent"
               >
-                <option value="low">Thấp</option>
-                <option value="medium">Trung bình</option>
-                <option value="high">Cao</option>
+                <option value="low">{tForm("priority.low")}</option>
+                <option value="medium">{tForm("priority.medium")}</option>
+                <option value="high">{tForm("priority.high")}</option>
               </select>
             </div>
           </div>
@@ -340,11 +341,11 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
               <label htmlFor="focus-select" className="text-xs font-black text-[#8b7355] uppercase tracking-wider flex items-center gap-1">
-                <Clock size={12} /> Thời gian tập trung
+                <Clock size={12} /> {tForm("focusLabel")}
               </label>
               <select
                 id="focus-select"
-                title="Thời gian tập trung dự kiến"
+                title={tForm("focusHint")}
                 value={isCustomDuration ? "custom" : focusDuration}
                 onChange={(e) => {
                   const val = e.target.value;
@@ -357,12 +358,12 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
                 }}
                 className="w-full bg-white border-2 border-[#ebdcc5] px-3 py-2.5 rounded-2xl text-sm font-bold text-[#5c4033] focus:outline-none focus:border-theme-accent"
               >
-                <option value={15}>15 phút</option>
-                <option value={25}>25 phút (Pomo)</option>
-                <option value={45}>45 phút</option>
-                <option value={60}>60 phút</option>
-                <option value={90}>90 phút</option>
-                <option value="custom">Tự nhập phút...</option>
+                <option value={15}>{tForm("minutes", { count: 15 })}</option>
+                <option value={25}>{tForm("minutesPomo", { count: 25 })}</option>
+                <option value={45}>{tForm("minutes", { count: 45 })}</option>
+                <option value={60}>{tForm("minutes", { count: 60 })}</option>
+                <option value={90}>{tForm("minutes", { count: 90 })}</option>
+                <option value="custom">{tForm("customMinutes")}</option>
               </select>
               {isCustomDuration && (
                 <div className="mt-1.5 flex items-center gap-1.5 animate-in fade-in slide-in-from-top-1 duration-150">
@@ -373,9 +374,9 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
                     value={focusDuration}
                     onChange={(e) => setFocusDuration(Math.min(1440, Math.max(1, Number(e.target.value))))}
                     className="w-full bg-white border-2 border-[#ebdcc5] px-3 py-2 rounded-2xl text-sm font-bold text-[#5c4033] focus:outline-none focus:border-theme-accent"
-                    placeholder="Số phút..."
+                    placeholder={tForm("customPlaceholder")}
                   />
-                  <span className="text-xs font-black text-[#5c4033] shrink-0">phút</span>
+                  <span className="text-xs font-black text-[#5c4033] shrink-0">{tForm("minutesUnit")}</span>
                 </div>
               )}
             </div>
@@ -383,7 +384,7 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <label htmlFor="deadline-input" className="text-xs font-black text-[#8b7355] uppercase tracking-wider flex items-center gap-1">
-                  <Calendar size={12} /> Hạn chót
+                  <Calendar size={12} /> {tForm("deadlineLabel")}
                 </label>
                 {deadline && (
                   <button
@@ -391,15 +392,15 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
                     onClick={() => setDeadline("")}
                     className="text-[10px] font-bold text-stone-400 hover:text-stone-600 transition-colors"
                   >
-                    Xoá hạn
+                    {tForm("clearDeadline")}
                   </button>
                 )}
               </div>
               <input
                 id="deadline-input"
                 type="date"
-                title="Hạn chót công việc"
-                placeholder="Chọn ngày hạn chót"
+                title={tForm("deadlineHint")}
+                placeholder={tForm("deadlinePlaceholder")}
                 value={deadline}
                 onChange={(e) => setDeadline(e.target.value)}
                 className="w-full bg-white border-2 border-[#ebdcc5] px-3 py-2 rounded-2xl text-sm font-bold text-[#5c4033] focus:outline-none focus:border-theme-accent"
@@ -420,7 +421,7 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
                             : "bg-[#f5ecdd] text-[#8b7355] hover:bg-[#ebdcc5]"
                         }`}
                       >
-                        ⚡ Hôm nay
+                        {tForm("today")}
                       </button>
                       <button
                         type="button"
@@ -431,7 +432,7 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
                             : "bg-[#f5ecdd] text-[#8b7355] hover:bg-[#ebdcc5]"
                         }`}
                       >
-                        📅 Ngày mai
+                        {tForm("tomorrow")}
                       </button>
                       <button
                         type="button"
@@ -442,7 +443,7 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
                             : "bg-[#f5ecdd] text-[#8b7355] hover:bg-[#ebdcc5]"
                         }`}
                       >
-                        🌿 Thứ 7 này
+                        {tForm("thisSaturday")}
                       </button>
                     </>
                   );
@@ -456,10 +457,13 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
             <Award className="text-amber-600 shrink-0 mt-0.5" size={18} />
             <div>
               <h5 className="text-[11px] font-black text-amber-800 uppercase tracking-wider">
-                Phần thưởng hoàn thành
+                {tForm("rewardTitle")}
               </h5>
               <p className="text-[11px] font-semibold text-amber-900/70 mt-0.5 leading-snug">
-                Nhận ngay <strong className="text-amber-800">+{focusDuration} Focus Tokens</strong> để mua sắm đồ tập trung!
+                {tForm.rich("rewardBody", {
+                  count: focusDuration,
+                  b: (chunks) => <strong className="text-amber-800">{chunks}</strong>,
+                })}
               </p>
             </div>
           </div>
@@ -500,14 +504,14 @@ export const TaskDrawer: React.FC<TaskDrawerProps> = ({
                 }`}
               >
                 <Trash2 size={16} />
-                {confirmDelete ? "Chắc chưa?" : "Xoá"}
+                {tForm(confirmDelete ? "deleteConfirm" : "delete")}
               </button>
             )}
             <DuoButton
               type="submit"
               className="flex-1 bg-theme-accent text-white py-3 rounded-2xl font-bold text-sm shadow-sm"
             >
-              {isEdit ? "Lưu thay đổi" : "Tạo công việc"}
+              {tForm(isEdit ? "save" : "create")}
             </DuoButton>
           </div>
         </form>

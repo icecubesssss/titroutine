@@ -67,10 +67,10 @@ export function HabitActionsSheet({
             }}
             className="flex min-h-12 w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left hover:bg-theme-accent-light"
           >
-            <Icon className="h-5 w-5 shrink-0 text-theme-text/60" />
+            <Icon className="h-5 w-5 shrink-0 text-theme-text/65" />
             <span>
               <span className="block text-sm font-bold">{label}</span>
-              {hint && <span className="block text-xs text-theme-text/60">{hint}</span>}
+              {hint && <span className="block text-xs text-theme-text/65">{hint}</span>}
             </span>
           </button>
         ))}

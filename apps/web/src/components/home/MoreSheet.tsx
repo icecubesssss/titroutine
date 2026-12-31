@@ -4,6 +4,7 @@ import React from "react";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import { ModalShell } from "@/components/ui/ModalShell";
+import { isNavShown, type NavChoice } from "@/lib/nav";
 
 const GROUPS = [
   {
@@ -28,6 +29,7 @@ const GROUPS = [
     items: [
       { key: "goals", emoji: "🎯" },
       { key: "analytics", emoji: "📊" },
+      { key: "notifications", emoji: "🔔" },
       { key: "settings", emoji: "⚙️" },
       { key: "guides", emoji: "❔" },
     ],
@@ -41,16 +43,22 @@ export function MoreSheet({
   companionName,
   affection,
   hasShopNews,
+  nav,
   onSelect,
   onClose,
 }: {
   companionName: string;
   affection: number;
   hasShopNews: boolean;
+  /** Features the user shows or hides (Settings). */
+  nav?: NavChoice;
   onSelect: (item: MoreItem) => void;
   onClose: () => void;
 }) {
   const t = useTranslations("Home");
+  const groups = GROUPS.map(({ key, items }) => ({ key, items: items.filter((item) => isNavShown(item.key, nav)) })).filter(
+    ({ items }) => items.length > 0
+  );
 
   return (
     <ModalShell
@@ -83,7 +91,7 @@ export function MoreSheet({
           </button>
         </div>
 
-        {GROUPS.map((group) => (
+        {groups.map((group) => (
           <section key={group.key} className="mt-4">
             <h2 className="px-1 text-sm font-bold text-theme-text/70">{t(`moreGroups.${group.key}`)}</h2>
             <div className="mt-1 grid grid-cols-4 gap-1">

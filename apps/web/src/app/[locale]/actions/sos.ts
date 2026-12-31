@@ -1,10 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import { todayInTimezone } from "@/lib/game";
 import {
+  SOS_BACKFILL_REASON,
   SOS_BACKFILL_WINDOW_DAYS,
   SOS_COURSES,
+  SOS_UNKNOWN,
   shiftDateStr,
   type SosBackfillEntry,
   type SosCourseCompletion,
@@ -28,10 +31,10 @@ async function ensureSosProfile(
     .maybeSingle();
 
   if (readErr) {
+    const t = await getTranslations("Sos.errors");
     return {
       profile: null,
-      error:
-        "Không đọc được dữ liệu Lọ SOS. Hãy chắc chắn đã chạy migration 22_sos_recovery.sql.",
+      error: t("readFailed"),
     };
   }
 
@@ -126,6 +129,7 @@ export async function logSosIncidentAction(input: {
 > {
   const { supabase, userId } = await getUserId();
   if (!userId) return { error: "unauthorized" };
+  const t = await getTranslations("Sos.errors");
 
   const { profile, error } = await ensureSosProfile(supabase, userId);
   if (error || !profile) return { error: error || "failed" };
@@ -136,7 +140,7 @@ export async function logSosIncidentAction(input: {
     : new Date().toISOString();
 
   if (Date.parse(occurredAt) > Date.now() + 5 * 60_000) {
-    return { error: "Thời điểm khai báo không thể ở tương lai." };
+    return { error: t("future") };
   }
 
   const localDate = ISO_DATE_RE.test(input.localDate)
@@ -151,9 +155,9 @@ export async function logSosIncidentAction(input: {
       occurred_at: occurredAt,
       local_date: localDate,
       local_hour: localHour,
-      mood_before: input.moodBefore.trim().slice(0, 120) || "Không rõ",
-      mood_after: input.moodAfter.trim().slice(0, 120) || "Không rõ",
-      trigger_reason: input.triggerReason.trim().slice(0, 160) || "Không rõ",
+      mood_before: input.moodBefore.trim().slice(0, 120) || SOS_UNKNOWN,
+      mood_after: input.moodAfter.trim().slice(0, 120) || SOS_UNKNOWN,
+      trigger_reason: input.triggerReason.trim().slice(0, 160) || SOS_UNKNOWN,
       note: input.note ? input.note.trim().slice(0, 500) : null,
       was_resisted: Boolean(input.wasResisted),
     })
@@ -163,7 +167,7 @@ export async function logSosIncidentAction(input: {
     .single();
 
   if (insertErr || !inserted) {
-    return { error: insertErr?.message || "Không thể lưu khai báo." };
+    return { error: insertErr?.message || t("saveFailed") };
   }
 
   if (!input.wasResisted) {
@@ -245,6 +249,7 @@ export async function backfillSosDaysAction(entries: SosBackfillEntry[]): Promis
 > {
   const { supabase, userId } = await getUserId();
   if (!userId) return { error: "unauthorized" };
+  const t = await getTranslations("Sos.errors");
 
   const { data: userProfile } = await supabase
     .from("profiles")
@@ -261,24 +266,24 @@ export async function backfillSosDaysAction(entries: SosBackfillEntry[]): Promis
       entry.date < earliest ||
       entry.date > today
     ) {
-      return { error: "Có ngày nằm ngoài khoảng được khai báo bù." };
+      return { error: t("outOfRange") };
     }
     if (entry.status === "relapse") {
       const ms = Date.parse(entry.occurredAtIso ?? "");
       const offset = ms - Date.parse(`${entry.date}T12:00:00Z`);
       // Any timezone's version of that calendar day falls within ±26h of its UTC noon.
       if (!Number.isFinite(ms) || Math.abs(offset) > 26 * 3_600_000) {
-        return { error: "Thời điểm khai báo bù không hợp lệ." };
+        return { error: t("badTime") };
       }
       if (ms > Date.now() + 5 * 60_000) {
-        return { error: "Thời điểm khai báo không thể ở tương lai." };
+        return { error: t("future") };
       }
     } else if (entry.status !== "clean") {
-      return { error: "Trạng thái ngày không hợp lệ." };
+      return { error: t("badStatus") };
     }
     byDate.set(entry.date, entry);
   }
-  if (byDate.size === 0) return { error: "Chưa chọn ngày nào để khai báo." };
+  if (byDate.size === 0) return { error: t("noDays") };
 
   const { profile, error } = await ensureSosProfile(supabase, userId);
   if (error || !profile) return { error: error || "failed" };
@@ -305,8 +310,7 @@ export async function backfillSosDaysAction(entries: SosBackfillEntry[]): Promis
     );
     if (cleanErr) {
       return {
-        error:
-          "Chưa lưu được ngày sạch. Hãy chắc chắn đã chạy migration 23_sos_clean_days.sql.",
+        error: t("cleanFailed"),
       };
     }
   }
@@ -322,9 +326,9 @@ export async function backfillSosDaysAction(entries: SosBackfillEntry[]): Promis
           occurred_at: new Date(e.occurredAtIso!).toISOString(),
           local_date: e.date,
           local_hour: Math.max(0, Math.min(23, Math.floor(e.localHour || 0))),
-          mood_before: "Không rõ",
-          mood_after: "Không rõ",
-          trigger_reason: "Khai báo bù",
+          mood_before: SOS_UNKNOWN,
+          mood_after: SOS_UNKNOWN,
+          trigger_reason: SOS_BACKFILL_REASON,
           was_resisted: false,
         }))
       )
@@ -332,7 +336,7 @@ export async function backfillSosDaysAction(entries: SosBackfillEntry[]): Promis
         "id, occurred_at, local_date, local_hour, mood_before, mood_after, trigger_reason, note, was_resisted, created_at"
       );
     if (insertErr || !inserted) {
-      return { error: insertErr?.message || "Không thể lưu khai báo bù." };
+      return { error: insertErr?.message || t("backfillFailed") };
     }
     incidents = inserted.map((row) => ({
       id: row.id as string,
@@ -490,9 +494,10 @@ export async function completeSosCourseAction(
 > {
   const { supabase, userId } = await getUserId();
   if (!userId) return { error: "unauthorized" };
+  const t = await getTranslations("Sos.errors");
 
   const course = SOS_COURSES.find((c) => c.id === courseId);
-  if (!course) return { error: "Khóa học không tồn tại." };
+  if (!course) return { error: t("noCourse") };
 
   const { profile, error } = await ensureSosProfile(supabase, userId);
   if (error || !profile) return { error: error || "failed" };
@@ -508,7 +513,7 @@ export async function completeSosCourseAction(
     .single();
 
   if (insertErr || !inserted) {
-    return { error: insertErr?.message || "Không thể ghi nhận hoàn thành." };
+    return { error: insertErr?.message || t("completeFailed") };
   }
 
   const nextXp = profile.xp + course.xp;

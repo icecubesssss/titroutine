@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Bot, Flower2, Loader2, Send } from "lucide-react";
+import { useSosText } from "@/components/sos/useSosText";
 import {
   getRankForXp,
   type SosComputedStats,
@@ -15,12 +17,6 @@ interface ChatMessage {
   content: string;
 }
 
-const QUICK_PROMPTS = [
-  "Cứu tôi, nghị lực sắp hết pin.",
-  "Phân tích những quyết định gần đây của tôi.",
-  "Cho tôi kế hoạch sống sót qua 23 giờ đêm nay.",
-];
-
 export function SosChatTab({
   sosProfile,
   stats,
@@ -32,12 +28,16 @@ export function SosChatTab({
   incidents: SosIncident[];
   onOpenMeditation: () => void;
 }) {
+  const t = useTranslations("Sos");
+  const locale = useLocale();
+  const text = useSosText();
+  const quickPrompts = [t("chat.prompt1"), t("chat.prompt2"), t("chat.prompt3")];
   const rankInfo = getRankForXp(sosProfile.xp);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: "welcome",
       role: "assistant",
-      content: `Chào bạn. Tôi đã đọc hồ sơ (${stats.cleanDays} ngày tử tế, giờ nguy hiểm nhất quanh ${stats.peakHourLabel}) và cần vài giây để bình tĩnh. Hôm nay bạn cần cứu nguy chuyện gì?`,
+      content: t("chat.welcome", { days: stats.cleanDays, time: stats.peakHourLabel }),
     },
   ]);
   const [input, setInput] = useState("");
@@ -48,8 +48,8 @@ export function SosChatTab({
     new Set(incidents.filter((i) => !i.wasResisted).map((i) => i.triggerReason))
   ).slice(0, 3);
 
-  const sendMessage = async (text: string) => {
-    const trimmed = text.trim();
+  const sendMessage = async (raw: string) => {
+    const trimmed = raw.trim();
     if (!trimmed || loading) return;
 
     const userMsg: ChatMessage = {
@@ -71,6 +71,7 @@ export function SosChatTab({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          locale,
           messages: nextHistory.map((m) => ({
             role: m.role,
             content: m.content,
@@ -81,9 +82,9 @@ export function SosChatTab({
             totalResisted: stats.totalResisted,
             willpowerPct: stats.willpowerPct,
             peakHourLabel: stats.peakHourLabel,
-            rankTitle: rankInfo.current.title,
+            rankTitle: t(`ranks.${rankInfo.current.level}`),
             xp: sosProfile.xp,
-            topTriggers,
+            topTriggers: topTriggers.map(text.option),
           },
         }),
       });
@@ -91,7 +92,7 @@ export function SosChatTab({
       const data = (await res.json()) as { reply?: string; error?: string };
       const replyContent = res.ok && data.reply
         ? data.reply
-        : data.error || "LọGPT đang bận thở sâu, bạn thử gửi lại nhé.";
+        : data.error || t("chat.busy");
 
       setMessages((prev) => [
         ...prev,
@@ -107,7 +108,7 @@ export function SosChatTab({
         {
           id: `err-${Date.now()}`,
           role: "assistant",
-          content: "Không kết nối được tới Gemini API. Bạn kiểm tra mạng và thử lại nhé.",
+          content: t("chat.offline"),
         },
       ]);
     } finally {
@@ -127,9 +128,9 @@ export function SosChatTab({
             <Bot className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <h2 className="text-sm font-black text-theme-text">LọGPT</h2>
-            <p className="text-[11px] font-semibold text-theme-text/55 truncate">
-              AI không thể cứu cả thế giới, nhưng đang cố cứu bạn.
+            <h2 className="text-sm font-black text-theme-text">{t("chat.name")}</h2>
+            <p className="text-[11px] font-semibold text-theme-text/65 truncate">
+              {t("chat.tagline")}
             </p>
           </div>
         </div>
@@ -140,11 +141,11 @@ export function SosChatTab({
             className="hidden sm:inline-flex items-center gap-1 rounded-xl border border-theme-border bg-white px-2.5 py-1.5 text-[11px] font-extrabold text-theme-text/75 hover:text-theme-accent"
           >
             <Flower2 className="h-3.5 w-3.5" />
-            Thiền định
+            {t("chat.meditation")}
           </button>
           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-extrabold text-emerald-700">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            Online
+            {t("chat.online")}
           </span>
         </div>
       </div>
@@ -167,7 +168,7 @@ export function SosChatTab({
             >
               {m.role === "assistant" && (
                 <div className="text-[10px] font-black uppercase tracking-wider text-theme-accent mb-1">
-                  LọGPT • Gemini AI
+                  {t("chat.byline")}
                 </div>
               )}
               {m.content}
@@ -177,9 +178,9 @@ export function SosChatTab({
 
         {loading && (
           <div className="flex justify-start">
-            <div className="inline-flex items-center gap-2 rounded-2xl bg-white border border-theme-border px-4 py-2.5 text-xs font-bold text-theme-text/60">
+            <div className="inline-flex items-center gap-2 rounded-2xl bg-white border border-theme-border px-4 py-2.5 text-xs font-bold text-theme-text/65">
               <Loader2 className="h-3.5 w-3.5 animate-spin text-theme-accent" />
-              LọGPT đang suy ngẫm...
+              {t("chat.thinking")}
             </div>
           </div>
         )}
@@ -189,7 +190,7 @@ export function SosChatTab({
       {/* Quick Prompts + Input */}
       <div className="border-t border-theme-border bg-white/85 p-3.5 space-y-2.5">
         <div className="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
-          {QUICK_PROMPTS.map((q) => (
+          {quickPrompts.map((q) => (
             <button
               key={q}
               type="button"
@@ -213,13 +214,13 @@ export function SosChatTab({
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Tâm sự với LọGPT..."
+            placeholder={t("chat.placeholder")}
             className="flex-1 rounded-2xl border border-theme-border bg-white px-4 py-2.5 text-xs font-semibold text-theme-text outline-none focus:border-theme-accent"
           />
           <button
             type="submit"
             disabled={loading || !input.trim()}
-            aria-label="Gửi tin nhắn"
+            aria-label={t("chat.send")}
             className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-theme-accent text-white shadow-sm hover:opacity-95 disabled:opacity-50 shrink-0"
           >
             <Send className="h-4 w-4" />

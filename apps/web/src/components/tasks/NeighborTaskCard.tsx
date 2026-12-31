@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Copy, Heart, Clock, CheckCircle } from "lucide-react";
 import type { Task } from "@/lib/types";
 
@@ -19,6 +20,7 @@ export const NeighborTaskCard: React.FC<NeighborTaskCardProps> = ({
   onCopyTask,
   onSendVibe,
 }) => {
+  const t = useTranslations("NeighborTask");
   const [copied, setCopied] = useState(false);
   const [vibeSent, setVibeSent] = useState(false);
   const [loadingCopy, setLoadingCopy] = useState(false);
@@ -57,10 +59,10 @@ export const NeighborTaskCard: React.FC<NeighborTaskCardProps> = ({
 
   const statusBadge =
     task.status === "in_progress"
-      ? { label: "🌱 Đang làm", className: "bg-emerald-50 text-emerald-700 border-emerald-200" }
+      ? { label: t("status.in_progress"), className: "bg-emerald-50 text-emerald-700 border-emerald-200" }
       : task.status === "done"
-      ? { label: "✨ Đã xong", className: "bg-violet-50 text-violet-700 border-violet-200" }
-      : { label: "📝 Cần làm", className: "bg-orange-50 text-orange-700 border-orange-200" };
+      ? { label: t("status.done"), className: "bg-violet-50 text-violet-700 border-violet-200" }
+      : { label: t("status.todo"), className: "bg-orange-50 text-orange-700 border-orange-200" };
 
   return (
     <div
@@ -80,10 +82,10 @@ export const NeighborTaskCard: React.FC<NeighborTaskCardProps> = ({
                 : "bg-emerald-100 border-emerald-300 text-emerald-800"
             }`}
           >
-            {isMine ? "Tôi" : ownerName.substring(0, 1).toUpperCase()}
+            {isMine ? t("me") : ownerName.substring(0, 1).toUpperCase()}
           </div>
           <span className="text-xs font-semibold text-stone-700 truncate max-w-[130px]">
-            {isMine ? "Task của tôi" : ownerName}
+            {isMine ? t("mine") : ownerName}
           </span>
         </div>
         <div className="flex items-center gap-1 shrink-0">
@@ -95,7 +97,7 @@ export const NeighborTaskCard: React.FC<NeighborTaskCardProps> = ({
           <span
             className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${priorityColor}`}
           >
-            {task.priority.toUpperCase()}
+            {t(`priority.${task.priority}`)}
           </span>
         </div>
       </div>
@@ -134,10 +136,10 @@ export const NeighborTaskCard: React.FC<NeighborTaskCardProps> = ({
                   ? "bg-rose-100 text-rose-700 border-rose-300"
                   : "bg-rose-50 hover:bg-rose-100 text-rose-600 border-rose-200"
               }`}
-              title="Gửi lời cổ vũ"
+              title={t("cheer")}
             >
               <Heart size={13} className={vibeSent ? "fill-rose-500" : ""} />
-              {vibeSent && <span className="text-[10px] font-bold">Đã gửi!</span>}
+              {vibeSent && <span className="text-[10px] font-bold">{t("cheerSent")}</span>}
             </button>
           )}
 
@@ -153,13 +155,13 @@ export const NeighborTaskCard: React.FC<NeighborTaskCardProps> = ({
               }`}
             >
               {copied ? <CheckCircle size={13} /> : <Copy size={13} />}
-              <span>{copied ? "Đã chép" : "Sao chép"}</span>
+              <span>{t(copied ? "copied" : "copy")}</span>
             </button>
           )}
 
           {isMine && (
             <span className="text-[10px] font-bold px-2 py-0.5 bg-sky-100 text-sky-700 rounded-full border border-sky-200">
-              📌 Task của tôi
+              📌 {t("mine")}
             </span>
           )}
         </div>

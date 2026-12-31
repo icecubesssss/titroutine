@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
-import { useTranslations } from "next-intl";
-import { Check, ChevronDown, Headphones, Plus } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { parseISO } from "date-fns";
+import { Check, Play, Plus, Undo2 } from "lucide-react";
 import { periodRange } from "@/lib/goals";
 import type { Task } from "@/lib/types";
 
-/** How many finished tasks the collapsed section shows at most. */
+/** How many finished tasks are listed at most. */
 const DONE_LIMIT = 20;
 
 function subtaskProgress(notes: string | null): string | null {
@@ -34,41 +35,50 @@ export function goalLabelKey(task: Task, today: string) {
 }
 
 /**
- * The phone version of the task board: a list where a task is either open or done.
- * One tap on the circle switches it. "In progress" is only a label here, set by
- * starting a focus session; the three-column board stays available via the calendar.
+ * The phone version of the task board: its three columns as tabs. Pending: ▶ starts a
+ * task and opens the focus screen. In progress: ✓ finishes it, ↩ puts it back. Done: the
+ * green ✓ puts it back to pending.
  */
 export function MobileTaskList({
   tasks,
   today,
   onAdd,
   onEdit,
-  onToggleDone,
+  onMove,
   onFocus,
 }: {
   tasks: Task[];
   today: string;
   onAdd: () => void;
   onEdit: (task: Task) => void;
-  onToggleDone: (task: Task) => void;
+  onMove: (task: Task, status: Task["status"]) => void;
+  /** Moves the task to in progress and opens the focus screen. */
   onFocus: (task: Task) => void;
 }) {
   const t = useTranslations("TaskList");
+  const locale = useLocale();
   const tGoals = useTranslations("TaskGoals");
-  const [showDone, setShowDone] = useState(false);
+  const [tab, setTab] = useState<Task["status"]>("todo");
   const due = (task: Task) => task.deadline?.slice(0, 10) ?? null;
-  const open = tasks
-    .filter((task) => task.status !== "done")
-    .sort((a, b) => (due(a) ?? "9999").localeCompare(due(b) ?? "9999"));
+  const byDue = (status: Task["status"]) =>
+    tasks.filter((task) => task.status === status).sort((a, b) => (due(a) ?? "9999").localeCompare(due(b) ?? "9999"));
+  const pending = byDue("todo");
+  const running = byDue("in_progress");
   const done = tasks
     .filter((task) => task.status === "done")
     .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
-  const isNow = (task: Task) => task.status === "in_progress" || (due(task) !== null && due(task)! <= today);
-  const groups = [
-    { key: "now", items: open.filter(isNow) },
-    { key: "later", items: open.filter((task) => !isNow(task) && due(task) !== null) },
-    { key: "someday", items: open.filter((task) => !isNow(task) && due(task) === null) },
+  const isNow = (task: Task) => due(task) !== null && due(task)! <= today;
+  const tabs = [
+    { key: "todo", items: pending },
+    { key: "in_progress", items: running },
+    { key: "done", items: done },
   ] as const;
+  const groups = [
+    { key: "now", items: pending.filter(isNow) },
+    { key: "later", items: pending.filter((task) => !isNow(task) && due(task) !== null) },
+    { key: "someday", items: pending.filter((task) => due(task) === null) },
+  ] as const;
+  const shown = tabs.find(({ key }) => key === tab)!.items;
 
   const row = (task: Task) => {
     const isDone = task.status === "done";
@@ -78,31 +88,30 @@ export function MobileTaskList({
     const goalLabel = goalLabelKey(task, today);
     const details = [
       goalLabel && tGoals(goalLabel),
-      task.status === "in_progress" && t("inProgress"),
-      !isDone && day && (isLate ? t("late", { date: dayMonth(day) }) : day === today ? t("dueToday") : t("due", { date: dayMonth(day) })),
+      !isDone && day && (isLate ? t("late", { date: dayMonth(day, locale) }) : day === today ? t("dueToday") : t("due", { date: dayMonth(day, locale) })),
       !isDone && task.priority === "high" && t("urgent"),
       steps && t("steps", { progress: steps }),
     ].filter(Boolean);
     return (
       <li key={task.id} className="flex items-center rounded-2xl border border-theme-card-border bg-theme-card-bg pr-1">
-        <button
-          type="button"
-          role="checkbox"
-          aria-checked={isDone}
-          aria-label={task.title}
-          onClick={() => onToggleDone(task)}
-          className="flex h-14 w-14 shrink-0 items-center justify-center"
-        >
-          <span
-            className={`flex h-7 w-7 items-center justify-center rounded-full border-2 transition-colors ${
-              isDone ? "border-green-600 bg-green-600 text-white" : "border-theme-text/40"
-            }`}
+        {task.status !== "todo" && (
+          <button
+            type="button"
+            onClick={() => onMove(task, isDone ? "todo" : "done")}
+            aria-label={t(isDone ? "backToPending" : "finish", { title: task.title })}
+            className="flex h-14 w-14 shrink-0 items-center justify-center"
           >
-            {isDone && <Check className="h-4 w-4" strokeWidth={3} aria-hidden />}
-          </span>
-        </button>
-        <button type="button" onClick={() => onEdit(task)} className="min-h-14 min-w-0 flex-1 py-2.5 text-left">
-          <span className={`block break-words text-[15px] font-bold leading-snug ${isDone ? "text-theme-text/60 line-through" : ""}`}>
+            <span
+              className={`flex h-8 w-8 items-center justify-center rounded-full border-2 border-green-600 ${
+                isDone ? "bg-green-600 text-white" : "text-green-600"
+              }`}
+            >
+              <Check className="h-5 w-5" strokeWidth={3} aria-hidden />
+            </span>
+          </button>
+        )}
+        <button type="button" onClick={() => onEdit(task)} className={`min-h-14 min-w-0 flex-1 py-2.5 text-left ${task.status === "todo" ? "pl-4" : ""}`}>
+          <span className={`block break-words text-[15px] font-bold leading-snug ${isDone ? "text-theme-text/65 line-through" : ""}`}>
             {task.title}
           </span>
           {details.length > 0 && (
@@ -111,14 +120,27 @@ export function MobileTaskList({
             </span>
           )}
         </button>
-        {!isDone && (
+        {task.status === "in_progress" && (
           <button
             type="button"
-            onClick={() => onFocus(task)}
-            aria-label={t("focus", { title: task.title })}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-theme-text/60"
+            onClick={() => onMove(task, "todo")}
+            aria-label={t("backToPending", { title: task.title })}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-stone-500"
           >
-            <Headphones className="h-5 w-5" />
+            <Undo2 className="h-5 w-5" />
+          </button>
+        )}
+        {task.status === "todo" && (
+          <button
+            type="button"
+            onClick={() => {
+              setTab("in_progress");
+              onFocus(task);
+            }}
+            aria-label={t("start", { title: task.title })}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-theme-accent"
+          >
+            <Play className="h-5 w-5" />
           </button>
         )}
       </li>
@@ -135,35 +157,46 @@ export function MobileTaskList({
         <Plus className="h-5 w-5" aria-hidden /> {t("add")}
       </button>
 
-      {open.length === 0 && (
-        <p className="px-4 py-8 text-center text-sm font-semibold text-theme-text/70">{t(done.length ? "allDone" : "empty")}</p>
-      )}
-      {groups.map(
-        ({ key, items }) =>
-          items.length > 0 && (
-            <section key={key}>
-              <h3 className="mb-2 px-1 text-sm font-bold text-theme-text/70">{t(key)}</h3>
-              <ul className="space-y-2">{items.map(row)}</ul>
-            </section>
-          )
-      )}
-      {done.length > 0 && (
-        <section>
+      <div role="tablist" aria-label={t("status")} className="flex rounded-2xl bg-theme-accent-light p-1">
+        {tabs.map(({ key, items }) => (
           <button
+            key={key}
             type="button"
-            aria-expanded={showDone}
-            onClick={() => setShowDone((v) => !v)}
-            className="flex min-h-11 w-full items-center gap-1 px-1 text-sm font-bold text-theme-text/70"
+            role="tab"
+            aria-selected={tab === key}
+            onClick={() => setTab(key)}
+            className={`flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl px-1 text-sm font-bold ${
+              tab === key ? "bg-theme-card-bg text-theme-accent shadow-sm" : "text-stone-600"
+            }`}
           >
-            {t("done", { count: done.length })}
-            <ChevronDown className={`h-4 w-4 transition-transform ${showDone ? "rotate-180" : ""}`} aria-hidden />
+            {t(`tab.${key}`)}
+            <span className="tabular-nums text-xs font-semibold">{items.length}</span>
           </button>
-          {showDone && <ul className="space-y-2">{done.slice(0, DONE_LIMIT).map(row)}</ul>}
-        </section>
+        ))}
+      </div>
+
+      {shown.length === 0 && (
+        <p className="px-4 py-8 text-center text-sm font-semibold text-stone-600">
+          {t(tab === "todo" ? (tasks.length > 0 ? "allDone" : "empty") : `none.${tab}`)}
+        </p>
       )}
+      {tab === "todo"
+        ? groups.map(
+            ({ key, items }) =>
+              items.length > 0 && (
+                <section key={key}>
+                  <h3 className="mb-2 px-1 text-sm font-bold text-stone-600">{t(key)}</h3>
+                  <ul className="space-y-2">{items.map(row)}</ul>
+                </section>
+              )
+          )
+        : shown.length > 0 && <ul className="space-y-2">{shown.slice(0, tab === "done" ? DONE_LIMIT : undefined).map(row)}</ul>}
     </div>
   );
 }
 
-/** "2026-12-29" -> "29/12" */
-const dayMonth = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
+/** Day and month of a YYYY-MM-DD date, in the page's language: 31/12, Dec 31, 12/31. */
+export function dayMonth(day: string, locale: string) {
+  if (locale === "vi") return `${day.slice(8, 10)}/${day.slice(5, 7)}`;
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: locale === "en" ? "short" : "numeric" }).format(parseISO(day));
+}

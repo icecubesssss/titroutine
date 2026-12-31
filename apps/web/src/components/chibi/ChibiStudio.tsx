@@ -1,11 +1,10 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeft, Check, Copy, Download, Shuffle, Sparkles, WandSparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Check, Copy, Download, Shuffle, Sparkles, WandSparkles } from "lucide-react";
 import { GuideButton } from "@/components/guide/GuideButton";
-import { DesktopSidebar } from "@/components/home/DesktopSidebar";
+import { Page, PageHeader } from "@/components/shell/Page";
 import {
   CHIBI_DUO_POSES,
   CHIBI_EXPRESSIONS,
@@ -113,8 +112,6 @@ function HairPicker({
 
 export function ChibiStudio() {
   const t = useTranslations("Chibi");
-  const locale = useLocale();
-  const router = useRouter();
 
   const [design, setDesign] = useState<ChibiDesign>(DEFAULT_CHIBI_DESIGN);
   const [image, setImage] = useState<string | null>(null);
@@ -193,41 +190,8 @@ export function ChibiStudio() {
   };
 
   return (
-    <div className="flex h-dvh w-full overflow-hidden bg-theme-bg text-theme-text">
-      <DesktopSidebar
-        activeTab="chibi"
-        onHome={() => router.push(`/${locale}`)}
-        onTasks={() => router.push(`/${locale}?tab=tasks`)}
-        onMeditation={() => router.push(`/${locale}/meditation`)}
-        onSos={() => router.push(`/${locale}/sos`)}
-        onHealth={() => router.push(`/${locale}/health`)}
-        onShop={() => router.push(`/${locale}?open=shop`)}
-        onAnalytics={() => router.push(`/${locale}/analytics`)}
-        onSettings={() => router.push(`/${locale}?open=settings`)}
-        onNeighbor={() => router.push(`/${locale}?open=neighbor`)}
-      />
-
-      <main className="flex-1 overflow-y-auto px-4 py-5 md:px-8 md:py-7">
-        <div className="mx-auto max-w-6xl space-y-5 pb-12">
-          <header className="flex items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-3">
-              <button
-                type="button"
-                onClick={() => router.push(`/${locale}`)}
-                aria-label={t("back")}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-theme-border bg-white/75 shadow-sm md:hidden"
-              >
-                <ArrowLeft className="h-5 w-5" />
-              </button>
-              <div>
-                <h1 className="flex items-center gap-2 text-xl font-black tracking-tight md:text-2xl">
-                  <WandSparkles className="h-6 w-6 text-theme-accent" />
-                  {t("title")}
-                </h1>
-                <p className="text-xs font-semibold text-theme-text/55">{t("subtitle")}</p>
-              </div>
-            </div>
-            <div className="flex shrink-0 items-center gap-1">
+    <Page width="max-w-6xl">
+          <PageHeader Icon={WandSparkles} title={t("title")} subtitle={t("subtitle")}>
               <GuideButton id="chibi" auto />
             <button
               type="button"
@@ -237,8 +201,7 @@ export function ChibiStudio() {
               <Shuffle className="h-4 w-4" />
               {t("shuffle")}
             </button>
-            </div>
-          </header>
+          </PageHeader>
 
           <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
             {/* Preview: first on mobile, sticky on the right on desktop */}
@@ -256,7 +219,7 @@ export function ChibiStudio() {
                     <span className="text-4xl">
                       {previewEmoji}
                     </span>
-                    <span className="text-xs font-bold text-theme-text/60">{t("emptyPreview")}</span>
+                    <span className="text-xs font-bold text-theme-text/65">{t("emptyPreview")}</span>
                   </div>
                 )}
                 {isGenerating && (
@@ -315,7 +278,7 @@ export function ChibiStudio() {
                   {t("download")}
                 </a>
               </div>
-              <p className="text-[11px] font-semibold text-theme-text/50">{t("costHint")}</p>
+              <p className="text-[11px] font-semibold text-theme-text/65">{t("costHint")}</p>
             </aside>
 
             <div className="min-w-0 space-y-5 lg:order-1">
@@ -366,7 +329,7 @@ export function ChibiStudio() {
                   })}
                 </div>
                 {outfitThumb && (
-                  <p className="text-[11px] font-semibold text-theme-text/50">{t("referenceHint")}</p>
+                  <p className="text-[11px] font-semibold text-theme-text/65">{t("referenceHint")}</p>
                 )}
               </Section>
 
@@ -426,7 +389,7 @@ export function ChibiStudio() {
                       referrerPolicy="no-referrer"
                       className="h-24 w-[72px] rounded-xl border border-theme-border bg-white object-contain"
                     />
-                    <p className="text-[11px] font-semibold text-theme-text/50">
+                    <p className="text-[11px] font-semibold text-theme-text/65">
                       {t("poseReferenceHint")}
                     </p>
                   </div>
@@ -498,7 +461,7 @@ export function ChibiStudio() {
                 </label>
               </Section>
 
-              <p className="px-1 text-[11px] font-semibold text-theme-text/50">
+              <p className="px-1 text-[11px] font-semibold text-theme-text/65">
                 {t("credit")}{" "}
                 <a
                   href={GALLERY_REPO_URL}
@@ -512,8 +475,6 @@ export function ChibiStudio() {
               </p>
             </div>
           </div>
-        </div>
-      </main>
-    </div>
+    </Page>
   );
 }

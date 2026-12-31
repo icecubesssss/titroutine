@@ -15,7 +15,6 @@ export type PomodoroThemeId =
 export interface PomodoroTheme {
   id: PomodoroThemeId;
   name: string;
-  description: string;
   /** Focus Token cost to unlock in the Shop (0 = free default). */
   price: number;
   swatch: string;
@@ -49,7 +48,6 @@ export const POMODORO_THEMES: PomodoroTheme[] = [
   {
     id: "cozy_cream",
     name: "Cozy Cream",
-    description: "Tông kem ấm áp mặc định",
     price: 0,
     swatch: "#ea580c",
     cardBg: "bg-[#fdfaf6]",
@@ -68,7 +66,6 @@ export const POMODORO_THEMES: PomodoroTheme[] = [
   {
     id: "matcha",
     name: "Matcha",
-    description: "Xanh trà dịu mắt giúp thư giãn",
     price: 0,
     swatch: "#15803d",
     cardBg: "bg-[#f4f8f3]",
@@ -87,7 +84,6 @@ export const POMODORO_THEMES: PomodoroTheme[] = [
   {
     id: "midnight",
     name: "Midnight",
-    description: "Nền tối sâu cho phiên học đêm",
     price: 0,
     swatch: "#6366f1",
     cardBg: "bg-[#181c2a]",
@@ -106,7 +102,6 @@ export const POMODORO_THEMES: PomodoroTheme[] = [
   {
     id: "sakura",
     name: "Sakura",
-    description: "Hồng phấn nhẹ nhàng mùa xuân",
     price: 0,
     swatch: "#e11d48",
     cardBg: "bg-[#fff7f9]",
@@ -126,7 +121,6 @@ export const POMODORO_THEMES: PomodoroTheme[] = [
   {
     id: "nord",
     name: "Nord Frost",
-    description: "Xanh băng Bắc Âu sắc nét, ít mỏi mắt",
     price: 40,
     swatch: "#38bdf8",
     cardBg: "bg-[#242933]",
@@ -145,7 +139,6 @@ export const POMODORO_THEMES: PomodoroTheme[] = [
   {
     id: "espresso",
     name: "Espresso",
-    description: "Nâu cà phê rang đậm và ánh hổ phách",
     price: 60,
     swatch: "#d97706",
     cardBg: "bg-[#231915]",
@@ -164,7 +157,6 @@ export const POMODORO_THEMES: PomodoroTheme[] = [
   {
     id: "sunset",
     name: "Sunset Glow",
-    description: "Hoàng hôn cam đào rực rỡ ấm cúng",
     price: 80,
     swatch: "#f97316",
     cardBg: "bg-[#fff6ee]",
@@ -183,7 +175,6 @@ export const POMODORO_THEMES: PomodoroTheme[] = [
   {
     id: "lavender",
     name: "Lavender Dusk",
-    description: "Tím oải hương dịu êm lúc chạng vạng",
     price: 100,
     swatch: "#8b5cf6",
     cardBg: "bg-[#f8f5ff]",

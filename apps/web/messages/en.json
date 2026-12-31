@@ -39,7 +39,7 @@
     "home": "Home",
     "tasks": "Tasks",
     "meditation": "Meditation",
-    "sos": "Lọ SOS",
+    "sos": "SOS",
     "chibi": "Chibi Studio",
     "health": "Weight & BMI",
     "profile": "Profile",
@@ -120,7 +120,28 @@
     "toastSlipped": "Marked as slipped: {title}",
     "decrement": "Take back 1",
     "markHint": "Tap a box once for ✓, twice for ✗, three times to clear it.",
-    "goals": "Yearly goals"
+    "goals": "Yearly goals",
+    "neighborSidebar": "Neighbours 🏡",
+    "currentHabitStreakHint": "Counted since the last break, or since you started",
+    "tasksPending": "{count, plural, one {# task} other {# tasks}} to do",
+    "tasksOverdue": "{count, plural, one {# task} other {# tasks}} overdue",
+    "tasksDueToday": "{count, plural, one {# task} other {# tasks}} due today",
+    "tasksAllDone": "All tasks done",
+    "taskDone": "Done",
+    "openTasks": "View tasks",
+    "noTasksDue": "No tasks are due on this day.",
+    "journalThatDay": "That day’s journal",
+    "moodOfDay": "Mood: {mood}",
+    "yearOverviewTitle": "Your year at a glance",
+    "yearOverviewBody": "See your habit charts, best streaks, monthly progress and mood history for the year.",
+    "yearOverviewOpen": "Open detailed analytics",
+    "backToWeek": "Back to week",
+    "openWeek": "View week",
+    "backToThisMonth": "This month",
+    "selectedDay": "Selected day",
+    "me": "Me",
+    "aFriend": "A friend",
+    "notifications": "Notifications"
   },
   "HabitModal": {
     "newTitle": "New Habit",
@@ -310,7 +331,9 @@
     "taskCalendar": "Weekly Calendar",
     "taskMonth": "Monthly Calendar",
     "guides": "How to use Titroutine",
-    "guidesSub": "A short guide to every feature"
+    "guidesSub": "A short guide to every feature",
+    "navSection": "Features to show",
+    "navHint": "Choose what shows in the left bar (computer) and under “More” (phone). Hiding a feature keeps its data."
   },
   "Rooms": {
     "neighbors": "Neighbours"
@@ -400,7 +423,7 @@
       },
       "simplePhone": {
         "title": "Simpler on your phone",
-        "body": "The bottom bar has 4 buttons, and everything else is under “More”. Finish a habit or a task by tapping its circle."
+        "body": "The bottom bar has 4 buttons, and everything else is under “More”. Finish a habit by tapping its box."
       },
       "goals": {
         "title": "Yearly goals and a vision board",
@@ -412,7 +435,15 @@
       },
       "push": {
         "title": "Reminders",
-        "body": "Hear about habits, tasks due and visiting neighbours, even when the app is closed. Turn it on in Settings."
+        "body": "Hear about habits, unfinished tasks and visiting neighbours, even when the app is closed. Turn it on in Settings."
+      },
+      "focusScreen": {
+        "title": "Full-screen focus",
+        "body": "Focus now fills the whole screen. On a phone, tap ▶ on a task to move it to In progress and go straight there. The timer carries on after a reload."
+      },
+      "chooseMenu": {
+        "title": "Choose what you see",
+        "body": "Weight, SOS and Chibi Studio are hidden for a tidier menu, and your data is safe. Bring them back, or hide others, in Settings → Features to show."
       }
     }
   },
@@ -717,7 +748,7 @@
         "purpose": "Your room and your companion, where each day starts.",
         "s1": "On a phone, the “Today” card shows your next habit. Tap the button to do it, or the heading for the full list.",
         "s2": "Drag your companion around the room, or tap it to open the shop.",
-        "s3": "On a phone, “More” in the bottom corner holds every other feature and your affection level. On a computer, use the bar on the left.",
+        "s3": "On a phone, “More” in the bottom corner holds every other feature and your affection level. On a computer, use the bar on the left. Pick what shows in Settings → Features to show.",
         "s4": "“Focus & Music” opens the Pomodoro timer and background sound. On a phone it is under “More”.",
         "tip": "Tap 🔥 to see how streaks work. ❄️ appears when a missed day needs covering."
       },
@@ -743,8 +774,8 @@
         "title": "Tasks",
         "purpose": "One-off things to do, with a deadline if you need one.",
         "s1": "Add a task with a name, priority, deadline and the minutes of focus it needs.",
-        "s2": "On a phone, tap the circle when it's done, and again to undo. On a computer, use the buttons on the card or drag between columns.",
-        "s3": "Tap 🎧 on a task for a focus timer and music.",
+        "s2": "Tasks are split into Pending, In progress and Done. Tap ▶ to start, ✓ when finished, ↩ to move back to Pending. Changed your mind? Tap the green button on a done task.",
+        "s3": "On a phone, ▶ opens the focus screen right away. On a computer, click 🎧 on a task in progress, or drag cards between columns.",
         "s4": "A finished task earns 🎯 equal to its focus minutes. Use them to unlock items in the shop.",
         "tip": "Finishing after the deadline costs 5% affection. If you can't make it, move the deadline first."
       },
@@ -754,7 +785,7 @@
         "s1": "Press play to start. If you pick a task in progress, the timer uses that task's minutes. The record spins while the timer runs, and its arm moves inward as you progress. Tap the screen to skip the intro.",
         "s2": "A chime ends the session and a break is set up. Press play when you're ready. Every 4th break is a long one.",
         "s3": "Mix background sounds or paste a YouTube link. You can save the ones you like.",
-        "s4": "Minimize it to do something else, and the timer and music keep going. ✕ stops the music.",
+        "s4": "The focus screen fills the whole window. Minimize it to do something else: the timer and music keep going, and the timer carries on after you reopen the app. On a phone it opens by itself while a task is in progress. ✕ stops it.",
         "tip": "🎯 are added when you mark the task as done, not when the timer runs out."
       },
       "shop": {
@@ -794,12 +825,12 @@
         "tip": "BMI is only a reference and doesn't replace medical advice."
       },
       "sos": {
-        "title": "Lọ SOS",
+        "title": "SOS",
         "purpose": "Track a habit that's hard to quit, one day at a time.",
-        "s1": "Each day, use “Khai báo” to record honestly whether you held on. You can fill in missed days later.",
-        "s2": "“Bản tin” shows the days you've kept and a chart of recent days.",
-        "s3": "“Cai Lọ” is your pledge for the day. “Học viện” has short lessons on willpower.",
-        "s4": "When it gets hard, message LọGPT. It's an AI, and your messages are sent to Gemini for a reply.",
+        "s1": "Each day, use “Log” to record honestly whether you held on. You can fill in missed days later.",
+        "s2": "“Bulletin” shows the days you've kept and a chart of recent days.",
+        "s3": "“Pledge” is your promise for the day. “Academy” has short lessons on willpower.",
+        "s4": "When it gets hard, message SosGPT. It's an AI, and your messages are sent to Gemini for a reply.",
         "tip": "One bad day doesn't erase the good ones. Record it and carry on."
       },
       "analytics": {
@@ -831,8 +862,8 @@
       "notifications": {
         "title": "Notifications",
         "purpose": "Get reminded at the right time, even when the app is closed.",
-        "s1": "Turn them on in Settings, on each device. An iPhone needs the app on its home screen first.",
-        "s2": "Choose when to be reminded of habits and of tasks due. Nothing is sent once all habits are marked. If your streak is about to end, you get one more reminder at 21:00.",
+        "s1": "Turn them on in Settings, on each device. On a phone: “More” → “Notifications”. An iPhone needs the app on its home screen first.",
+        "s2": "Choose when to be reminded of habits and of tasks. Once a day you get the tasks that are not done, with those due or late first. Yearly goals that fall behind come up once a month. Nothing is sent once all habits are marked. If your streak is about to end, you get one more reminder at 21:00.",
         "s3": "You hear when a neighbour sends a vibe, visits or does something together with you.",
         "s4": "On a computer there is also a browser extension: click its icon to tick habits without opening the app.",
         "tip": "In vacation mode there are no habit or task reminders."
@@ -860,16 +891,26 @@
     "now": "Do now",
     "later": "Coming up",
     "someday": "No deadline",
-    "done": "Done ({count})",
-    "allDone": "All done. Time to rest!",
+    "allDone": "Nothing is pending.",
     "empty": "No tasks yet. Add your first one.",
-    "inProgress": "In progress",
     "late": "Overdue since {date}",
     "dueToday": "Due today",
     "due": "Due {date}",
     "urgent": "Urgent",
     "steps": "Steps {progress}",
-    "focus": "Focus on: {title}"
+    "tab": {
+      "todo": "Pending",
+      "in_progress": "In progress",
+      "done": "Done"
+    },
+    "none": {
+      "in_progress": "Nothing in progress. Tap ▶ on a task to start it.",
+      "done": "Nothing done yet."
+    },
+    "status": "Task status",
+    "start": "Start: {title}",
+    "backToPending": "Back to pending: {title}",
+    "finish": "Mark as done: {title}"
   },
   "YearReview": {
     "title": "Year in review {year}",
@@ -1151,8 +1192,8 @@
     "device": "Notifications on this device",
     "habits": "Habit reminder",
     "habitsHour": "Time of the habit reminder",
-    "tasks": "Tasks and goals due",
-    "tasksHour": "Time of the due tasks notice",
+    "tasks": "Unfinished tasks and goals",
+    "tasksHour": "Time of the task reminder",
     "neighbours": "Neighbours",
     "focus": "Focus time is over",
     "test": "Send a test notification",
@@ -1172,7 +1213,7 @@
     "streakTitle": "Keep your {count}-day streak",
     "habitsBody": "Not marked yet: {titles}",
     "tasksTitle": "{count, plural, one {# task} other {# tasks}} due today",
-    "weekTitle": "New week, quick look back",
+    "weekTitle": "New month, check your yearly goals",
     "lateTasks": "{count, plural, one {# task is} other {# tasks are}} late",
     "goalsBehind": "{count, plural, one {# goal is} other {# goals are}} behind",
     "vibeTitle": "{name} sent you a vibe",
@@ -1259,6 +1300,854 @@
         "s5": "Pin the Titroutine icon to the toolbar. Click it to tick habits, or press “Pin” to open it as a small window.",
         "tip": "You need to be signed in to Titroutine in the same browser. Safari can't use this extension yet."
       }
+    },
+    "openTitle": "{count, plural, one {# task} other {# tasks}} still to do",
+    "otherTasks": "{count, plural, one {# other task} other {# other tasks}} to do"
+  },
+  "Focus": {
+    "defaultPlaylist": "YouTube playlist",
+    "defaultVideo": "YouTube video",
+    "modes": {
+      "focus": "Focus",
+      "short_break": "Short break",
+      "long_break": "Long break"
+    },
+    "invalidLink": "That YouTube link doesn’t work (watch, youtu.be, live and playlist links do).",
+    "expandPomodoro": "Expand Pomodoro",
+    "expand": "Expand",
+    "freeFocus": "Free focus",
+    "onBreak": "On a break",
+    "pause": "Pause",
+    "run": "Start",
+    "start": "Start",
+    "musicPlaying": "Music playing in the background",
+    "tabFocus": "Focus",
+    "tabBreak": "Break {minutes}m",
+    "theme": "{name} theme",
+    "themeLocked": "{name} — Unlock it in the Shop ({price} 🎯)",
+    "minimizeHint": "Shrink to a floating pill (music keeps playing)",
+    "minimize": "Minimize",
+    "closeHint": "Close Pomodoro & stop the music",
+    "close": "Close",
+    "parallel": "In progress ({count})",
+    "finishTaskHint": "Mark the selected task as done",
+    "finishTask": "Finish this task",
+    "freeFocusHint": "Free focus · Switch tabs and work with AI as you like",
+    "reset": "Reset the timer",
+    "skip": "Skip to the next session",
+    "sessions": "{count, plural, one {# session} other {# sessions}}",
+    "ambientTab": "Ambient",
+    "unmuteAmbient": "Unmute ambient sounds",
+    "muteAmbient": "Mute ambient sounds",
+    "hideMusic": "Hide music",
+    "showMusic": "Show music",
+    "demo": "Demo",
+    "loopOnHint": "Repeat is on",
+    "loopOffHint": "Turn on repeat",
+    "loopOn": "Repeat",
+    "loopOff": "No repeat",
+    "stopYt": "Stop YT",
+    "savedLists": "Saved lists ({count})",
+    "removeListHint": "Remove saved list",
+    "removeList": "Remove {name}",
+    "linkPlaceholder": "Paste a YouTube or playlist link...",
+    "play": "Play",
+    "saveHint": "Save to your lists and play now",
+    "save": "Save",
+    "namePlaceholder": "List name (optional — blank uses the YouTube title)",
+    "openShop": "Open the Shop to unlock",
+    "volume": "{name} volume",
+    "mixHint": "Mix as many sounds as you like, even with YouTube music.",
+    "saveCurrentHint": "Save what’s playing to your lists",
+    "saveCurrent": "Save list",
+    "looping": "🔁 On repeat",
+    "background": "In background",
+    "playerTitle": "YouTube Focus Player",
+    "ambient": {
+      "rain": {
+        "label": "Rain",
+        "description": "Soft, steady rain on the porch"
+      },
+      "brown": {
+        "label": "Brown Noise",
+        "description": "Warm low hum for deep focus"
+      },
+      "fireplace": {
+        "label": "Fireplace",
+        "description": "The warm crackle of a fire"
+      },
+      "wind": {
+        "label": "Gentle Breeze",
+        "description": "A quiet breeze through the trees"
+      },
+      "ocean": {
+        "label": "Ocean Waves",
+        "description": "Gentle waves lapping the shore"
+      },
+      "cafe": {
+        "label": "Café",
+        "description": "The cosy murmur of your favourite café"
+      },
+      "night_forest": {
+        "label": "Night Forest",
+        "description": "Cool night wind and singing crickets"
+      },
+      "train": {
+        "label": "Train",
+        "description": "Wheels rolling steadily along the rails"
+      }
+    },
+    "themes": {
+      "cozy_cream": {
+        "description": "The warm cream default"
+      },
+      "matcha": {
+        "description": "Soothing tea green to help you unwind"
+      },
+      "midnight": {
+        "description": "Deep dark tones for late-night study"
+      },
+      "sakura": {
+        "description": "Soft springtime pink"
+      },
+      "nord": {
+        "description": "Crisp Nordic ice blue, easy on the eyes"
+      },
+      "espresso": {
+        "description": "Dark-roast brown with an amber glow"
+      },
+      "sunset": {
+        "description": "A bright, cosy peach-orange sunset"
+      },
+      "lavender": {
+        "description": "Gentle lavender purple at dusk"
+      }
+    }
+  },
+  "Tasks": {
+    "boardTitle": "📋 Task Board",
+    "viewKanban": "Kanban",
+    "viewWeek": "Week",
+    "viewMonth": "Month",
+    "scopeWeek": "Week + Overdue",
+    "scopeAll": "All",
+    "add": "Add task",
+    "close": "Close",
+    "status": {
+      "todo": "Pending",
+      "in_progress": "In progress",
+      "done": "Done"
+    },
+    "priority": {
+      "low": "Low",
+      "medium": "Normal",
+      "high": "Urgent"
+    },
+    "self": "Me",
+    "pet": "Bunny",
+    "emptyColumn": "Drag a task here or add one",
+    "timeUp": "⏰ Time’s up!",
+    "edit": "Edit task",
+    "subtasks": "Subtasks",
+    "minutes": "{count} min",
+    "overdue": "Overdue {date}",
+    "backToTodo": "Move back to Pending",
+    "openFocusHint": "Open Pomodoro & music for this task",
+    "openFocus": "Open Pomodoro & music",
+    "startHint": "Start this task",
+    "markDone": "Mark as done",
+    "start": "Start",
+    "finish": "Done",
+    "stillCreating": "This task is still being created. Give it a moment and try again!",
+    "errorMove": "Couldn’t move the task: {error}",
+    "errorSubtask": "Couldn’t update the subtask: {error}",
+    "errorCreate": "Couldn’t create the task: {error}",
+    "errorUpdate": "Couldn’t save the changes: {error}",
+    "errorDelete": "Couldn’t delete the task: {error}"
+  },
+  "TaskCalendar": {
+    "weekday": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    },
+    "weekdayShort": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    },
+    "priority": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "priorityDetail": {
+      "low": "Low",
+      "medium": "Normal",
+      "high": "Urgent"
+    },
+    "overdueTitle": "Overdue tasks ({count})",
+    "overdueHint": "Drag to a new day on the calendar, or move to today",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "thisMonth": "This month",
+    "monthTitle": "{month} {year}",
+    "monthDone": "{done}/{total} done",
+    "dayDetail": "Tasks for {date}",
+    "dayDetailToday": "Tasks for {date} (Today)",
+    "add": "Add task",
+    "addTo": "Add a task for {day}",
+    "dayEmpty": "Nothing on this day yet. Drag a task from below onto a day in the calendar!",
+    "dropOnDay": "Drop on this day",
+    "noTasks": "No tasks yet",
+    "dropHere": "Drop here",
+    "markDone": "Mark as done",
+    "markNotDone": "Mark as not done",
+    "dragTask": "Drag task: {title}",
+    "startFocus": "Start focus timer",
+    "startTimer": "Start timer",
+    "startTimerMinutes": "Start timer ({count}m)",
+    "minutesShort": "{count}m",
+    "unscheduledTitle": "📋 Unscheduled ({count})",
+    "dropToUnschedule": "Drop here to remove the deadline",
+    "unscheduledEmpty": "Drag a task here from the calendar to remove its deadline",
+    "unscheduledHint": "Drag onto a day in the calendar, or set to today",
+    "today": "Today",
+    "oldDue": "Was due {date}",
+    "focusMinutes": "{count} min of focus",
+    "overdueOn": "Overdue ({date})",
+    "redo": "Reopen",
+    "complete": "Complete",
+    "edit": "Edit"
+  },
+  "TaskForm": {
+    "titleEdit": "✏️ Edit Task",
+    "titleNew": "🌱 New Task",
+    "close": "Close",
+    "nameLabel": "Task name",
+    "namePlaceholder": "E.g. Finish my class report...",
+    "subtasksLabel": "Subtasks",
+    "subtaskPlaceholder": "Add a subtask...",
+    "addSubtask": "Add",
+    "noSubtasks": "No subtasks yet.",
+    "removeSubtask": "Remove subtask",
+    "assigneeLabel": "Who",
+    "assigneeHint": "Who does this task",
+    "self": "Me",
+    "pet": "Bunny 🐰",
+    "priorityLabel": "Priority",
+    "priorityHint": "Task priority",
+    "priority": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "focusLabel": "Focus time",
+    "focusHint": "Planned focus time",
+    "minutes": "{count} min",
+    "minutesPomo": "{count} min (Pomo)",
+    "customMinutes": "Custom...",
+    "customPlaceholder": "Minutes...",
+    "minutesUnit": "min",
+    "deadlineLabel": "Deadline",
+    "deadlineHint": "Task deadline",
+    "deadlinePlaceholder": "Pick a deadline",
+    "clearDeadline": "Clear",
+    "today": "⚡ Today",
+    "tomorrow": "📅 Tomorrow",
+    "thisSaturday": "🌿 This Saturday",
+    "rewardTitle": "Completion reward",
+    "rewardBody": "Earn <b>+{count} Focus Tokens</b> to spend on focus goodies!",
+    "delete": "Delete",
+    "deleteConfirm": "Sure?",
+    "save": "Save changes",
+    "create": "Create task"
+  },
+  "NeighborTask": {
+    "status": {
+      "todo": "📝 Pending",
+      "in_progress": "🌱 In progress",
+      "done": "✨ Done"
+    },
+    "priority": {
+      "low": "LOW",
+      "medium": "MEDIUM",
+      "high": "HIGH"
+    },
+    "me": "Me",
+    "mine": "My task",
+    "cheer": "Send a cheer",
+    "cheerSent": "Sent!",
+    "copy": "Copy",
+    "copied": "Copied"
+  },
+  "Sos": {
+    "header": {
+      "title": "SOS",
+      "subtitle": "A private corner for tracking discipline and building willpower."
+    },
+    "tabs": {
+      "dashboard": "Bulletin",
+      "log": "Log",
+      "pledge": "Pledge",
+      "academy": "Academy",
+      "chat": "SosGPT"
+    },
+    "toast": {
+      "welcome": "Welcome to SOS! +50 XP to start you off.",
+      "resisted": "Excellent! Your dignity is intact (+{xp} XP).",
+      "logged": "Report filed. Get up, dust yourself off, start again from now!",
+      "backfilledSlip": "Gaps filled in. Being honest with yourself was the hard part. Today is a fresh start!",
+      "backfilled": "Gaps filled in. Your records are nice and tidy!",
+      "deleted": "Report deleted.",
+      "pledged": "Today’s pledge is made! +{xp} XP.",
+      "courseDone": "Course complete! +{xp} XP."
+    },
+    "onboarding": {
+      "version": "SOS v4.0",
+      "private": "18+ • Private",
+      "title": "SLIPPED AGAIN?",
+      "lead": "No worries. We have an entire management system just for you.",
+      "motto": "“This app won’t find you a partner, but at least it will find you data.”",
+      "truthLabel": "Truth {number}",
+      "truthCode": "TRUTH {number}/{total}",
+      "next": "Next",
+      "confirm18": "I confirm that I am <b>18 or older</b> and ready to face the harsh truth about myself.",
+      "starting": "Opening your file...",
+      "start": "Save my life",
+      "regular": "I’m a regular here"
+    },
+    "truths": {
+      "1": {
+        "quote": "“Other people have partners. You have a dashboard.”",
+        "sub": "Save those hands before it’s too late."
+      },
+      "2": {
+        "quote": "“Willpower evaporates fastest after 11 pm.”",
+        "sub": "Numbers don’t lie. Log it and learn when to turn off the Wi-Fi."
+      },
+      "3": {
+        "quote": "“The algorithm is strong, but you have an emergency button.”",
+        "sub": "Every temptation you get past earns real experience points."
+      },
+      "4": {
+        "quote": "“This data is 100% secret. Only you can see it.”",
+        "sub": "Hidden from Neighbours, never shared. Let’s begin!"
+      }
+    },
+    "dashboard": {
+      "eyebrow": "BREAKING NEWS • WILLPOWER WATCH",
+      "greeting": "Hello to the busiest pair of hands in the solar system.",
+      "alive": "Still breathing",
+      "newsTitle": "Internal news",
+      "newsNone": "No incidents on record! The system is watching closely after 11 pm.",
+      "newsPeak": "URGENT: Sharp willpower drop detected around {time}! Consider turning off the Wi-Fi early.",
+      "tip1": "Tip: Keeping your phone 2 metres from the bed cuts the risk of losing your senses after 11 pm by 70%.",
+      "tip2": "Internal memo: A glass of cold water wakes the brain up in 30 seconds.",
+      "tip3": "Warning: Short-video algorithms are at their strongest when you’re lying in bed.",
+      "changeNews": "Next news item",
+      "cleanDays": "Days as a decent human",
+      "days": "{count, plural, one {# day} other {# days}}",
+      "times": "{count, plural, one {# time} other {# times}}",
+      "miracle": "Miracle",
+      "loneliness": "Total singleness",
+      "stable": "Stable",
+      "relapses": "Total slips",
+      "willpower": "Willpower remaining",
+      "pledges": "Promises to quit",
+      "brokenPledges": "Promises broken",
+      "humanKpi": "Human KPI (logged days)",
+      "hands": "Status of hands",
+      "handResting": "At rest",
+      "handWarning": "Warning",
+      "stockTitle": "Willpower stock price",
+      "stockHint": "Last 10 days (up when you hold on, down when you slip).",
+      "stockAria": "Willpower stock chart",
+      "heatmapTitle": "Days we don’t talk about",
+      "weeks12": "12 weeks",
+      "dayRelapse": "Lost my senses",
+      "dayResisted": "Resisted temptation",
+      "dayUnknown": "Not logged",
+      "dayClean": "Decent",
+      "legend": "Green: Decent • Red: Slipped • Grey: Not logged",
+      "marketGreat": "Bull market",
+      "marketOk": "Market steady",
+      "peakTitle": "Peak hours for bad ideas",
+      "peak": "Peak: {time}",
+      "hour": "{hour}:00",
+      "quickLog": "Slipped again! (Log it now)"
+    },
+    "log": {
+      "eyebrow": "INCIDENT REPORT",
+      "title": "DECLARE SUSPICIOUS BEHAVIOUR",
+      "subtitle": "Every statement stays private. It’s only used to work out your peak hours and causes.",
+      "incidents": "{count, plural, one {# incident} other {# incidents}}",
+      "when": "Time of the incident",
+      "moodBefore": "Mood before losing your senses",
+      "moodAfter": "Mood after returning to reality",
+      "trigger": "What led to it",
+      "note": "Statement from the suspect (optional)",
+      "notePlaceholder": "E.g. Last night’s TikTok algorithm was too dangerous, I never stood a chance...",
+      "submitSlip": "Yes, I slipped again",
+      "submitResisted": "My dignity is intact (+50 XP)",
+      "historyTitle": "A history of decisions",
+      "historyEmpty": "Your record is spotless. Keep it up!",
+      "resistedItem": "Resisted temptation — {reason}",
+      "today": "Today",
+      "daysAgo": "{count, plural, one {# day ago} other {# days ago}}",
+      "delete": "Delete report"
+    },
+    "options": {
+      "lonely": "Lonely, but organised about it",
+      "idle": "Too much free time",
+      "stressed": "Tense / stressed",
+      "bored": "Mildly fed up with life",
+      "sleepless": "Awake late at night",
+      "curious": "Harmless curiosity",
+      "empty": "Completely empty",
+      "regret": "Deep regret",
+      "sleepy": "Suddenly sleepy",
+      "existential": "Questioning my life",
+      "tired": "Fine, but tired",
+      "proud": "Proud I kept my senses",
+      "triggerIdle": "Too much time on my hands.",
+      "triggerFeed": "Ambushed by TikTok / Reels",
+      "triggerLate": "Up alone after 11 pm",
+      "triggerPressure": "Pressure from work / study",
+      "triggerHabit": "Old habit on autopilot",
+      "triggerSleepless": "Couldn’t sleep, nothing to do",
+      "unknown": "Not sure",
+      "backfilled": "Logged later"
+    },
+    "backfill": {
+      "allDone": "Every day is logged. Beautifully tidy!",
+      "title": "Fill in missed days",
+      "hint": "These days have no entry yet. If you slipped, say so: only honest numbers can help you.",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "twoDaysAgo": "2 days ago",
+      "dayLabel": "{day}, {date}",
+      "hourAria": "Roughly what time, {day}",
+      "hour": "Around {hour}:00",
+      "clean": "Clean",
+      "slipped": "Slipped",
+      "saving": "Saving…",
+      "save": "{count, plural, one {Save # day} other {Save # days}}",
+      "restClean": "{count, plural, one {The other # past day was clean} other {The other # past days were clean}}"
+    },
+    "weekdays": {
+      "0": "Sun",
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat"
+    },
+    "reminder": {
+      "unsupported": "This browser doesn’t support system notifications.",
+      "blocked": "Notifications are blocked. Allow them in your browser’s site settings.",
+      "title": "Log reminder",
+      "from": "Every day from",
+      "inApp": "Remind me in the app",
+      "system": "System notification",
+      "hint": "Notifications appear while Titroutine is open in a tab. To stay discreet, they never mention SOS."
+    },
+    "pledge": {
+      "status": "Discipline holding steady",
+      "title": "Time spent as a decent human, non-stop",
+      "subtitle": "Every minute that passes, your brain recovers a little more.",
+      "days": "Days",
+      "hours": "Hours",
+      "minutes": "Mins",
+      "seconds": "Secs",
+      "done": "Today’s pledge to stay sane is made!",
+      "make": "I promise to quit today (+30 XP)",
+      "totals": "Promises made: {made} • Broken: {broken}",
+      "urgentEyebrow": "EMERGENCY URGE RELIEF",
+      "urgentTitle": "Willpower running low?",
+      "urgentHint": "Open the Meditation room and cool your nerves right now with 4-7-8 breathing.",
+      "openMeditation": "Open Meditation now",
+      "checklistTitle": "A 3-minute distraction checklist:",
+      "passed": "Made it past the urge?",
+      "logResisted": "Log “My dignity is intact” (+50 XP)"
+    },
+    "checklist": {
+      "water": "Get up and drink a glass of cold water",
+      "leave": "Leave the room / go where people are",
+      "pushup": "Do 15 push-ups or stretch for 2 minutes",
+      "wifi": "Close TikTok / the incognito tab and put the phone down"
+    },
+    "academy": {
+      "back": "Back to the Academy",
+      "levelOf": "Level {level}/12",
+      "currentTitle": "Current title",
+      "toNext": "{xp} XP to go until your promotion to {rank}.",
+      "maxed": "You have reached the highest realm!",
+      "ranksTitle": "The road to King of Calm (12 levels)",
+      "rankRow": "Level {level}: {rank}",
+      "current": "Current",
+      "passed": "Passed",
+      "legend": "Legend",
+      "badgeCount": "{unlocked}/{total} badges",
+      "badgesTitle": "Achievement collection",
+      "openMeditation": "Open the Meditation room",
+      "complete": "Complete (+{xp} XP)",
+      "eyebrow": "DIGNITY TRAINING",
+      "title": "SELF-CONTROL ACADEMY",
+      "subtitle": "Train your discipline and earn XP on the way to King of Calm.",
+      "ranks": "Rank",
+      "rankSummary": "Level {level}/12 • {rank}",
+      "badges": "Achievements",
+      "learned": "Learned",
+      "viewLesson": "View lesson"
+    },
+    "ranks": {
+      "1": "Willpower Intern",
+      "2": "Willpower Associate",
+      "3": "Willpower Team Lead",
+      "4": "Head of Willpower",
+      "5": "Director of Willpower",
+      "6": "Commander of Both Hands",
+      "7": "Chair of Self-Control Inc.",
+      "8": "King of Calm",
+      "9": "Emperor of Calm",
+      "10": "Reformed Saint",
+      "11": "One with the Way",
+      "12": "Ascended Beyond Mortals"
+    },
+    "courses": {
+      "course_01": {
+        "code": "Course 01",
+        "title": "Hands That Listen",
+        "duration": "15 min",
+        "difficulty": "Easy",
+        "description": "Unlearn the reflex of “accidentally” opening an incognito tab at midnight.",
+        "badge": "Basic",
+        "action": "Start learning",
+        "step1": "Spot the 3 early signs of an urge (mindless scrolling, locking the door, being alone late at night).",
+        "step2": "Put your phone at least 2 metres from the bed before you sleep.",
+        "step3": "The 5-minute rule: before opening that incognito tab, get up and drink a glass of cold water."
+      },
+      "course_02": {
+        "code": "Course 02",
+        "title": "Breathe Instead of Overthinking",
+        "duration": "5 min",
+        "difficulty": "Express",
+        "description": "Step into the Meditation room for 4-7-8 breathing and cool your nerves before it’s too late.",
+        "badge": "New",
+        "action": "Open Meditation",
+        "step1": "Breathe in through your nose for 4 seconds.",
+        "step2": "Hold for 7 seconds to slow your heart rate.",
+        "step3": "Breathe out slowly for 8 seconds. Repeat for 4 rounds."
+      },
+      "course_03": {
+        "code": "Course 03",
+        "title": "Sleep Early, Save Your Dignity",
+        "duration": "20 min",
+        "difficulty": "Hard",
+        "description": "Close TikTok, turn off the Wi-Fi and go to bed before the algorithm takes the wheel at 11 pm.",
+        "badge": "11 pm alert",
+        "action": "View lesson",
+        "step1": "Set a screen curfew at 22:45 and turn on Do Not Disturb.",
+        "step2": "Swap 15 minutes of scrolling in bed for a paper book or 3 lines in a diary.",
+        "step3": "Still awake after 20 minutes? Sit up and drink some water instead of picking up your phone."
+      }
+    },
+    "badges": {
+      "onboard": {
+        "title": "Facing the Truth",
+        "description": "Finish the SOS introduction"
+      },
+      "day_1": {
+        "title": "24 Decent Hours",
+        "description": "Stay clean for at least 1 day"
+      },
+      "day_3": {
+        "title": "Through the Worst",
+        "description": "Stay clean 3 days in a row"
+      },
+      "day_7": {
+        "title": "Golden Week",
+        "description": "Reach 7 days as a decent human"
+      },
+      "day_14": {
+        "title": "Two-Week Miracle",
+        "description": "Keep your senses 14 days in a row"
+      },
+      "day_30": {
+        "title": "Master of Self-Control",
+        "description": "Reach 30 clean days"
+      },
+      "first_pledge": {
+        "title": "First Vow",
+        "description": "Make the pledge to quit at least once"
+      },
+      "first_resist": {
+        "title": "Dignity Intact",
+        "description": "Resist temptation once"
+      },
+      "student": {
+        "title": "Model Student",
+        "description": "Finish at least 1 Academy course"
+      },
+      "xp_1000": {
+        "title": "Director of Willpower",
+        "description": "Earn 1,000 XP or more"
+      }
+    },
+    "chat": {
+      "name": "SosGPT",
+      "tagline": "AI can’t save the whole world, but it’s trying to save you.",
+      "meditation": "Meditation",
+      "online": "Online",
+      "byline": "SosGPT • Gemini AI",
+      "welcome": "Hello. I’ve read your file ({days, plural, one {# decent day} other {# decent days}}, most dangerous around {time}) and needed a few seconds to compose myself. What needs rescuing today?",
+      "prompt1": "Help, my willpower is running out.",
+      "prompt2": "Analyse my recent decisions.",
+      "prompt3": "Give me a plan to survive past 11 pm tonight.",
+      "busy": "SosGPT is busy taking deep breaths. Try sending that again.",
+      "offline": "Couldn’t reach the Gemini API. Check your connection and try again.",
+      "thinking": "SosGPT is pondering...",
+      "placeholder": "Confide in SosGPT...",
+      "send": "Send message",
+      "noKey": "GEMINI_API_KEY isn’t set in .env.local, so SosGPT can’t reply yet.",
+      "emptyMessage": "The message can’t be empty.",
+      "overloaded": "SosGPT is overloaded. Try again in a few seconds.",
+      "failed": "Something went wrong while connecting to SosGPT."
+    },
+    "errors": {
+      "readFailed": "Couldn’t read your SOS data. Make sure migration 22_sos_recovery.sql has been run.",
+      "future": "The time can’t be in the future.",
+      "saveFailed": "Couldn’t save this entry.",
+      "outOfRange": "One of the days is outside the range you can fill in.",
+      "badTime": "The time for a missed day isn’t valid.",
+      "badStatus": "The status of a day isn’t valid.",
+      "noDays": "No days selected yet.",
+      "cleanFailed": "Couldn’t save the clean days. Make sure migration 23_sos_clean_days.sql has been run.",
+      "backfillFailed": "Couldn’t save the missed days.",
+      "noCourse": "This course doesn’t exist.",
+      "completeFailed": "Couldn’t record the completion."
+    }
+  },
+  "Meditation": {
+    "title": "Meditation",
+    "subtitle": "Counts as a daily habit · Keep your streak & earn coins with {name}",
+    "days": "{count, plural, one {{count} day} other {{count} days}}",
+    "seconds": "{count} sec",
+    "minutes": "{count} min",
+    "minutesSeconds": "{mins}m {secs}s",
+    "minutesShort": "{count}m",
+    "sessions": "{count, plural, one {{count} session} other {{count} sessions}}",
+    "savedWithCoins": "Session saved: {duration}! +{coins} 🪙 & it counts toward today’s streak.",
+    "savedNoCoins": "Session saved: {duration}! (You’ve reached today’s coin limit, but it’s still on record.)",
+    "statusWarmup": "🌬️ Breathe with {name}...",
+    "statusPaused": "⏸️ Paused",
+    "statusMeditating": "🪷 {name} is meditating with you",
+    "statusDone": "✨ Well done, session complete!",
+    "statusReady": "🌱 Ready to sit quietly with {name}",
+    "modeTimed": "⏱️ Timed (Countdown)",
+    "modeOpen": "♾️ Free (Count up)",
+    "durationBig": "<num>{count}</num><unit>{count, plural, one {minute} other {minutes}}</unit>",
+    "durationAria": "Meditation length (minutes)",
+    "openHint": "Sit for as long as you like and finish whenever you’re ready (at least 1 minute to earn a reward).",
+    "bellTitle": "Start & end bell",
+    "preview": "Preview",
+    "bells": {
+      "singing_bowl": "Singing bowl",
+      "temple_bell": "Temple bell",
+      "soft_gong": "Soft gong",
+      "none": "Silent"
+    },
+    "sessionOptions": "Session options",
+    "intervalBell": "Bell during session",
+    "intervalNone": "Off",
+    "intervalHalfway": "Halfway",
+    "intervalEvery5": "Every 5 min",
+    "warmupOption": "3 warm-up breaths",
+    "ambientTitle": "Background sounds",
+    "ambientActive": "Background sounds ({count} on)",
+    "unmute": "Unmute",
+    "mute": "Mute",
+    "ambientStopAll": "Turn all off",
+    "ambientCollapse": "Collapse",
+    "ambientMix": "Mix",
+    "shopLocked": "Shop",
+    "start": "Start meditating",
+    "inhale": "Breathe in...",
+    "hold": "Hold gently...",
+    "exhale": "Breathe out...",
+    "breathCount": "Breath {current} / {total}",
+    "skipWarmup": "Skip, start now →",
+    "elapsed": "Sat for {time}",
+    "openMode": "Free mode",
+    "resume": "Resume",
+    "pause": "Pause",
+    "ambientUnmute": "Turn background sounds on",
+    "ambientMute": "Turn background sounds off",
+    "finish": "Finish",
+    "cancel": "Cancel",
+    "sessionLength": "Session length",
+    "moodQuestion": "How do you feel after sitting?",
+    "moods": {
+      "an_yen": "Peaceful",
+      "nhe_nhang": "Light",
+      "tap_trung": "Focused",
+      "thu_gian": "Relaxed",
+      "buon_ngu": "Sleepy"
+    },
+    "noteLabel": "Quick note (optional)",
+    "notePlaceholder": "E.g. Calm mind, back a little sore around minute 8...",
+    "skip": "Skip",
+    "saving": "Saving...",
+    "save": "Save & collect reward 🪙",
+    "today": "Today",
+    "streakTitle": "Streak",
+    "consecutive": "In a row",
+    "total": "Total",
+    "rhythmTitle": "Your last 14 days",
+    "rhythmHint": "Each lotus = a day you meditated",
+    "dayTooltip": "{date}: {minutes} min ({sessions, plural, one {{sessions} session} other {{sessions} sessions}})",
+    "historyTitle": "Recent sessions",
+    "historyEmpty": "No sessions yet. Try your first 3–5 minutes!",
+    "deleteSession": "Delete session"
+  },
+  "Health": {
+    "title": "Weight & BMI",
+    "subtitle": "Log your weight each day and keep a simple eye on your BMI.",
+    "days": "{count, plural, one {{count} day} other {{count} days}}",
+    "today": "Today",
+    "errorWeightInput": "Please enter a valid weight (20 – 300 kg).",
+    "errorHeightInput": "Height should be between 80 and 250 cm.",
+    "errorTargetInput": "Goal weight should be between 25 and 250 kg.",
+    "errorHeightRange": "Height must be between 80 and 250 cm.",
+    "errorWeightRange": "Weight must be between 20 and 350 kg.",
+    "savedWithCoins": "Saved {weight} kg! +{coins} coins for showing up 🪙",
+    "weightUpdated": "Weight updated to {weight} kg.",
+    "deleted": "Weight entry deleted.",
+    "metricsSaved": "Height & BMI goal updated.",
+    "logTitle": "Log your daily weight",
+    "logHint": "Weigh in the morning before eating for the steadiest numbers.",
+    "weightLabel": "Weight (kg)",
+    "weightPlaceholder": "E.g. 65.5",
+    "dateLabel": "Date",
+    "noteLabel": "Note (optional)",
+    "notePlaceholder": "E.g. After a run, slept well...",
+    "saving": "Saving...",
+    "updateToday": "Update today’s weight",
+    "saveWeight": "Save weight",
+    "bmiTitle": "Your BMI",
+    "bmiSubtitle": "Worked out from your latest weight & height (WHO Asian standard).",
+    "close": "Close",
+    "height": "Height",
+    "heightLabel": "Height (cm)",
+    "heightPlaceholder": "E.g. 170",
+    "targetLabel": "Goal (kg)",
+    "optional": "Optional",
+    "saveMetrics": "Save",
+    "bmi": {
+      "underweight": {
+        "label": "Underweight",
+        "hint": "BMI '<' 18.5 — Some extra nourishment and good rest would help."
+      },
+      "normal": {
+        "label": "Normal",
+        "hint": "BMI 18.5 – 22.9 (Asian standard) — Looking great, keep it up!"
+      },
+      "overweight": {
+        "label": "Overweight",
+        "hint": "BMI 23.0 – 24.9 — Regular light exercise helps you get back to the ideal range."
+      },
+      "obese": {
+        "label": "Obese",
+        "hint": "BMI ≥ 25.0 — Aim to lose a little each week, slowly and steadily."
+      }
+    },
+    "heightValue": "{height} cm tall",
+    "idealWeight": "Ideal weight for your height",
+    "bmiEmpty": "Add your height and at least one weigh-in to see your BMI.",
+    "enterHeight": "Add my height",
+    "latestWeight": "Latest weight",
+    "deltaPrev": "{delta} kg vs last time",
+    "avg7": "7-day average",
+    "avg7Hint": "Smooths out daily ups and downs",
+    "goalTitle": "Goal weight",
+    "notSet": "Not set",
+    "goalProgress": "{percent}% of the way there",
+    "goalHint": "Tap Height to set it",
+    "totalLogs": "Total weigh-ins",
+    "last90": "In the last 90 days",
+    "trendTitle": "Weight trend",
+    "trendHint": "Shows up to your last 30 weigh-ins.",
+    "historyTitle": "Weight history",
+    "historyEmpty": "No entries yet. Add today’s weight in the box above!",
+    "deleteLog": "Delete entry",
+    "chartEmpty": "No weight data yet. Log your first weigh-in to start your trend chart!",
+    "chartTarget": "Goal: {weight} kg"
+  },
+  "Neighbors": {
+    "title": "Visit Your Neighbors",
+    "subtitle": "Peek into friends’ homes, borrow task ideas & cheer each other on!",
+    "town": "Titroutine Town",
+    "townHint": "Everyone here is connected • Keep habits & study together",
+    "residents": "{count, plural, one {{count} resident} other {{count} residents}}",
+    "fallbackName": "Neighbor",
+    "me": "Me",
+    "loadingList": "Loading neighbors...",
+    "loadingRoom": "Loading their room...",
+    "streakShort": "🔥 {count}d",
+    "roomOf": "{name}’s room",
+    "streak": "{count}-day streak",
+    "affection": "Bond {percent}%",
+    "cheer": "Cheer ✨",
+    "goOver": "Go over",
+    "inviteOver": "Invite over",
+    "errorVisitsClosed": "This neighbor has visits turned off.",
+    "errorBusy": "Your neighbor is already at someone else’s place.",
+    "errorGeneric": "Couldn’t start the visit.",
+    "tabTasks": "Tasks ({count})",
+    "tabHabits": "Habits ({count})",
+    "filterAll": "🌟 All tasks",
+    "filterMine": "👤 My tasks",
+    "filterNeighbor": "🏠 {name}’s tasks",
+    "statusAll": "📋 Any status",
+    "statusTodo": "📝 To do",
+    "statusInProgress": "🌱 In progress",
+    "statusDone": "✨ Done",
+    "emptyStatus": "No tasks with this status!",
+    "emptyMine": "You don’t have any tasks yet!",
+    "emptyNeighbor": "{name} hasn’t shared any tasks yet!",
+    "emptyAll": "No tasks to show!",
+    "emptyHabits": "This neighbor hasn’t shared any habits yet.",
+    "habitsDoneToday": "<num>{done}/{total}</num> habits done today",
+    "doneToday": "Done today",
+    "notDoneToday": "Not done today",
+    "habitStreakTitle": "Days in a row for this habit",
+    "habitStreak": "🔥 {count, plural, one {{count} day} other {{count} days}}",
+    "emptyTitle": "No other neighbors yet",
+    "emptyBody": "When someone new joins Titroutine, they’ll show up here!",
+    "demo": {
+      "mochi_t1": "🧘‍♀️ 15 minutes of morning yoga",
+      "mochi_t2": "📚 Read 10 pages of a self-help book",
+      "mochi_t3": "💧 Drink 2L of water a day",
+      "mochi_h1": "Meditate for 10 minutes 🧘",
+      "mochi_h2": "Drink herbal tea 🍵",
+      "biscuit_t1": "📐 Solve 5 advanced maths problems",
+      "biscuit_t2": "🇬🇧 Review 20 IELTS words a day",
+      "biscuit_t3": "💪 Do 30 push-ups",
+      "biscuit_h1": "Write a work journal 📝",
+      "biscuit_h2": "Run 2km 🏃",
+      "luna_t1": "🎨 Sketch a landscape",
+      "luna_t2": "🌿 Water the plants & tend the balcony flowers",
+      "luna_h1": "Unwind with lo-fi music 🎧"
     }
   }
 }

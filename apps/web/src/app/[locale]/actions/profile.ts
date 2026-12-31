@@ -1,5 +1,6 @@
 "use server";
 
+import { parseNavChoice, type NavChoice } from "@/lib/nav";
 import { revalidatePath } from "next/cache";
 import {
   STREAK_FREEZE_COST,
@@ -135,6 +136,7 @@ export async function updateUserPreferencesAction(
     calendarView: "week" | "month" | "year";
     taskView: "kanban" | "calendar" | "week" | "month";
     claimedFreezeMilestones: number[];
+    nav: NavChoice;
   }>
 ): Promise<ActionResult> {
   const { supabase, userId } = await getUserId();
@@ -169,6 +171,9 @@ export async function updateUserPreferencesAction(
   }
   if (newPreferences.claimedFreezeMilestones !== undefined) {
     updatedPrefs.claimed_freeze_milestones = newPreferences.claimedFreezeMilestones;
+  }
+  if (newPreferences.nav !== undefined) {
+    updatedPrefs.nav = parseNavChoice(newPreferences.nav);
   }
 
   const { error } = await supabase

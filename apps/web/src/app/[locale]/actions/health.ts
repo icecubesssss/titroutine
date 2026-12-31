@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import {
   COINS_PER_HABIT,
   todayInTimezone,
@@ -180,7 +181,8 @@ export async function saveHeightAction(
 
   const clamped = clampNullableNumber(heightCm, 80, 250, 1);
   if (clamped === null) {
-    return { error: "Chiều cao phải nằm trong khoảng 80–250 cm." };
+    const t = await getTranslations("Health");
+    return { error: t("errorHeightRange") };
   }
 
   const { data: existing } = await supabase
@@ -227,7 +229,8 @@ export async function logWeightAction(input: {
 
   const weightKg = Math.round(Number(input.weightKg) * 100) / 100;
   if (!Number.isFinite(weightKg) || weightKg < 20 || weightKg > 350) {
-    return { error: "Cân nặng phải nằm trong khoảng 20–350 kg." };
+    const t = await getTranslations("Health");
+    return { error: t("errorWeightRange") };
   }
 
   const { data: profile } = await supabase

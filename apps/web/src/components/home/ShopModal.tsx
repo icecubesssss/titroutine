@@ -79,6 +79,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
   onApplyPomodoroTheme,
 }) => {
   const t = useTranslations("Shop");
+  const tFocus = useTranslations("Focus");
   const [activeTab, setActiveTab] = useState<"wardrobe" | "focus" | "habits">("wardrobe");
   const [, startTransition] = useTransition();
   const [pendingId, setPendingId] = useState<string | null>(null);
@@ -398,7 +399,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                             </h4>
                           </div>
                           <p className="text-[10px] text-[#8b7355] mt-1 leading-snug">
-                            {theme.description}
+                            {tFocus(`themes.${theme.id}.description`)}
                           </p>
                         </div>
 
@@ -465,10 +466,10 @@ export const ShopModal: React.FC<ShopModalProps> = ({
                             <span className="text-2xl select-none shrink-0">{ch.emoji}</span>
                             <div className="min-w-0">
                               <h4 className="font-bold text-[#5c4033] text-xs leading-tight">
-                                {ch.label}
+                                {tFocus(`ambient.${ch.id}.label`)}
                               </h4>
                               <p className="text-[10px] text-[#8b7355] mt-0.5 leading-snug">
-                                {ch.description}
+                                {tFocus(`ambient.${ch.id}.description`)}
                               </p>
                             </div>
                           </div>

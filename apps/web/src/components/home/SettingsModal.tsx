@@ -18,6 +18,7 @@ import {
   updateUsernameAction,
 } from "@/app/[locale]/actions";
 import type { VisitPrivacy, UserPreferences } from "@/lib/types";
+import { NAV_FEATURES, NAV_FEATURE_KEYS, isNavShown } from "@/lib/nav";
 import { CharacterCompanion } from "../pet/CharacterCompanion";
 import {
   CHARACTERS,
@@ -79,6 +80,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onPreferencesChange,
 }) => {
   const t = useTranslations("Settings");
+  const tHome = useTranslations("Home");
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
@@ -252,11 +254,33 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <CircleHelp className="h-6 w-6 shrink-0 text-theme-accent" />
             <span>
               <span className="block font-bold">{t("guides")}</span>
-              <span className="block text-xs text-theme-text/60">{t("guidesSub")}</span>
+              <span className="block text-xs text-theme-text/65">{t("guidesSub")}</span>
             </span>
           </button>
 
           <PushSettings />
+
+          {/* Features in the left bar (computer) and under "More" (phone) */}
+          <div className="space-y-4">
+            <h3 className="font-bold text-gray-400 flex items-center gap-2 uppercase tracking-wider text-sm">
+              🧭 {t("navSection")}
+            </h3>
+            <div className="rounded-2xl border-2 border-theme-card-border p-4">
+              <p className="mb-2 text-xs text-theme-text/65">{t("navHint")}</p>
+              {NAV_FEATURE_KEYS.map((key) => (
+                <label key={key} className="flex min-h-11 cursor-pointer items-center gap-3">
+                  <span aria-hidden>{NAV_FEATURES[key].emoji}</span>
+                  <span className="min-w-0 flex-1 text-sm font-bold">{tHome(key)}</span>
+                  <input
+                    type="checkbox"
+                    checked={isNavShown(key, localPrefs.nav)}
+                    onChange={(e) => void handleUpdatePref({ nav: { ...localPrefs.nav, [key]: e.target.checked } })}
+                    className="h-5 w-5 shrink-0 accent-emerald-600"
+                  />
+                </label>
+              ))}
+            </div>
+          </div>
 
           {/* User Profile — display username */}
           <div className="space-y-4">
@@ -320,7 +344,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     className={`relative p-3 rounded-2xl border-2 flex flex-col items-center justify-center gap-1 font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                       isActive
                         ? "border-theme-accent bg-theme-accent-light text-theme-accent"
-                        : "border-theme-card-border bg-theme-card-bg text-theme-text/60 hover:bg-theme-accent-light/50"
+                        : "border-theme-card-border bg-theme-card-bg text-theme-text/65 hover:bg-theme-accent-light/50"
                     }`}
                   >
                     <span className="text-2xl">{character.emoji}</span>
@@ -431,7 +455,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   className={`p-3 rounded-2xl border-2 flex flex-col items-center justify-center gap-1 font-bold transition-all ${
                     locale === lang.code
                       ? "border-theme-accent bg-theme-accent-light text-theme-accent"
-                      : "border-theme-card-border bg-theme-card-bg text-theme-text/60 hover:bg-theme-accent-light/50"
+                      : "border-theme-card-border bg-theme-card-bg text-theme-text/65 hover:bg-theme-accent-light/50"
                   }`}
                 >
                   <span className="text-2xl">{lang.flag}</span>
@@ -458,7 +482,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   className={`p-3 rounded-2xl border-2 flex flex-col items-center justify-center gap-1 font-bold transition-all ${
                     currentTheme === tItem.code
                       ? "border-theme-accent bg-theme-accent-light text-theme-accent"
-                      : "border-theme-card-border bg-theme-card-bg text-theme-text/60 hover:bg-theme-accent-light/50"
+                      : "border-theme-card-border bg-theme-card-bg text-theme-text/65 hover:bg-theme-accent-light/50"
                   }`}
                 >
                   <span className="text-2xl">{tItem.emoji}</span>
@@ -490,7 +514,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     className={`p-3 rounded-2xl border-2 flex flex-col items-center justify-center gap-1 font-bold transition-all ${
                       (localPrefs.calendarView ?? "week") === item.code
                         ? "border-theme-accent bg-theme-accent-light text-theme-accent"
-                        : "border-theme-card-border bg-theme-card-bg text-theme-text/60 hover:bg-theme-accent-light/50"
+                        : "border-theme-card-border bg-theme-card-bg text-theme-text/65 hover:bg-theme-accent-light/50"
                     }`}
                   >
                     <span className="text-2xl">{item.emoji}</span>
@@ -523,7 +547,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       className={`p-3 rounded-2xl border-2 flex flex-col items-center justify-center gap-1 font-bold transition-all ${
                         isActive
                           ? "border-theme-accent bg-theme-accent-light text-theme-accent"
-                          : "border-theme-card-border bg-theme-card-bg text-theme-text/60 hover:bg-theme-accent-light/50"
+                          : "border-theme-card-border bg-theme-card-bg text-theme-text/65 hover:bg-theme-accent-light/50"
                       }`}
                     >
                       <span className="text-2xl">{item.emoji}</span>

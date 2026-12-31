@@ -23,7 +23,7 @@ export default function Error({
     <main className="flex h-dvh flex-col items-center justify-center gap-4 bg-earth-bg px-6 text-center text-earth-text">
       <span className="text-6xl select-none" aria-hidden="true">🥕</span>
       <h1 className="text-xl font-black">{t("errorTitle")}</h1>
-      <p className="max-w-sm text-sm font-medium text-theme-text/60">{t("errorBody")}</p>
+      <p className="max-w-sm text-sm font-medium text-theme-text/65">{t("errorBody")}</p>
       <DuoButton variant="primary" onClick={reset}>
         {t("retry")}
       </DuoButton>

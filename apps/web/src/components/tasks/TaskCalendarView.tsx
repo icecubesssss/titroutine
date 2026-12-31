@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { useLocale, useTranslations } from "next-intl";
 import {
   DndContext,
   DragOverlay,
@@ -43,6 +44,7 @@ import {
 } from "date-fns";
 import type { Task } from "@/lib/types";
 import { ModalShell } from "@/components/ui/ModalShell";
+import { dayMonth } from "./MobileTaskList";
 
 interface Subtask {
   id: string;
@@ -76,8 +78,8 @@ interface TaskCalendarViewProps {
   onPlayPop: () => void;
 }
 
-const WEEK_DAYS_LONG = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "CN"];
-const WEEK_DAYS_SHORT = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+/** Keys of the day names, in the order of the columns. */
+const WEEK_DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 
 const PRIORITY_RANK: Record<Task["priority"], number> = {
   high: 0,
@@ -114,6 +116,8 @@ export const TaskCalendarView: React.FC<TaskCalendarViewProps> = ({
   onUpdateDeadline,
   onPlayPop,
 }) => {
+  const tc = useTranslations("TaskCalendar");
+  const locale = useLocale();
   const realToday = today || format(new Date(), "yyyy-MM-dd");
   const initialRefDate = currentDate || realToday;
 
@@ -255,10 +259,10 @@ export const TaskCalendarView: React.FC<TaskCalendarViewProps> = ({
             <div className="flex items-center justify-between flex-wrap gap-1">
               <h4 className="text-xs font-black text-red-700 uppercase tracking-wider flex items-center gap-1.5">
                 <AlertTriangle size={14} className="shrink-0" />
-                Việc quá hạn chưa xong ({overdueTasks.length})
+                {tc("overdueTitle", { count: overdueTasks.length })}
               </h4>
               <span className="text-[11px] text-red-600/80">
-                Kéo vào ngày mới trên lịch hoặc dời nhanh về hôm nay
+                {tc("overdueHint")}
               </span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -289,7 +293,7 @@ export const TaskCalendarView: React.FC<TaskCalendarViewProps> = ({
                 <DroppableWeekDay
                   key={dateStr}
                   dateStr={dateStr}
-                  dayLabel={WEEK_DAYS_LONG[idx]}
+                  dayLabel={tc(`weekday.${WEEK_DAYS[idx]}`)}
                   isToday={isToday}
                   tasks={dayTasks}
                   onCreateForDate={onCreateForDate}
@@ -308,18 +312,24 @@ export const TaskCalendarView: React.FC<TaskCalendarViewProps> = ({
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  aria-label="Tháng trước"
+                  aria-label={tc("prevMonth")}
                   onClick={() => setViewMonth((m) => subMonths(m, 1))}
                   className="p-1.5 rounded-full hover:bg-theme-accent-light text-stone-600 hover:text-theme-accent transition-colors"
                 >
                   <ChevronLeft size={18} />
                 </button>
                 <h3 className="text-sm sm:text-base font-black text-stone-800 min-w-[140px] text-center">
-                  {format(viewMonth, "'Tháng' MM / yyyy")}
+                  {tc("monthTitle", {
+                    month:
+                      locale === "vi"
+                        ? format(viewMonth, "MM")
+                        : new Intl.DateTimeFormat(locale, { month: locale === "en" ? "long" : "numeric" }).format(viewMonth),
+                    year: format(viewMonth, "yyyy"),
+                  })}
                 </h3>
                 <button
                   type="button"
-                  aria-label="Tháng sau"
+                  aria-label={tc("nextMonth")}
                   onClick={() => setViewMonth((m) => addMonths(m, 1))}
                   className="p-1.5 rounded-full hover:bg-theme-accent-light text-stone-600 hover:text-theme-accent transition-colors"
                 >
@@ -330,7 +340,7 @@ export const TaskCalendarView: React.FC<TaskCalendarViewProps> = ({
               <div className="flex items-center gap-2">
                 {monthStats.total > 0 && (
                   <span className="text-[11px] font-bold text-stone-600 bg-stone-100 px-2.5 py-1 rounded-full">
-                    {monthStats.done}/{monthStats.total} việc xong
+                    {tc("monthDone", { done: monthStats.done, total: monthStats.total })}
                   </span>
                 )}
                 {!isSameMonth(viewMonth, parseISO(realToday)) && (
@@ -342,7 +352,7 @@ export const TaskCalendarView: React.FC<TaskCalendarViewProps> = ({
                     }}
                     className="bg-theme-accent-light hover:bg-theme-accent hover:text-white text-theme-accent text-xs font-bold px-3 py-1.5 rounded-full transition-colors"
                   >
-                    Tháng này
+                    {tc("thisMonth")}
                   </button>
                 )}
               </div>
@@ -351,14 +361,14 @@ export const TaskCalendarView: React.FC<TaskCalendarViewProps> = ({
             {/* 7-column Month Grid */}
             <div className="bg-white/95 border-2 border-[#ebdcc5] rounded-3xl p-2.5 sm:p-3.5 shadow-2xs">
               <div className="grid grid-cols-7 gap-1 sm:gap-1.5 mb-2 text-center">
-                {WEEK_DAYS_SHORT.map((label, idx) => (
+                {WEEK_DAYS.map((day, idx) => (
                   <div
-                    key={label}
+                    key={day}
                     className={`text-[10px] sm:text-[11px] font-black uppercase tracking-wider py-1 ${
                       idx >= 5 ? "text-orange-500" : "text-stone-400"
                     }`}
                   >
-                    {label}
+                    {tc(`weekdayShort.${day}`)}
                   </div>
                 ))}
               </div>
@@ -388,8 +398,12 @@ export const TaskCalendarView: React.FC<TaskCalendarViewProps> = ({
                 <div className="flex items-center gap-1.5 min-w-0">
                   <CalendarIcon size={14} className="text-theme-accent shrink-0" />
                   <span className="text-xs font-black text-stone-800 truncate">
-                    Chi tiết ngày {format(parseISO(selectedDate), "dd/MM/yyyy")}
-                    {selectedDate === realToday ? " (Hôm nay)" : ""}
+                    {tc(selectedDate === realToday ? "dayDetailToday" : "dayDetail", {
+                      date:
+                        locale === "vi"
+                          ? format(parseISO(selectedDate), "dd/MM/yyyy")
+                          : new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(parseISO(selectedDate)),
+                    })}
                   </span>
                 </div>
                 <button
@@ -397,12 +411,12 @@ export const TaskCalendarView: React.FC<TaskCalendarViewProps> = ({
                   onClick={() => onCreateForDate(selectedDate)}
                   className="bg-theme-accent-light text-theme-accent hover:bg-theme-accent hover:text-white text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 transition-colors shrink-0"
                 >
-                  <Plus size={12} /> Thêm việc
+                  <Plus size={12} /> {tc("add")}
                 </button>
               </div>
               {selectedDayTasks.length === 0 ? (
                 <p className="text-[11px] text-stone-400 italic">
-                  Chưa có việc vào ngày này. Kéo việc từ bên dưới thả vào ô ngày trên lịch nhé!
+                  {tc("dayEmpty")}
                 </p>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -480,6 +494,8 @@ const DroppableWeekDay: React.FC<{
   onToggleDone: (task: Task) => void;
   onStartFocus: (task: Task) => void;
 }> = ({ dateStr, dayLabel, isToday, tasks, onCreateForDate, onInspectTask, onToggleDone, onStartFocus }) => {
+  const tc = useTranslations("TaskCalendar");
+  const locale = useLocale();
   const { setNodeRef, isOver } = useDroppable({
     id: `day:${dateStr}`,
     data: { type: "day", dateStr },
@@ -502,7 +518,7 @@ const DroppableWeekDay: React.FC<{
         <div className="flex items-center gap-1.5">
           <span className="text-xs font-black text-theme-accent">{dayLabel}</span>
           <span className="text-[11px] font-bold text-stone-500">
-            {format(parseISO(dateStr), "dd/MM")}
+            {dayMonth(dateStr, locale)}
           </span>
         </div>
         <div className="flex items-center gap-1">
@@ -513,8 +529,8 @@ const DroppableWeekDay: React.FC<{
           )}
           <button
             type="button"
-            title={`Thêm việc vào ${dayLabel}`}
-            aria-label={`Thêm việc vào ${dayLabel}`}
+            title={tc("addTo", { day: dayLabel })}
+            aria-label={tc("addTo", { day: dayLabel })}
             onClick={() => onCreateForDate(dateStr)}
             className="w-5 h-5 rounded-full bg-theme-accent-light text-theme-accent hover:bg-theme-accent hover:text-white flex items-center justify-center text-xs font-bold transition-colors"
           >
@@ -534,7 +550,7 @@ const DroppableWeekDay: React.FC<{
             }`}
           >
             <span className="text-[11px] font-semibold">
-              {isOver ? "Thả vào ngày này" : "Chưa có việc"}
+              {tc(isOver ? "dropOnDay" : "noTasks")}
             </span>
           </div>
         ) : (
@@ -560,6 +576,7 @@ const DraggableWeekTaskCard: React.FC<{
   onToggleDone: (task: Task) => void;
   onStartFocus: (task: Task) => void;
 }> = ({ task, onInspectTask, onToggleDone, onStartFocus }) => {
+  const tc = useTranslations("TaskCalendar");
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `task:${task.id}`,
     data: { task },
@@ -587,7 +604,7 @@ const DraggableWeekTaskCard: React.FC<{
           type="button"
           onPointerDown={(e) => e.stopPropagation()}
           onClick={() => onToggleDone(task)}
-          aria-label={task.status === "done" ? "Đánh dấu chưa xong" : "Đánh dấu hoàn thành"}
+          aria-label={tc(task.status === "done" ? "markNotDone" : "markDone")}
           className={`w-4 h-4 rounded-md mt-0.5 shrink-0 flex items-center justify-center border transition-all ${
             task.status === "done"
               ? "bg-emerald-500 border-emerald-500 text-white"
@@ -608,7 +625,7 @@ const DraggableWeekTaskCard: React.FC<{
         </button>
         <span
           {...attributes}
-          aria-label={`Kéo thả công việc: ${task.title}`}
+          aria-label={tc("dragTask", { title: task.title })}
           className="touch-none text-stone-300 group-hover:text-stone-500 shrink-0 mt-0.5"
           style={{ WebkitUserSelect: "none", userSelect: "none" }}
         >
@@ -635,8 +652,8 @@ const DraggableWeekTaskCard: React.FC<{
                 e.stopPropagation();
                 onStartFocus(task);
               }}
-              title="Bắt đầu đếm giờ tập trung"
-              aria-label="Bắt đầu đếm giờ tập trung"
+              title={tc("startFocus")}
+              aria-label={tc("startFocus")}
               className="w-4 h-4 rounded-full bg-orange-100 hover:bg-orange-200 text-orange-700 flex items-center justify-center transition-colors"
             >
               <Play size={8} fill="currentColor" />
@@ -652,7 +669,7 @@ const DraggableWeekTaskCard: React.FC<{
               : "bg-blue-100 text-blue-600"
           }`}
         >
-          {task.priority === "high" ? "Cao" : task.priority === "medium" ? "Vừa" : "Thấp"}
+          {tc(`priority.${task.priority}`)}
         </span>
       </div>
     </div>
@@ -683,6 +700,8 @@ const DroppableMonthDay: React.FC<{
   onInspectTask,
   onToggleDone,
 }) => {
+  const tc = useTranslations("TaskCalendar");
+  const locale = useLocale();
   const { setNodeRef, isOver } = useDroppable({
     id: `day:${dateStr}`,
     data: { type: "day", dateStr },
@@ -725,8 +744,8 @@ const DroppableMonthDay: React.FC<{
             e.stopPropagation();
             onCreateForDate(dateStr);
           }}
-          title={`Thêm việc vào ${format(date, "dd/MM")}`}
-          aria-label={`Thêm việc vào ${format(date, "dd/MM")}`}
+          title={tc("addTo", { day: dayMonth(dateStr, locale) })}
+          aria-label={tc("addTo", { day: dayMonth(dateStr, locale) })}
           className="hidden sm:flex w-4 h-4 rounded-full bg-theme-accent-light text-theme-accent hover:bg-theme-accent hover:text-white items-center justify-center opacity-0 group-hover/cell:opacity-100 focus:opacity-100 transition-opacity shrink-0"
         >
           <Plus size={11} />
@@ -770,7 +789,7 @@ const DroppableMonthDay: React.FC<{
         ))}
         {isOver && tasks.length === 0 && (
           <div className="flex-1 flex items-center justify-center rounded-lg border border-dashed border-theme-accent/60 bg-white/60 text-[10px] font-bold text-theme-accent">
-            Thả vào đây
+            {tc("dropHere")}
           </div>
         )}
       </div>
@@ -787,6 +806,7 @@ const DraggableTaskChip: React.FC<{
   onToggleDone: (task: Task) => void;
   onStartFocus?: (task: Task) => void;
 }> = ({ task, compact, idPrefix = "", onInspectTask, onToggleDone, onStartFocus }) => {
+  const tc = useTranslations("TaskCalendar");
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `${idPrefix}task:${task.id}`,
     data: { task },
@@ -824,7 +844,7 @@ const DraggableTaskChip: React.FC<{
           e.stopPropagation();
           onToggleDone(task);
         }}
-        aria-label={task.status === "done" ? "Đánh dấu chưa xong" : "Đánh dấu hoàn thành"}
+        aria-label={tc(task.status === "done" ? "markNotDone" : "markDone")}
         className={`rounded flex items-center justify-center border shrink-0 transition-colors ${
           compact ? "w-3 h-3" : "w-4 h-4"
         } ${
@@ -862,17 +882,17 @@ const DraggableTaskChip: React.FC<{
             e.stopPropagation();
             onStartFocus(task);
           }}
-          title={`Bắt đầu đếm giờ (${task.focusDuration}p)`}
-          aria-label="Bắt đầu đếm giờ"
+          title={tc("startTimerMinutes", { count: task.focusDuration })}
+          aria-label={tc("startTimer")}
           className="px-1.5 py-0.5 rounded-md bg-orange-100 hover:bg-orange-200 text-orange-700 text-[10px] font-black flex items-center gap-0.5 shrink-0 transition-colors"
         >
-          <Play size={9} fill="currentColor" /> {task.focusDuration}p
+          <Play size={9} fill="currentColor" /> {tc("minutesShort", { count: task.focusDuration })}
         </button>
       )}
 
       <span
         {...attributes}
-        aria-label={`Kéo thả công việc: ${task.title}`}
+        aria-label={tc("dragTask", { title: task.title })}
         className="touch-none text-stone-300 group-hover/chip:text-stone-500 shrink-0"
         style={{ WebkitUserSelect: "none", userSelect: "none" }}
       >
@@ -891,6 +911,7 @@ const DroppableUnscheduledArea: React.FC<{
   onAssignToday: (taskId: string) => void;
   onInspectTask: (task: Task) => void;
 }> = ({ tasks, canDropBack, onToggleDone, onStartFocus, onAssignToday, onInspectTask }) => {
+  const tc = useTranslations("TaskCalendar");
   const { setNodeRef, isOver } = useDroppable({
     id: "unscheduled",
     data: { type: "unscheduled" },
@@ -909,14 +930,14 @@ const DroppableUnscheduledArea: React.FC<{
     >
       <div className={`flex items-center justify-between flex-wrap gap-1 ${tasks.length > 0 ? "mb-3" : ""}`}>
         <h4 className="text-xs font-black text-stone-600 uppercase tracking-wider flex items-center gap-1.5">
-          📋 Việc chưa xếp lịch ({tasks.length})
+          {tc("unscheduledTitle", { count: tasks.length })}
         </h4>
         <span className="text-[11px] text-stone-400">
           {isOver && canDropBack
-            ? "Thả vào đây để bỏ hạn chót"
+            ? tc("dropToUnschedule")
             : tasks.length === 0
-            ? "Kéo công việc từ lịch thả vào đây để bỏ hạn chót"
-            : "Kéo thả vào ngày trên lịch hoặc gán nhanh"}
+            ? tc("unscheduledEmpty")
+            : tc("unscheduledHint")}
         </span>
       </div>
 
@@ -945,6 +966,7 @@ const DraggableUnscheduledItem: React.FC<{
   onAssignToday: (taskId: string) => void;
   onInspectTask: (task: Task) => void;
 }> = ({ task, onToggleDone, onStartFocus, onAssignToday, onInspectTask }) => {
+  const tc = useTranslations("TaskCalendar");
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `task:${task.id}`,
     data: { task },
@@ -961,7 +983,7 @@ const DraggableUnscheduledItem: React.FC<{
       <div className="flex items-center gap-2 flex-1 min-w-0">
         <span
           {...attributes}
-          aria-label={`Kéo thả công việc: ${task.title}`}
+          aria-label={tc("dragTask", { title: task.title })}
           className="touch-none text-stone-300 group-hover:text-stone-500 shrink-0"
           style={{ WebkitUserSelect: "none", userSelect: "none" }}
         >
@@ -971,7 +993,7 @@ const DraggableUnscheduledItem: React.FC<{
           type="button"
           onPointerDown={(e) => e.stopPropagation()}
           onClick={() => onToggleDone(task)}
-          aria-label="Đánh dấu hoàn thành"
+          aria-label={tc("markDone")}
           className="w-4 h-4 rounded-md shrink-0 flex items-center justify-center border border-stone-300 hover:border-theme-accent"
         />
         <button
@@ -987,8 +1009,8 @@ const DraggableUnscheduledItem: React.FC<{
           type="button"
           onPointerDown={(e) => e.stopPropagation()}
           onClick={() => onStartFocus(task)}
-          title={`Bắt đầu đếm giờ (${task.focusDuration}p)`}
-          aria-label="Bắt đầu đếm giờ"
+          title={tc("startTimerMinutes", { count: task.focusDuration })}
+          aria-label={tc("startTimer")}
           className="bg-orange-100 hover:bg-orange-200 text-orange-700 p-1.5 rounded-lg transition-colors"
         >
           <Play size={10} fill="currentColor" />
@@ -999,7 +1021,7 @@ const DraggableUnscheduledItem: React.FC<{
           onClick={() => onAssignToday(task.id)}
           className="bg-amber-100 hover:bg-amber-200 text-amber-800 text-[10px] font-bold px-2 py-1 rounded-lg transition-colors"
         >
-          Hôm nay
+          {tc("today")}
         </button>
       </div>
     </div>
@@ -1014,12 +1036,14 @@ const DraggableOverdueItem: React.FC<{
   onStartFocus: (task: Task) => void;
   onAssignToday: (taskId: string) => void;
 }> = ({ task, onInspectTask, onToggleDone, onStartFocus, onAssignToday }) => {
+  const tc = useTranslations("TaskCalendar");
+  const locale = useLocale();
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `overdue-task:${task.id}`,
     data: { task },
   });
 
-  const dueStr = task.deadline ? format(parseISO(task.deadline.slice(0, 10)), "dd/MM") : "";
+  const dueStr = task.deadline ? dayMonth(task.deadline.slice(0, 10), locale) : "";
 
   return (
     <div
@@ -1032,7 +1056,7 @@ const DraggableOverdueItem: React.FC<{
       <div className="flex items-center gap-2 flex-1 min-w-0">
         <span
           {...attributes}
-          aria-label={`Kéo thả công việc: ${task.title}`}
+          aria-label={tc("dragTask", { title: task.title })}
           className="touch-none text-red-300 group-hover:text-red-500 shrink-0"
           style={{ WebkitUserSelect: "none", userSelect: "none" }}
         >
@@ -1042,7 +1066,7 @@ const DraggableOverdueItem: React.FC<{
           type="button"
           onPointerDown={(e) => e.stopPropagation()}
           onClick={() => onToggleDone(task)}
-          aria-label="Đánh dấu hoàn thành"
+          aria-label={tc("markDone")}
           className="w-4 h-4 rounded-md shrink-0 flex items-center justify-center border border-red-300 hover:border-emerald-500"
         />
         <button
@@ -1052,7 +1076,7 @@ const DraggableOverdueItem: React.FC<{
           className="flex-1 min-w-0 text-left cursor-pointer"
         >
           <div className="font-bold text-stone-800 truncate">{task.title}</div>
-          <div className="text-[10px] font-bold text-red-500">Hạn cũ: {dueStr}</div>
+          <div className="text-[10px] font-bold text-red-500">{tc("oldDue", { date: dueStr })}</div>
         </button>
       </div>
       <div className="flex items-center gap-1 shrink-0">
@@ -1060,8 +1084,8 @@ const DraggableOverdueItem: React.FC<{
           type="button"
           onPointerDown={(e) => e.stopPropagation()}
           onClick={() => onStartFocus(task)}
-          title={`Bắt đầu đếm giờ (${task.focusDuration}p)`}
-          aria-label="Bắt đầu đếm giờ"
+          title={tc("startTimerMinutes", { count: task.focusDuration })}
+          aria-label={tc("startTimer")}
           className="bg-orange-100 hover:bg-orange-200 text-orange-700 p-1.5 rounded-lg transition-colors"
         >
           <Play size={10} fill="currentColor" />
@@ -1072,7 +1096,7 @@ const DraggableOverdueItem: React.FC<{
           onClick={() => onAssignToday(task.id)}
           className="bg-red-100 hover:bg-red-200 text-red-700 text-[10px] font-bold px-2 py-1 rounded-lg transition-colors"
         >
-          Hôm nay
+          {tc("today")}
         </button>
       </div>
     </div>
@@ -1089,6 +1113,8 @@ const TaskDetailModal: React.FC<{
   onEdit: (task: Task) => void;
   onUpdateNotes: (taskId: string, notesJson: string) => Promise<void>;
 }> = ({ task, today, onClose, onToggleDone, onStartFocus, onEdit, onUpdateNotes }) => {
+  const tc = useTranslations("TaskCalendar");
+  const tTasks = useTranslations("Tasks");
   const subtasks = useMemo(() => parseSubtasks(task.notes), [task.notes]);
   const completedCount = subtasks.filter((s) => s.completed).length;
   const dueDate = task.deadline ? task.deadline.slice(0, 10) : null;
@@ -1126,10 +1152,10 @@ const TaskDetailModal: React.FC<{
                   : "bg-blue-100 text-blue-700"
               }`}
             >
-              {task.priority === "high" ? "Gấp" : task.priority === "medium" ? "Vừa" : "Thấp"}
+              {tc(`priorityDetail.${task.priority}`)}
             </span>
             <span className="text-[10px] font-bold bg-stone-100 text-stone-600 px-2 py-0.5 rounded-full flex items-center gap-1">
-              <User size={10} /> {task.assigneeType === "self" ? "Bản thân" : "Thỏ cưng"}
+              <User size={10} /> {tTasks(task.assigneeType === "self" ? "self" : "pet")}
             </span>
             <span
               className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
@@ -1140,13 +1166,13 @@ const TaskDetailModal: React.FC<{
                   : "bg-stone-100 text-stone-600"
               }`}
             >
-              {task.status === "done" ? "Đã hoàn thành" : task.status === "in_progress" ? "Đang làm" : "Cần làm"}
+              {tTasks(`status.${task.status}`)}
             </span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Đóng"
+            aria-label={tTasks("close")}
             className="p-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-500 transition-colors shrink-0"
           >
             <X size={16} />
@@ -1165,7 +1191,7 @@ const TaskDetailModal: React.FC<{
 
           <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-stone-500">
             <span className="flex items-center gap-1">
-              <Clock size={13} className="text-theme-accent" /> {task.focusDuration} phút tập trung
+              <Clock size={13} className="text-theme-accent" /> {tc("focusMinutes", { count: task.focusDuration })}
             </span>
             {dueDate && (
               <span
@@ -1173,7 +1199,7 @@ const TaskDetailModal: React.FC<{
                   isOverdue ? "text-red-600 font-black" : ""
                 }`}
               >
-                <CalendarIcon size={13} /> {isOverdue ? `Quá hạn (${dueDate})` : dueDate}
+                <CalendarIcon size={13} /> {isOverdue ? tc("overdueOn", { date: dueDate ?? "" }) : dueDate}
               </span>
             )}
           </div>
@@ -1181,7 +1207,7 @@ const TaskDetailModal: React.FC<{
           {subtasks.length > 0 && (
             <div className="bg-white border-2 border-[#ebdcc5]/70 rounded-2xl p-3.5 space-y-2.5">
               <div className="flex items-center justify-between text-[11px] font-black text-stone-500 uppercase tracking-wider">
-                <span>Nhiệm vụ con</span>
+                <span>{tTasks("subtasks")}</span>
                 <span>{completedCount}/{subtasks.length}</span>
               </div>
               <div className="w-full h-1.5 bg-stone-100 rounded-full overflow-hidden">
@@ -1224,7 +1250,7 @@ const TaskDetailModal: React.FC<{
               onClick={() => onStartFocus(task)}
               className="flex-1 min-w-[130px] bg-orange-500 hover:bg-orange-600 text-white text-xs font-black py-2.5 px-3 rounded-2xl flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95"
             >
-              <Play size={13} fill="currentColor" /> Bắt đầu đếm giờ
+              <Play size={13} fill="currentColor" /> {tc("startTimer")}
             </button>
           )}
           <button
@@ -1237,14 +1263,14 @@ const TaskDetailModal: React.FC<{
             }`}
           >
             <Check size={14} strokeWidth={3} />
-            {task.status === "done" ? "Làm lại" : "Hoàn thành"}
+            {tc(task.status === "done" ? "redo" : "complete")}
           </button>
           <button
             type="button"
             onClick={() => onEdit(task)}
             className="bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold py-2.5 px-3 rounded-2xl flex items-center justify-center gap-1 transition-colors"
           >
-            <Edit2 size={13} /> Sửa
+            <Edit2 size={13} /> {tc("edit")}
           </button>
         </div>
       </div>

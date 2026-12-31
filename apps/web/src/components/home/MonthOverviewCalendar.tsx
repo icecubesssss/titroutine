@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, CheckCircle2, Clock, Calendar as CalendarIcon, ArrowRight } from "lucide-react";
 import {
   format,
@@ -25,8 +26,6 @@ interface MonthOverviewCalendarProps {
   onBackToWeek: () => void;
 }
 
-const WEEKDAY_HEADERS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
-
 const MOOD_EMOJIS: Record<string, string> = {
   awesome: "😆",
   good: "🙂",
@@ -44,6 +43,10 @@ export const MonthOverviewCalendar: React.FC<MonthOverviewCalendarProps> = ({
   onSelectDate,
   onBackToWeek,
 }) => {
+  const t = useTranslations("Home");
+  const tMood = useTranslations("MoodCheckinModal");
+  const locale = useLocale();
+  const moodLabel = (mood: string) => (tMood.has(mood) ? tMood(mood) : mood);
   const [viewMonth, setViewMonth] = useState(() => startOfMonth(parseISO(currentDate || today)));
 
   const monthStart = startOfMonth(viewMonth);
@@ -74,20 +77,20 @@ export const MonthOverviewCalendar: React.FC<MonthOverviewCalendarProps> = ({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            aria-label="Tháng trước"
+            aria-label={t("prevMonth")}
             onClick={() => setViewMonth((m) => subMonths(m, 1))}
-            className="p-1.5 hover:bg-theme-accent-light rounded-full text-theme-text/60 hover:text-theme-accent transition-colors"
+            className="p-1.5 hover:bg-theme-accent-light rounded-full text-theme-text/65 hover:text-theme-accent transition-colors"
           >
             <ChevronLeft size={18} />
           </button>
-          <h3 className="text-base font-black text-theme-text min-w-[140px] text-center">
-            {format(viewMonth, "'Tháng' MM / yyyy")}
+          <h3 className="text-base font-black text-theme-text min-w-[140px] text-center first-letter:uppercase">
+            {new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(viewMonth)}
           </h3>
           <button
             type="button"
-            aria-label="Tháng sau"
+            aria-label={t("nextMonth")}
             onClick={() => setViewMonth((m) => addMonths(m, 1))}
-            className="p-1.5 hover:bg-theme-accent-light rounded-full text-theme-text/60 hover:text-theme-accent transition-colors"
+            className="p-1.5 hover:bg-theme-accent-light rounded-full text-theme-text/65 hover:text-theme-accent transition-colors"
           >
             <ChevronRight size={18} />
           </button>
@@ -100,7 +103,7 @@ export const MonthOverviewCalendar: React.FC<MonthOverviewCalendarProps> = ({
               onClick={() => setViewMonth(startOfMonth(parseISO(today)))}
               className="bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold px-3 py-1.5 rounded-full transition-colors"
             >
-              Về tháng này
+              {t("backToThisMonth")}
             </button>
           )}
           <button
@@ -108,7 +111,7 @@ export const MonthOverviewCalendar: React.FC<MonthOverviewCalendarProps> = ({
             onClick={onBackToWeek}
             className="bg-theme-accent text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-xs hover:brightness-105 transition-all flex items-center gap-1"
           >
-            Xem tuần <ArrowRight size={12} />
+            {t("openWeek")} <ArrowRight size={12} />
           </button>
         </div>
       </div>
@@ -117,7 +120,7 @@ export const MonthOverviewCalendar: React.FC<MonthOverviewCalendarProps> = ({
       <div className="bg-theme-card-bg p-4 rounded-3xl border border-theme-card-border shadow-xs">
         {/* Weekday Labels */}
         <div className="grid grid-cols-7 gap-1.5 mb-2 text-center">
-          {WEEKDAY_HEADERS.map((dayName, idx) => (
+          {t("weekdaysShort").split(",").map((dayName, idx) => (
             <div
               key={dayName}
               className={`text-[11px] font-black uppercase tracking-wider py-1 ${
@@ -173,7 +176,7 @@ export const MonthOverviewCalendar: React.FC<MonthOverviewCalendarProps> = ({
                     {dayNum}
                   </span>
                   {mood && (
-                    <span className="text-sm select-none" title={`Cảm xúc: ${mood.mood}`}>
+                    <span className="text-sm select-none" title={t("moodOfDay", { mood: moodLabel(mood.mood) })}>
                       {MOOD_EMOJIS[mood.mood] || "🙂"}
                     </span>
                   )}
@@ -184,7 +187,7 @@ export const MonthOverviewCalendar: React.FC<MonthOverviewCalendarProps> = ({
                   {pendingTasks > 0 && (
                     <span
                       className="bg-orange-500 text-white text-[9px] font-black px-1.5 py-0.2 rounded-full leading-tight"
-                      title={`${pendingTasks} việc cần làm`}
+                      title={t("tasksPending", { count: pendingTasks })}
                     >
                       {pendingTasks}
                     </span>
@@ -192,7 +195,7 @@ export const MonthOverviewCalendar: React.FC<MonthOverviewCalendarProps> = ({
                   {dayTasks.length > 0 && pendingTasks === 0 && (
                     <span
                       className="bg-emerald-500 text-white text-[9px] font-black px-1.5 py-0.2 rounded-full leading-tight"
-                      title="Đã xong hết việc"
+                      title={t("tasksAllDone")}
                     >
                       ✓
                     </span>
@@ -210,18 +213,18 @@ export const MonthOverviewCalendar: React.FC<MonthOverviewCalendarProps> = ({
           <div className="flex items-center gap-2">
             <span className="text-xl">📅</span>
             <div>
-              <h4 className="text-sm font-black text-stone-800">
-                {format(parseISO(currentDate || today), "EEEE, 'ngày' dd 'tháng' MM, yyyy")}
+              <h4 className="text-sm font-black text-stone-800 first-letter:uppercase">
+                {new Intl.DateTimeFormat(locale, { dateStyle: "full" }).format(parseISO(currentDate || today))}
               </h4>
               <p className="text-[11px] text-stone-400">
-                {currentDate === today ? "Hôm nay" : "Ngày đang chọn"}
+                {currentDate === today ? t("todayHeading") : t("selectedDay")}
               </p>
             </div>
           </div>
           {selectedDayMood && (
             <div className="flex items-center gap-1.5 bg-pink-50 border border-pink-200 px-3 py-1 rounded-full text-xs font-bold text-pink-700">
               <span>{MOOD_EMOJIS[selectedDayMood.mood]}</span>
-              <span>Cảm xúc: {selectedDayMood.mood}</span>
+              <span>{t("moodOfDay", { mood: moodLabel(selectedDayMood.mood) })}</span>
             </div>
           )}
         </div>
@@ -229,27 +232,27 @@ export const MonthOverviewCalendar: React.FC<MonthOverviewCalendarProps> = ({
         {/* Selected date tasks */}
         <div className="pt-2 border-t border-stone-100">
           <h5 className="text-xs font-black text-stone-500 uppercase tracking-wider mb-2">
-            Công việc ({selectedDayTasks.length})
+            {t("tasks")} ({selectedDayTasks.length})
           </h5>
           {selectedDayTasks.length === 0 ? (
-            <p className="text-xs text-stone-400 italic">Không có công việc nào có hạn chót vào ngày này.</p>
+            <p className="text-xs text-stone-400 italic">{t("noTasksDue")}</p>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {selectedDayTasks.map((t) => (
+              {selectedDayTasks.map((task) => (
                 <div
-                  key={t.id}
+                  key={task.id}
                   className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 text-xs ${
-                    t.status === "done"
+                    task.status === "done"
                       ? "bg-emerald-50/50 border-emerald-200 text-stone-500 line-through"
                       : "bg-stone-50 border-stone-200 text-stone-800 font-bold"
                   }`}
                 >
                   <div className="flex items-center gap-2 truncate">
                     <span className="w-2 h-2 rounded-full bg-theme-accent shrink-0" />
-                    <span className="truncate">{t.title}</span>
+                    <span className="truncate">{task.title}</span>
                   </div>
                   <span className="text-[10px] text-stone-400 shrink-0">
-                    {t.status === "done" ? "Đã xong" : `${t.focusDuration}m`}
+                    {task.status === "done" ? t("taskDone") : t("minutes", { count: task.focusDuration })}
                   </span>
                 </div>
               ))}

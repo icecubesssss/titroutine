@@ -1,3 +1,4 @@
+import type { NavChoice } from "./nav";
 import type { Worn } from "./wardrobe";
 import type { CharacterId } from "./characters";
 import type { CoopKind } from "./coop";
@@ -84,6 +85,8 @@ export interface UserPreferences {
   calendarView?: "week" | "month" | "year";
   taskView?: "kanban" | "calendar" | "week" | "month";
   claimedFreezeMilestones?: number[];
+  /** Features shown in the navigation (lib/nav.ts). */
+  nav?: NavChoice;
 }
 
 export type VisitPrivacy = "friends" | "nobody";

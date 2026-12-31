@@ -6,10 +6,10 @@ import { Bell, X } from "lucide-react";
 import { getPushSettingsAction } from "@/app/[locale]/actions";
 import { currentSubscription, pushSupport } from "@/lib/push_client";
 
-const KEY = "titroutine:pushNudgeUntil";
-const SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
+const KEY = "titroutine:pushNudgeAgainAt";
+const SNOOZE_MS = 24 * 60 * 60 * 1000;
 
-/** Offers notifications to a device that doesn't have them yet; "later" hides it for two weeks. */
+/** Offers notifications to a device that doesn't have them yet; it comes back a day after being closed, until they are on. */
 export function PushNudge({ onOpen }: { onOpen: () => void }) {
   const t = useTranslations("Push.nudge");
   const [isShown, setIsShown] = useState(false);
@@ -20,7 +20,7 @@ export function PushNudge({ onOpen }: { onOpen: () => void }) {
       try {
         const support = pushSupport();
         if (support === "unsupported" || Number(localStorage.getItem(KEY)) > Date.now()) return;
-        if (support === "ok" && (Notification.permission === "denied" || (await currentSubscription()))) return;
+        if (support === "ok" && Notification.permission === "granted" && (await currentSubscription())) return;
         const { publicKey } = await getPushSettingsAction();
         if (publicKey && !isGone) setIsShown(true);
       } catch {
@@ -43,7 +43,7 @@ export function PushNudge({ onOpen }: { onOpen: () => void }) {
   return (
     <div
       role="status"
-      className="fixed left-1/2 top-3 z-[45] flex w-[calc(100vw-1.5rem)] max-w-md -translate-x-1/2 items-center gap-2 rounded-2xl border-2 border-theme-card-border bg-theme-card-bg py-2 pl-4 pr-2 text-theme-text shadow-lg"
+      className="fixed left-1/2 top-[calc(0.75rem+env(safe-area-inset-top))] z-[45] flex w-[calc(100vw-1.5rem)] max-w-md -translate-x-1/2 items-center gap-2 rounded-2xl border-2 border-theme-card-border bg-theme-card-bg py-2 pl-4 pr-2 text-theme-text shadow-lg"
     >
       <Bell className="h-5 w-5 shrink-0 text-theme-accent" aria-hidden />
       <p className="min-w-0 flex-1 text-sm font-semibold">{t("text")}</p>

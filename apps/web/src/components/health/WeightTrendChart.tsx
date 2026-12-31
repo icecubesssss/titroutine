@@ -1,11 +1,22 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { format, parseISO } from "date-fns";
 import type { WeightLog } from "@/lib/health";
 
-function formatShortDate(iso: string): string {
-  const [, m, d] = iso.split("-");
-  return `${d}/${m}`;
+const DATE_PATTERNS: Record<string, { full: string; short: string }> = {
+  vi: { full: "dd/MM/yyyy", short: "dd/MM" },
+  en: { full: "MMM d, yyyy", short: "MMM d" },
+  zh: { full: "yyyy年M月d日", short: "M月d日" },
+};
+
+export function formatLogDate(
+  iso: string,
+  locale: string,
+  style: "full" | "short" = "full"
+): string {
+  return format(parseISO(iso), (DATE_PATTERNS[locale] ?? DATE_PATTERNS.vi)[style]);
 }
 
 export function WeightTrendChart({
@@ -15,6 +26,8 @@ export function WeightTrendChart({
   logs: WeightLog[];
   targetWeightKg: number | null;
 }) {
+  const t = useTranslations("Health");
+  const locale = useLocale();
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
 
   // Show up to last 30 weigh-ins in chronological order (oldest -> newest)
@@ -28,8 +41,8 @@ export function WeightTrendChart({
     return (
       <div className="h-48 rounded-2xl bg-white/60 border border-dashed border-amber-200/80 flex flex-col items-center justify-center text-center px-4">
         <span className="text-2xl mb-1">⚖️</span>
-        <p className="text-xs font-bold text-theme-text/60">
-          Chưa có dữ liệu cân nặng. Ghi nhận lần đầu tiên để bắt đầu vẽ biểu đồ xu hướng!
+        <p className="text-xs font-bold text-theme-text/65">
+          {t("chartEmpty")}
         </p>
       </div>
     );
@@ -78,8 +91,8 @@ export function WeightTrendChart({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between text-xs px-1">
-        <span className="font-bold text-theme-text/60">
-          {formatShortDate(activePoint.date)}:{" "}
+        <span className="font-bold text-theme-text/65">
+          {formatLogDate(activePoint.date, locale, "short")}:{" "}
           <strong className="text-emerald-700 font-black">
             {activePoint.weightKg.toFixed(1)} kg
           </strong>
@@ -87,7 +100,7 @@ export function WeightTrendChart({
         </span>
         {targetWeightKg !== null && (
           <span className="text-[11px] font-bold text-amber-700">
-            Mục tiêu: {targetWeightKg.toFixed(1)} kg
+            {t("chartTarget", { weight: targetWeightKg.toFixed(1) })}
           </span>
         )}
       </div>
@@ -97,7 +110,7 @@ export function WeightTrendChart({
           viewBox={`0 0 ${width} ${height}`}
           className="w-full h-auto min-w-[300px]"
           role="img"
-          aria-label="Biểu đồ xu hướng cân nặng"
+          aria-label={t("trendTitle")}
         >
           <defs>
             <linearGradient id="weightAreaGrad" x1="0" y1="0" x2="0" y2="1">
@@ -198,7 +211,7 @@ export function WeightTrendChart({
                 textAnchor="middle"
                 className="fill-stone-400 text-[10px] font-semibold"
               >
-                {formatShortDate(points[idx].date)}
+                {formatLogDate(points[idx].date, locale, "short")}
               </text>
             ))}
         </svg>

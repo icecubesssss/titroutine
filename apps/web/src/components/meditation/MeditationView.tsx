@@ -2,10 +2,10 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import confetti from "canvas-confetti";
 import {
-  ArrowLeft,
+  Flower2,
   Bell,
   CheckCircle2,
   CloudRain,
@@ -22,7 +22,7 @@ import {
   Lock,
 } from "lucide-react";
 import { GuideButton } from "@/components/guide/GuideButton";
-import { DesktopSidebar } from "@/components/home/DesktopSidebar";
+import { Page, PageHeader } from "@/components/shell/Page";
 import { CharacterCompanion } from "@/components/pet/CharacterCompanion";
 import {
   AMBIENT_CHANNELS,
@@ -49,11 +49,11 @@ type IntervalBellOption = "none" | "halfway" | "every_5m";
 const DURATION_PRESETS = [3, 5, 10, 15, 20, 30];
 
 const MOOD_OPTIONS = [
-  { id: "an_yen", emoji: "🪷", label: "An yên" },
-  { id: "nhe_nhang", emoji: "🍃", label: "Nhẹ nhàng" },
-  { id: "tap_trung", emoji: "✨", label: "Tập trung" },
-  { id: "thu_gian", emoji: "🌙", label: "Thư giãn" },
-  { id: "buon_ngu", emoji: "😴", label: "Buồn ngủ" },
+  { id: "an_yen", emoji: "🪷" },
+  { id: "nhe_nhang", emoji: "🍃" },
+  { id: "tap_trung", emoji: "✨" },
+  { id: "thu_gian", emoji: "🌙" },
+  { id: "buon_ngu", emoji: "😴" },
 ] as const;
 
 const EMPTY_VOLUMES: Record<AmbientChannelId, number> = {
@@ -74,16 +74,9 @@ function formatClock(totalSeconds: number): string {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-function formatDurationLabel(seconds: number): string {
-  const mins = Math.floor(seconds / 60);
-  const secs = seconds % 60;
-  if (mins === 0) return `${secs} giây`;
-  if (secs === 0) return `${mins} phút`;
-  return `${mins}p ${secs}s`;
-}
-
 export function MeditationView({ data }: { data: MeditationPageData }) {
-  const locale = useLocale();
+  const t = useTranslations("Meditation");
+  const tFocus = useTranslations("Focus");
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -361,6 +354,14 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
     });
   };
 
+  const formatDurationLabel = (seconds: number): string => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    if (mins === 0) return t("seconds", { count: secs });
+    if (secs === 0) return t("minutes", { count: mins });
+    return t("minutesSeconds", { mins, secs });
+  };
+
   const displaySeconds =
     mode === "timed" ? Math.max(0, targetSeconds - elapsedSeconds) : elapsedSeconds;
   const progressRatio =
@@ -373,46 +374,8 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
   const ringOffset = ringCircumference * (1 - progressRatio);
 
   return (
-    <main className="flex h-dvh w-full bg-earth-bg text-earth-text overflow-hidden relative">
-      {/* Shared Desktop Sidebar */}
-      <DesktopSidebar
-        activeTab="meditation"
-        onHome={() => router.push(`/${locale}`)}
-        onTasks={() => router.push(`/${locale}?tab=tasks`)}
-        onMeditation={() => {}}
-        onSos={() => router.push(`/${locale}/sos`)}
-        onHealth={() => router.push(`/${locale}/health`)}
-        onShop={() => router.push(`/${locale}?open=shop`)}
-        onAnalytics={() => router.push(`/${locale}/analytics`)}
-        onSettings={() => router.push(`/${locale}?open=settings`)}
-        onNeighbor={() => router.push(`/${locale}?open=neighbor`)}
-      />
-
-      {/* Main Scrollable Meditation Workspace */}
-      <div className="flex-1 flex flex-col h-full overflow-y-auto">
-        {/* Top Bar */}
-        <header className="sticky top-0 z-20 flex items-center justify-between px-4 md:px-8 py-3.5 bg-earth-bg/90 backdrop-blur-md border-b border-theme-border/60">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => router.push(`/${locale}`)}
-              className="md:hidden w-9 h-9 rounded-full bg-white border border-stone-200 flex items-center justify-center text-stone-700 hover:bg-stone-100 active:scale-95 transition-all"
-              aria-label="Về trang chủ"
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </button>
-            <div>
-              <h1 className="text-lg md:text-xl font-black tracking-tight text-theme-text flex items-center gap-2">
-                <span>🪷</span>
-                <span>Thiền định</span>
-              </h1>
-              <p className="text-[11px] font-semibold text-theme-text/55">
-                Thay thế thói quen hằng ngày · Giữ chuỗi &amp; nhận xu cùng {data.profile.characterName}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
+    <Page>
+        <PageHeader Icon={Flower2} title={t("title")} subtitle={t("subtitle", { name: data.profile.characterName })}>
             <GuideButton id="meditation" auto />
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200/80 text-xs font-black text-amber-800">
               <span>🪙</span>
@@ -420,22 +383,24 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
             </div>
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-50 border border-orange-200/80 text-xs font-black text-orange-700">
               <Flame className="w-3.5 h-3.5" />
-              <span>{data.meditationStreak} ngày</span>
+              <span>{t("days", { count: data.meditationStreak })}</span>
             </div>
-          </div>
-        </header>
+        </PageHeader>
 
-        <div className="w-full max-w-4xl mx-auto px-4 md:px-8 py-6 space-y-6 pb-16">
           {/* Save Success Toast Banner */}
           {saveFeedback && (
             <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm font-bold animate-fade-in">
               <div className="flex items-center gap-2.5">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
                 <span>
-                  Đã lưu phiên thiền {formatDurationLabel(saveFeedback.durationSeconds)}!
                   {saveFeedback.coinsAwarded > 0
-                    ? ` +${saveFeedback.coinsAwarded} 🪙 & đã tính vào chuỗi hôm nay.`
-                    : " (Đã nhận tối đa phần thưởng xu hôm nay, phiên vẫn được ghi nhận.)"}
+                    ? t("savedWithCoins", {
+                        duration: formatDurationLabel(saveFeedback.durationSeconds),
+                        coins: saveFeedback.coinsAwarded,
+                      })
+                    : t("savedNoCoins", {
+                        duration: formatDurationLabel(saveFeedback.durationSeconds),
+                      })}
                 </span>
               </div>
               <button
@@ -466,14 +431,14 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
             <div className="relative z-10 flex flex-col items-center">
               <div className="mb-1 px-3 py-0.5 rounded-full bg-white/85 border border-amber-200/70 text-[11px] font-bold text-amber-900 shadow-xs">
                 {phase === "warmup"
-                  ? `🌬️ Hít thở cùng ${data.profile.characterName}...`
+                  ? t("statusWarmup", { name: data.profile.characterName })
                   : phase === "meditating"
                   ? isPaused
-                    ? `⏸️ Tạm dừng`
-                    : `🪷 ${data.profile.characterName} đang ngồi thiền cùng bạn`
+                    ? t("statusPaused")
+                    : t("statusMeditating", { name: data.profile.characterName })
                   : phase === "checkin"
-                  ? `✨ Chúc mừng bạn hoàn thành phiên thiền!`
-                  : `🌱 Sẵn sàng ngồi yên cùng ${data.profile.characterName}`}
+                  ? t("statusDone")
+                  : t("statusReady", { name: data.profile.characterName })}
               </div>
               <div className="scale-90 -my-3">
                 <CharacterCompanion
@@ -498,7 +463,7 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
                           : "text-theme-text/65 hover:text-theme-text"
                       }`}
                     >
-                      ⏱️ Hẹn giờ (Đếm ngược)
+                      {t("modeTimed")}
                     </button>
                     <button
                       type="button"
@@ -509,7 +474,7 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
                           : "text-theme-text/65 hover:text-theme-text"
                       }`}
                     >
-                      ♾️ Tự do (Đếm xuôi)
+                      {t("modeOpen")}
                     </button>
                   </div>
                 </div>
@@ -518,12 +483,19 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
                 {mode === "timed" && (
                   <div className="space-y-3">
                     <div className="text-center">
-                      <span className="text-4xl font-black font-mono text-amber-950">
-                        {durationMinutes}
-                      </span>
-                      <span className="ml-1.5 text-sm font-bold text-amber-900/60">
-                        phút
-                      </span>
+                      {t.rich("durationBig", {
+                        count: durationMinutes,
+                        num: (chunks) => (
+                          <span className="text-4xl font-black font-mono text-amber-950">
+                            {chunks}
+                          </span>
+                        ),
+                        unit: (chunks) => (
+                          <span className="ml-1.5 text-sm font-bold text-amber-900/60">
+                            {chunks}
+                          </span>
+                        ),
+                      })}
                     </div>
                     <div className="flex flex-wrap justify-center gap-2">
                       {DURATION_PRESETS.map((mins) => (
@@ -537,7 +509,7 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
                               : "bg-white/85 text-amber-950/75 border-amber-200/80 hover:bg-white"
                           }`}
                         >
-                          {mins}p
+                          {t("minutesShort", { count: mins })}
                         </button>
                       ))}
                     </div>
@@ -547,7 +519,7 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
                       max={60}
                       value={durationMinutes}
                       onChange={(e) => setDurationMinutes(Number(e.target.value))}
-                      aria-label="Thời lượng thiền (phút)"
+                      aria-label={t("durationAria")}
                       className="w-full accent-amber-700 cursor-pointer"
                     />
                   </div>
@@ -555,7 +527,7 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
 
                 {mode === "open" && (
                   <p className="text-center text-xs font-semibold text-amber-900/70 bg-white/60 rounded-2xl py-3 px-4 border border-amber-200/50">
-                    Ngồi tự do không giới hạn thời gian — bấm kết thúc bất cứ khi nào bạn muốn (tối thiểu 1 phút để nhận thưởng).
+                    {t("openHint")}
                   </p>
                 )}
 
@@ -565,7 +537,7 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-black uppercase tracking-wider text-amber-900/60 flex items-center gap-1.5">
                         <Bell className="w-3.5 h-3.5" />
-                        Chuông mở &amp; kết
+                        {t("bellTitle")}
                       </span>
                       {bellSound !== "none" && (
                         <button
@@ -573,7 +545,7 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
                           onClick={() => playMeditationBell(bellSound, { strikes: 1 })}
                           className="text-[11px] font-bold text-amber-700 hover:underline"
                         >
-                          Nghe thử
+                          {t("preview")}
                         </button>
                       )}
                     </div>
@@ -595,7 +567,7 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
                           }`}
                         >
                           <span>{b.emoji}</span>
-                          <span className="truncate">{b.label}</span>
+                          <span className="truncate">{t(`bells.${b.id}`)}</span>
                         </button>
                       ))}
                     </div>
@@ -604,11 +576,11 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
                   <div className="rounded-2xl bg-white/75 border border-amber-200/60 p-3.5 space-y-2.5">
                     <span className="text-[11px] font-black uppercase tracking-wider text-amber-900/60 flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5" />
-                      Tùy chọn phiên
+                      {t("sessionOptions")}
                     </span>
                     <div className="space-y-2">
                       <label className="flex items-center justify-between text-xs font-bold text-stone-700">
-                        <span>Chuông nhắc giữa phiên</span>
+                        <span>{t("intervalBell")}</span>
                         <select
                           value={intervalBell}
                           onChange={(e) =>
@@ -616,15 +588,15 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
                           }
                           className="rounded-xl bg-white border border-stone-200 px-2 py-1 text-xs font-bold text-stone-700"
                         >
-                          <option value="none">Tắt</option>
-                          <option value="halfway">Giữa phiên</option>
-                          <option value="every_5m">Mỗi 5 phút</option>
+                          <option value="none">{t("intervalNone")}</option>
+                          <option value="halfway">{t("intervalHalfway")}</option>
+                          <option value="every_5m">{t("intervalEvery5")}</option>
                         </select>
                       </label>
                       <label className="flex items-center justify-between text-xs font-bold text-stone-700 cursor-pointer">
                         <span className="flex items-center gap-1.5">
                           <Wind className="w-3.5 h-3.5 text-sky-600" />
-                          3 nhịp thở chuẩn bị
+                          {t("warmupOption")}
                         </span>
                         <input
                           type="checkbox"
@@ -647,8 +619,9 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
                     >
                       <CloudRain className="w-4 h-4 text-sky-600" />
                       <span>
-                        Âm thanh nền
-                        {activeAmbientCount > 0 ? ` (${activeAmbientCount} đang bật)` : ""}
+                        {activeAmbientCount > 0
+                          ? t("ambientActive", { count: activeAmbientCount })
+                          : t("ambientTitle")}
                       </span>
                     </button>
                     <div className="flex items-center gap-2">
@@ -658,7 +631,7 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
                             type="button"
                             onClick={toggleMute}
                             className="p-1.5 rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200"
-                            aria-label={isMuted ? "Bật tiếng" : "Tắt tiếng"}
+                            aria-label={isMuted ? t("unmute") : t("mute")}
                           >
                             {isMuted ? (
                               <VolumeX className="w-3.5 h-3.5" />
@@ -671,7 +644,7 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
                             onClick={stopAllAmbient}
                             className="text-[11px] font-bold text-rose-600 hover:underline"
                           >
-                            Tắt hết
+                            {t("ambientStopAll")}
                           </button>
                         </>
                       )}
@@ -680,7 +653,7 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
                         onClick={() => setShowAmbientDrawer((v) => !v)}
                         className="text-[11px] font-bold text-amber-800 hover:underline"
                       >
-                        {showAmbientDrawer ? "Thu gọn" : "Trộn âm"}
+                        {showAmbientDrawer ? t("ambientCollapse") : t("ambientMix")}
                       </button>
                     </div>
                   </div>
@@ -705,11 +678,11 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
                             <span className="text-base">{ch.emoji}</span>
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between text-xs font-bold text-stone-800">
-                                <span className="truncate">{ch.label}</span>
+                                <span className="truncate">{tFocus(`ambient.${ch.id}.label`)}</span>
                                 {!unlocked && (
                                   <span className="inline-flex items-center gap-0.5 text-[10px] text-stone-500">
                                     <Lock className="w-3 h-3" />
-                                    Shop
+                                    {t("shopLocked")}
                                   </span>
                                 )}
                               </div>
@@ -723,7 +696,9 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
                                   onChange={(e) =>
                                     handleAmbientVolume(ch.id, Number(e.target.value))
                                   }
-                                  aria-label={`Âm lượng ${ch.label}`}
+                                  aria-label={tFocus("volume", {
+                                    name: tFocus(`ambient.${ch.id}.label`),
+                                  })}
                                   className="w-full h-1.5 accent-sky-600 cursor-pointer mt-1"
                                 />
                               )}
@@ -743,7 +718,7 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
                     className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-amber-900 hover:bg-amber-950 text-white font-black text-sm shadow-md active:scale-95 transition-all"
                   >
                     <Play className="w-4 h-4 fill-current" />
-                    <span>Bắt đầu ngồi thiền</span>
+                    <span>{t("start")}</span>
                   </button>
                 </div>
               </div>
@@ -763,13 +738,13 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
                 >
                   <span className="text-lg font-black text-stone-800">
                     {warmupStep === "inhale"
-                      ? "Hít vào..."
+                      ? t("inhale")
                       : warmupStep === "hold"
-                      ? "Giữ nhẹ..."
-                      : "Thở ra..."}
+                      ? t("hold")
+                      : t("exhale")}
                   </span>
                   <span className="text-xs font-bold text-stone-500 mt-1">
-                    Nhịp {warmupBreathIndex} / 3
+                    {t("breathCount", { current: warmupBreathIndex, total: 3 })}
                   </span>
                 </div>
 
@@ -778,7 +753,7 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
                   onClick={beginMeditating}
                   className="text-xs font-bold text-amber-900/70 hover:text-amber-950 underline"
                 >
-                  Bỏ qua, vào thiền ngay →
+                  {t("skipWarmup")}
                 </button>
               </div>
             )}
@@ -816,8 +791,8 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
                     </span>
                     <span className="text-[11px] font-bold text-amber-900/60 mt-1">
                       {mode === "timed"
-                        ? `Đã ngồi ${formatClock(elapsedSeconds)}`
-                        : "Chế độ tự do"}
+                        ? t("elapsed", { time: formatClock(elapsedSeconds) })
+                        : t("openMode")}
                     </span>
                   </div>
                 </div>
@@ -832,12 +807,12 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
                     {isPaused ? (
                       <>
                         <Play className="w-4 h-4 fill-current" />
-                        <span>Tiếp tục</span>
+                        <span>{t("resume")}</span>
                       </>
                     ) : (
                       <>
                         <Pause className="w-4 h-4" />
-                        <span>Tạm dừng</span>
+                        <span>{t("pause")}</span>
                       </>
                     )}
                   </button>
@@ -847,7 +822,7 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
                       type="button"
                       onClick={toggleMute}
                       className="p-2.5 rounded-full bg-white border border-amber-200 text-amber-950 hover:bg-amber-50"
-                      aria-label={isMuted ? "Bật âm nền" : "Tắt âm nền"}
+                      aria-label={isMuted ? t("ambientUnmute") : t("ambientMute")}
                     >
                       {isMuted ? (
                         <VolumeX className="w-4 h-4" />
@@ -863,7 +838,7 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
                     className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-amber-900 text-white text-xs font-black shadow-xs hover:bg-amber-950 active:scale-95 transition-all"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
-                    <span>{elapsedSeconds >= 30 ? "Hoàn thành" : "Hủy"}</span>
+                    <span>{elapsedSeconds >= 30 ? t("finish") : t("cancel")}</span>
                   </button>
                 </div>
               </div>
@@ -874,7 +849,7 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
               <div className="relative z-10 mt-4 max-w-md mx-auto bg-white/90 border border-amber-200 rounded-3xl p-5 space-y-4 shadow-sm">
                 <div className="text-center">
                   <div className="text-xs font-bold uppercase tracking-wider text-amber-800/60">
-                    Thời lượng phiên
+                    {t("sessionLength")}
                   </div>
                   <div className="text-2xl font-black text-amber-950 mt-0.5">
                     {formatDurationLabel(completedDuration)}
@@ -883,7 +858,7 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
 
                 <div className="space-y-2">
                   <div className="text-xs font-black text-stone-700">
-                    Cảm giác của bạn sau khi ngồi thiền?
+                    {t("moodQuestion")}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {MOOD_OPTIONS.map((m) => (
@@ -898,7 +873,7 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
                         }`}
                       >
                         <span>{m.emoji}</span>
-                        <span>{m.label}</span>
+                        <span>{t(`moods.${m.id}`)}</span>
                       </button>
                     ))}
                   </div>
@@ -906,14 +881,14 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
 
                 <div>
                   <label className="block text-xs font-black text-stone-700 mb-1">
-                    Ghi chú nhanh (không bắt buộc)
+                    {t("noteLabel")}
                   </label>
                   <input
                     type="text"
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
                     maxLength={280}
-                    placeholder="VD: Tâm trí khá tĩnh, hơi mỏi lưng ở phút thứ 8..."
+                    placeholder={t("notePlaceholder")}
                     className="w-full rounded-2xl border border-stone-200 bg-white px-3.5 py-2 text-xs font-medium text-stone-800 focus:outline-none focus:border-amber-500"
                   />
                 </div>
@@ -929,7 +904,7 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
                     disabled={isPending}
                     className="px-4 py-2 rounded-xl text-xs font-bold text-stone-500 hover:bg-stone-100"
                   >
-                    Bỏ qua
+                    {t("skip")}
                   </button>
                   <button
                     type="button"
@@ -937,7 +912,7 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
                     disabled={isPending}
                     className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-xs disabled:opacity-50 transition-all"
                   >
-                    {isPending ? "Đang lưu..." : "Lưu phiên & nhận thưởng 🪙"}
+                    {isPending ? t("saving") : t("save")}
                   </button>
                 </div>
               </div>
@@ -949,39 +924,39 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
             <div className="rounded-3xl bg-white border border-stone-200/80 p-4 shadow-xs">
               <div className="text-[11px] font-bold uppercase text-stone-400 flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5 text-amber-600" />
-                Hôm nay
+                {t("today")}
               </div>
               <div className="text-xl md:text-2xl font-black text-stone-800 mt-1">
-                {data.todayMinutes} phút
+                {t("minutes", { count: data.todayMinutes })}
               </div>
               <div className="text-[11px] font-semibold text-stone-500">
-                {data.todaySessions} phiên
+                {t("sessions", { count: data.todaySessions })}
               </div>
             </div>
 
             <div className="rounded-3xl bg-white border border-stone-200/80 p-4 shadow-xs">
               <div className="text-[11px] font-bold uppercase text-stone-400 flex items-center gap-1">
                 <Flame className="w-3.5 h-3.5 text-orange-500" />
-                Chuỗi thiền
+                {t("streakTitle")}
               </div>
               <div className="text-xl md:text-2xl font-black text-orange-600 mt-1">
-                {data.meditationStreak} ngày
+                {t("days", { count: data.meditationStreak })}
               </div>
               <div className="text-[11px] font-semibold text-stone-500">
-                Liên tiếp
+                {t("consecutive")}
               </div>
             </div>
 
             <div className="rounded-3xl bg-white border border-stone-200/80 p-4 shadow-xs">
               <div className="text-[11px] font-bold uppercase text-stone-400 flex items-center gap-1">
                 <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-                Tổng cộng
+                {t("total")}
               </div>
               <div className="text-xl md:text-2xl font-black text-emerald-700 mt-1">
-                {data.totalMinutesAllTime} phút
+                {t("minutes", { count: data.totalMinutesAllTime })}
               </div>
               <div className="text-[11px] font-semibold text-stone-500">
-                {data.totalSessionsAllTime} phiên
+                {t("sessions", { count: data.totalSessionsAllTime })}
               </div>
             </div>
           </section>
@@ -989,9 +964,9 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
           {/* 14-day Rhythm Strip */}
           <section className="rounded-3xl bg-white border border-stone-200/80 p-5 shadow-xs space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-black text-stone-800">Nhịp thiền 14 ngày gần nhất</h2>
+              <h2 className="text-sm font-black text-stone-800">{t("rhythmTitle")}</h2>
               <span className="text-[11px] font-bold text-stone-400">
-                Mỗi chấm = 1 ngày có ngồi thiền
+                {t("rhythmHint")}
               </span>
             </div>
             <div className="grid grid-cols-7 sm:grid-cols-14 gap-2">
@@ -1002,7 +977,11 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
                 return (
                   <div
                     key={day.date}
-                    title={`${day.date}: ${day.totalMinutes} phút (${day.sessionCount} phiên)`}
+                    title={t("dayTooltip", {
+                      date: day.date,
+                      minutes: day.totalMinutes,
+                      sessions: day.sessionCount,
+                    })}
                     className={`flex flex-col items-center justify-center py-2 rounded-2xl border text-xs font-black transition-all ${
                       done
                         ? "bg-emerald-100 border-emerald-300 text-emerald-900"
@@ -1021,10 +1000,10 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
 
           {/* Recent Sessions History */}
           <section className="rounded-3xl bg-white border border-stone-200/80 p-5 shadow-xs space-y-3">
-            <h2 className="text-sm font-black text-stone-800">Lịch sử gần đây</h2>
+            <h2 className="text-sm font-black text-stone-800">{t("historyTitle")}</h2>
             {sessions.length === 0 ? (
               <p className="text-xs font-semibold text-stone-400 py-4 text-center">
-                Chưa có phiên thiền nào. Hãy thử ngồi 3–5 phút đầu tiên nhé!
+                {t("historyEmpty")}
               </p>
             ) : (
               <div className="divide-y divide-stone-100">
@@ -1043,7 +1022,7 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
                           </span>
                           {moodMeta && (
                             <span className="px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 font-bold">
-                              {moodMeta.emoji} {moodMeta.label}
+                              {moodMeta.emoji} {t(`moods.${moodMeta.id}`)}
                             </span>
                           )}
                           {s.coinsAwarded > 0 && (
@@ -1062,7 +1041,7 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
                         type="button"
                         onClick={() => handleDeleteSession(s.id)}
                         className="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0"
-                        aria-label="Xóa phiên thiền"
+                        aria-label={t("deleteSession")}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -1072,8 +1051,6 @@ export function MeditationView({ data }: { data: MeditationPageData }) {
               </div>
             )}
           </section>
-        </div>
-      </div>
-    </main>
+    </Page>
   );
 }

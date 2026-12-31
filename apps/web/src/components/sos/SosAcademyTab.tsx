@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   ArrowLeft,
   Award,
@@ -10,6 +11,7 @@ import {
   GraduationCap,
   Trophy,
 } from "lucide-react";
+import { useSosText } from "@/components/sos/useSosText";
 import {
   SOS_COURSES,
   SOS_RANKS,
@@ -37,6 +39,8 @@ export function SosAcademyTab({
   onCompleteCourse: (courseId: string) => void;
   onOpenMeditation: () => void;
 }) {
+  const t = useTranslations("Sos");
+  const text = useSosText();
   const [subView, setSubView] = useState<SubView>("main");
   const [activeCourse, setActiveCourse] = useState<SosCourse | null>(null);
 
@@ -54,10 +58,10 @@ export function SosAcademyTab({
             className="inline-flex items-center gap-1.5 rounded-xl bg-white/85 border border-theme-border px-3 py-1.5 text-xs font-extrabold text-theme-text hover:bg-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Quay lại Học viện
+            {t("academy.back")}
           </button>
           <span className="text-xs font-black text-amber-700">
-            Cấp {rankInfo.current.level}/12
+            {t("academy.levelOf", { level: rankInfo.current.level })}
           </span>
         </div>
 
@@ -70,15 +74,15 @@ export function SosAcademyTab({
               </div>
               <div>
                 <div className="text-[10px] font-black uppercase tracking-wider text-amber-700">
-                  Danh hiệu hiện tại
+                  {t("academy.currentTitle")}
                 </div>
                 <h2 className="text-lg font-black text-theme-text">
-                  {rankInfo.current.title}
+                  {t(`ranks.${rankInfo.current.level}`)}
                 </h2>
               </div>
             </div>
             <span className="text-sm font-black text-amber-700">
-              {sosProfile.xp.toLocaleString("vi-VN")} XP
+              {text.number(sosProfile.xp)} XP
             </span>
           </div>
 
@@ -89,17 +93,20 @@ export function SosAcademyTab({
             />
           </div>
 
-          <p className="text-xs font-semibold text-theme-text/60">
+          <p className="text-xs font-semibold text-theme-text/65">
             {rankInfo.next
-              ? `Còn ${rankInfo.xpToNext.toLocaleString("vi-VN")} XP nữa để lên chức ${rankInfo.next.title}.`
-              : "Bạn đã đạt cảnh giới tối thượng!"}
+              ? t("academy.toNext", {
+                  xp: text.number(rankInfo.xpToNext),
+                  rank: t(`ranks.${rankInfo.next.level}`),
+                })
+              : t("academy.maxed")}
           </p>
         </section>
 
         {/* 12-level list */}
         <section className="rounded-3xl bg-white/85 border border-theme-border p-5 shadow-sm space-y-2.5">
           <h3 className="text-sm font-black text-theme-text">
-            Hệ thống cấp bậc Lọ Vương (12 cấp)
+            {t("academy.ranksTitle")}
           </h3>
           <div className="space-y-2">
             {SOS_RANKS.map((rank) => {
@@ -117,7 +124,10 @@ export function SosAcademyTab({
                   }`}
                 >
                   <div className="text-xs font-black text-theme-text">
-                    Cấp {rank.level}: {rank.title}
+                    {t("academy.rankRow", {
+                      level: rank.level,
+                      rank: t(`ranks.${rank.level}`),
+                    })}
                   </div>
                   <span
                     className={`text-xs font-extrabold shrink-0 ${
@@ -125,15 +135,16 @@ export function SosAcademyTab({
                         ? "text-amber-700"
                         : isPassed
                         ? "text-emerald-700"
-                        : "text-theme-text/50"
+                        : "text-theme-text/65"
                     }`}
                   >
                     {isCurrent
-                      ? "Hiện tại"
+                      ? t("academy.current")
                       : isPassed
-                      ? "Đã qua"
-                      : rank.badge ??
-                        `${rank.minXp.toLocaleString("vi-VN")} XP`}
+                      ? t("academy.passed")
+                      : rank.legendary
+                      ? t("academy.legend")
+                      : `${text.number(rank.minXp)} XP`}
                   </span>
                 </div>
               );
@@ -155,16 +166,19 @@ export function SosAcademyTab({
             className="inline-flex items-center gap-1.5 rounded-xl bg-white/85 border border-theme-border px-3 py-1.5 text-xs font-extrabold text-theme-text hover:bg-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Quay lại Học viện
+            {t("academy.back")}
           </button>
           <span className="text-xs font-black text-theme-accent">
-            {stats.unlockedBadgeCount}/{stats.badges.length} huy hiệu
+            {t("academy.badgeCount", {
+                  unlocked: stats.unlockedBadgeCount,
+                  total: stats.badges.length,
+                })}
           </span>
         </div>
 
         <section className="rounded-3xl bg-white/85 border border-theme-border p-5 shadow-sm space-y-3">
           <h3 className="text-base font-black text-theme-text">
-            Bộ sưu tập thành tựu
+            {t("academy.badgesTitle")}
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {stats.badges.map((b) => (
@@ -179,10 +193,10 @@ export function SosAcademyTab({
                 <span className="text-2xl leading-none">{b.emoji}</span>
                 <div>
                   <div className="text-xs font-black text-theme-text">
-                    {b.title}
+                    {t(`badges.${b.id}.title`)}
                   </div>
-                  <div className="text-[11px] font-semibold text-theme-text/60 mt-0.5">
-                    {b.description}
+                  <div className="text-[11px] font-semibold text-theme-text/65 mt-0.5">
+                    {t(`badges.${b.id}.description`)}
                   </div>
                 </div>
               </div>
@@ -206,25 +220,26 @@ export function SosAcademyTab({
           className="inline-flex items-center gap-1.5 rounded-xl bg-white/85 border border-theme-border px-3 py-1.5 text-xs font-extrabold text-theme-text hover:bg-white"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Quay lại Học viện
+          {t("academy.back")}
         </button>
 
         <section className="rounded-3xl bg-white/85 border border-theme-border p-6 shadow-sm space-y-4">
           <div>
             <span className="text-[10px] font-black uppercase tracking-wider text-theme-accent">
-              {activeCourse.code} • {activeCourse.durationLabel} • +
+              {t(`courses.${activeCourse.id}.code`)} •{" "}
+              {t(`courses.${activeCourse.id}.duration`)} • +
               {activeCourse.xp} XP
             </span>
             <h2 className="text-xl font-black text-theme-text mt-1">
-              {activeCourse.title}
+              {t(`courses.${activeCourse.id}.title`)}
             </h2>
-            <p className="text-xs font-semibold text-theme-text/60 mt-1">
-              {activeCourse.description}
+            <p className="text-xs font-semibold text-theme-text/65 mt-1">
+              {t(`courses.${activeCourse.id}.description`)}
             </p>
           </div>
 
           <div className="space-y-2.5">
-            {activeCourse.steps.map((step, idx) => (
+            {Array.from({ length: activeCourse.stepCount }, (_, idx) => (
               <div
                 key={idx}
                 className="flex items-start gap-3 rounded-2xl bg-theme-bg/60 border border-theme-border p-3.5"
@@ -233,7 +248,7 @@ export function SosAcademyTab({
                   {idx + 1}
                 </span>
                 <p className="text-xs font-bold text-theme-text/85 leading-relaxed">
-                  {step}
+                  {t(`courses.${activeCourse.id}.step${idx + 1}`)}
                 </p>
               </div>
             ))}
@@ -247,7 +262,7 @@ export function SosAcademyTab({
                 className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-theme-accent py-3 text-xs font-black text-white shadow-sm hover:opacity-95"
               >
                 <Flower2 className="h-4 w-4" />
-                Mở phòng Thiền định
+                {t("academy.openMeditation")}
               </button>
             )}
             <button
@@ -261,7 +276,7 @@ export function SosAcademyTab({
               className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-600 py-3 text-xs font-black text-white shadow-sm hover:bg-emerald-700 disabled:opacity-60"
             >
               <CheckCircle2 className="h-4 w-4" />
-              Hoàn thành (+{activeCourse.xp} XP)
+              {t("academy.complete", { xp: activeCourse.xp })}
             </button>
           </div>
         </section>
@@ -276,18 +291,18 @@ export function SosAcademyTab({
       <div className="rounded-3xl bg-white/85 border border-theme-border p-5 shadow-sm flex items-start justify-between gap-3">
         <div>
           <span className="text-[10px] font-black uppercase tracking-wider text-amber-700">
-            ĐÀO TẠO NHÂN PHẨM
+            {t("academy.eyebrow")}
           </span>
           <h2 className="text-lg md:text-xl font-black text-theme-text mt-0.5 flex items-center gap-2">
             <GraduationCap className="h-5 w-5 text-theme-accent" />
-            HỌC VIỆN CAI LỌ
+            {t("academy.title")}
           </h2>
-          <p className="text-xs font-semibold text-theme-text/55">
-            Nơi rèn luyện kỷ luật và tích lũy XP thăng cấp Lọ Vương.
+          <p className="text-xs font-semibold text-theme-text/65">
+            {t("academy.subtitle")}
           </p>
         </div>
         <span className="rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-xs font-black text-amber-800 shrink-0">
-          {sosProfile.xp.toLocaleString("vi-VN")} XP
+          {text.number(sosProfile.xp)} XP
         </span>
       </div>
 
@@ -301,13 +316,16 @@ export function SosAcademyTab({
           <div className="flex items-center gap-2.5 min-w-0">
             <Award className="h-5 w-5 text-amber-600 shrink-0" />
             <div className="min-w-0">
-              <div className="text-xs font-black text-theme-text">Cấp bậc</div>
-              <div className="text-[11px] font-bold text-theme-text/55 truncate">
-                Cấp {rankInfo.current.level}/12 • {rankInfo.current.title}
+              <div className="text-xs font-black text-theme-text">{t("academy.ranks")}</div>
+              <div className="text-[11px] font-bold text-theme-text/65 truncate">
+                {t("academy.rankSummary", {
+                  level: rankInfo.current.level,
+                  rank: t(`ranks.${rankInfo.current.level}`),
+                })}
               </div>
             </div>
           </div>
-          <ChevronRight className="h-4 w-4 text-theme-text/40 shrink-0" />
+          <ChevronRight className="h-4 w-4 text-theme-text/65 shrink-0" />
         </button>
 
         <button
@@ -318,13 +336,16 @@ export function SosAcademyTab({
           <div className="flex items-center gap-2.5 min-w-0">
             <Trophy className="h-5 w-5 text-theme-accent shrink-0" />
             <div className="min-w-0">
-              <div className="text-xs font-black text-theme-text">Thành tựu</div>
-              <div className="text-[11px] font-bold text-theme-text/55">
-                {stats.unlockedBadgeCount}/{stats.badges.length} huy hiệu
+              <div className="text-xs font-black text-theme-text">{t("academy.badges")}</div>
+              <div className="text-[11px] font-bold text-theme-text/65">
+                {t("academy.badgeCount", {
+                  unlocked: stats.unlockedBadgeCount,
+                  total: stats.badges.length,
+                })}
               </div>
             </div>
           </div>
-          <ChevronRight className="h-4 w-4 text-theme-text/40 shrink-0" />
+          <ChevronRight className="h-4 w-4 text-theme-text/65 shrink-0" />
         </button>
       </div>
 
@@ -346,11 +367,12 @@ export function SosAcademyTab({
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <h3 className="text-sm font-black text-theme-text">
-                    {course.code} – {course.title}
+                    {t(`courses.${course.id}.code`)} –{" "}
+                    {t(`courses.${course.id}.title`)}
                   </h3>
-                  <div className="text-[11px] font-bold text-theme-text/50 mt-0.5">
-                    {course.durationLabel} • {course.difficulty} • +{course.xp}{" "}
-                    XP
+                  <div className="text-[11px] font-bold text-theme-text/65 mt-0.5">
+                    {t(`courses.${course.id}.duration`)} •{" "}
+                    {t(`courses.${course.id}.difficulty`)} • +{course.xp} XP
                   </div>
                 </div>
                 <span
@@ -360,12 +382,12 @@ export function SosAcademyTab({
                       : badgeClass
                   }`}
                 >
-                  {isDone ? "Đã học" : course.badge}
+                  {isDone ? t("academy.learned") : t(`courses.${course.id}.badge`)}
                 </span>
               </div>
 
               <p className="text-xs font-semibold text-theme-text/65 leading-relaxed">
-                {course.description}
+                {t(`courses.${course.id}.description`)}
               </p>
 
               <div className="flex items-center justify-end gap-2">
@@ -376,7 +398,7 @@ export function SosAcademyTab({
                     className="inline-flex items-center gap-1.5 rounded-xl bg-theme-accent px-4 py-2 text-xs font-black text-white shadow-xs hover:opacity-95"
                   >
                     <Flower2 className="h-3.5 w-3.5" />
-                    {course.actionLabel}
+                    {t(`courses.${course.id}.action`)}
                   </button>
                 )}
                 <button
@@ -391,7 +413,9 @@ export function SosAcademyTab({
                       : "bg-theme-accent text-white shadow-xs hover:opacity-95"
                   }`}
                 >
-                  {course.redirectToMeditation ? "Xem giáo án" : course.actionLabel}
+                  {course.redirectToMeditation
+                    ? t("academy.viewLesson")
+                    : t(`courses.${course.id}.action`)}
                 </button>
               </div>
             </section>

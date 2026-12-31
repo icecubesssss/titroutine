@@ -1,23 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { CalendarCheck2, Leaf, RotateCcw } from "lucide-react";
+import { useSosText } from "@/components/sos/useSosText";
 import type { SosBackfillEntry } from "@/lib/sos";
 
-const WEEKDAYS = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 const DEFAULT_HOUR = 23;
 
 type Draft = { status: "clean" | "relapse"; hour: number };
-
-function dayLabel(date: string, today: string): string {
-  const diff = Math.round(
-    (Date.parse(`${today}T00:00:00Z`) - Date.parse(`${date}T00:00:00Z`)) / 86_400_000
-  );
-  const [, month, day] = date.split("-");
-  const weekday = WEEKDAYS[new Date(`${date}T00:00:00Z`).getUTCDay()];
-  const relative = ["Hôm nay", "Hôm qua", "Hôm kia"][diff];
-  return `${relative ?? weekday}, ${day}/${month}`;
-}
 
 /** Declare every day that has no record yet, several at a time. */
 export function SosBackfillPanel({
@@ -31,13 +22,27 @@ export function SosBackfillPanel({
   isPending: boolean;
   onSave: (entries: SosBackfillEntry[]) => void;
 }) {
+  const t = useTranslations("Sos");
+  const text = useSosText();
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+
+  const dayLabel = (date: string): string => {
+    const diff = Math.round(
+      (Date.parse(`${today}T00:00:00Z`) - Date.parse(`${date}T00:00:00Z`)) / 86_400_000
+    );
+    const relative = ["today", "yesterday", "twoDaysAgo"][diff];
+    const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
+    return t("backfill.dayLabel", {
+      day: relative ? t(`backfill.${relative}`) : t(`weekdays.${weekday}`),
+      date: text.shortDate(date),
+    });
+  };
 
   if (days.length === 0) {
     return (
       <div className="flex items-center gap-2 rounded-3xl border border-emerald-200 bg-emerald-50 px-5 py-3.5 text-xs font-bold text-emerald-800">
         <CalendarCheck2 className="h-4 w-4 shrink-0" />
-        Mọi ngày đều đã được khai báo. Dữ liệu gọn gàng!
+        {t("backfill.allDone")}
       </div>
     );
   }
@@ -71,9 +76,9 @@ export function SosBackfillPanel({
   return (
     <section className="rounded-3xl border border-amber-200 bg-amber-50/80 p-5 shadow-sm space-y-3">
       <div>
-        <h3 className="text-sm font-black text-amber-950">Khai báo bù</h3>
+        <h3 className="text-sm font-black text-amber-950">{t("backfill.title")}</h3>
         <p className="mt-0.5 text-xs font-semibold text-amber-900/70">
-          Những ngày này chưa có dữ liệu. Lỡ thì ghi là lỡ, số liệu đúng mới giúp được bạn.
+          {t("backfill.hint")}
         </p>
       </div>
 
@@ -86,13 +91,13 @@ export function SosBackfillPanel({
               className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-200/70 bg-white px-3.5 py-2.5"
             >
               <span className="text-xs font-extrabold text-theme-text">
-                {dayLabel(date, today)}
+                {dayLabel(date)}
               </span>
               <div className="flex flex-wrap items-center gap-1.5">
                 {draft?.status === "relapse" && (
                   <select
                     value={draft.hour}
-                    aria-label={`Khoảng mấy giờ, ${dayLabel(date, today)}`}
+                    aria-label={t("backfill.hourAria", { day: dayLabel(date) })}
                     onChange={(e) =>
                       setDrafts((prev) => ({
                         ...prev,
@@ -107,7 +112,7 @@ export function SosBackfillPanel({
                         value={h}
                         disabled={date === today && h > new Date().getHours()}
                       >
-                        Khoảng {String(h).padStart(2, "0")}h
+                        {t("backfill.hour", { hour: String(h).padStart(2, "0") })}
                       </option>
                     ))}
                   </select>
@@ -123,7 +128,7 @@ export function SosBackfillPanel({
                   }`}
                 >
                   <Leaf className="h-3.5 w-3.5" />
-                  Sạch
+                  {t("backfill.clean")}
                 </button>
                 <button
                   type="button"
@@ -136,7 +141,7 @@ export function SosBackfillPanel({
                   }`}
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
-                  Lỡ rồi
+                  {t("backfill.slipped")}
                 </button>
               </div>
             </li>
@@ -151,7 +156,7 @@ export function SosBackfillPanel({
           onClick={save}
           className="flex-1 rounded-2xl bg-theme-accent py-2.5 text-xs font-black text-white shadow-sm transition hover:opacity-95 disabled:opacity-50"
         >
-          {isPending ? "Đang lưu…" : `Lưu ${chosen.length} ngày`}
+          {isPending ? t("backfill.saving") : t("backfill.save", { count: chosen.length })}
         </button>
         {chosen.length > 0 && unchosenPast.length > 0 && (
           <button
@@ -167,7 +172,7 @@ export function SosBackfillPanel({
             }
             className="rounded-2xl border border-amber-300 bg-white px-4 py-2.5 text-xs font-extrabold text-amber-900 transition hover:bg-amber-50"
           >
-            {unchosenPast.length} ngày cũ còn lại đều sạch
+            {t("backfill.restClean", { count: unchosenPast.length })}
           </button>
         )}
       </div>

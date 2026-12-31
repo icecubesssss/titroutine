@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Bell } from "lucide-react";
 import {
   DEFAULT_REMINDER_PREFS,
@@ -10,6 +11,7 @@ import {
 } from "@/components/sos/reminderPrefs";
 
 export function SosReminderSettings() {
+  const t = useTranslations("Sos.reminder");
   const [prefs, setPrefs] = useState<SosReminderPrefs>(DEFAULT_REMINDER_PREFS);
   const [hint, setHint] = useState<string | null>(null);
 
@@ -25,11 +27,11 @@ export function SosReminderSettings() {
     setHint(null);
     if (prefs.push) return update({ push: false });
     if (!("Notification" in window)) {
-      setHint("Trình duyệt này không hỗ trợ thông báo hệ thống.");
+      setHint(t("unsupported"));
       return;
     }
     if ((await Notification.requestPermission()) !== "granted") {
-      setHint("Thông báo đang bị chặn. Hãy cho phép trong cài đặt trang của trình duyệt.");
+      setHint(t("blocked"));
       return;
     }
     update({ push: true });
@@ -40,10 +42,10 @@ export function SosReminderSettings() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="flex items-center gap-2 text-sm font-black text-theme-text">
           <Bell className="h-4 w-4 text-theme-accent" />
-          Nhắc khai báo
+          {t("title")}
         </h3>
         <label className="flex items-center gap-2 text-xs font-bold text-theme-text/70">
-          Mỗi ngày từ
+          {t("from")}
           <select
             value={prefs.hour}
             disabled={!prefs.enabled}
@@ -67,7 +69,7 @@ export function SosReminderSettings() {
             onChange={(e) => update({ enabled: e.target.checked })}
             className="h-4 w-4 accent-[var(--theme-accent)]"
           />
-          Nhắc trong app
+          {t("inApp")}
         </label>
         <label className="flex cursor-pointer items-center gap-2">
           <input
@@ -77,13 +79,12 @@ export function SosReminderSettings() {
             onChange={togglePush}
             className="h-4 w-4 accent-[var(--theme-accent)]"
           />
-          Thông báo hệ thống
+          {t("system")}
         </label>
       </div>
 
-      <p className="text-[11px] font-semibold text-theme-text/50">
-        {hint ??
-          "Thông báo hiện khi Titroutine đang mở trong một tab, và không nhắc tới Lọ SOS để giữ kín đáo."}
+      <p className="text-[11px] font-semibold text-theme-text/65">
+        {hint ?? t("hint")}
       </p>
     </section>
   );

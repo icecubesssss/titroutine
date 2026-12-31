@@ -134,8 +134,8 @@ export function HabitMonthView({
     clean: "bg-emerald-100 text-emerald-700 border-emerald-200",
     failed: "bg-red-500 text-white border-transparent",
     violated: "bg-red-500 text-white border-transparent",
-    missed: "bg-black/[0.08] text-theme-text/50 border-transparent",
-    open: "bg-black/[0.03] text-theme-text/50 border-black/[0.06]",
+    missed: "bg-black/[0.08] text-theme-text/65 border-transparent",
+    open: "bg-black/[0.03] text-theme-text/65 border-black/[0.06]",
     off: "bg-transparent text-theme-text/20 border-transparent",
     future: "bg-transparent text-theme-text/20 border-dashed border-black/[0.06]",
   };
@@ -156,7 +156,7 @@ export function HabitMonthView({
           type="button"
           onClick={() => setViewMonth((m) => subMonths(m, 1))}
           aria-label={t("prevMonth")}
-          className="w-8 h-8 rounded-full hover:bg-theme-accent-light flex items-center justify-center text-theme-text/60 transition-colors"
+          className="w-8 h-8 rounded-full hover:bg-theme-accent-light flex items-center justify-center text-theme-text/65 transition-colors"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
@@ -166,7 +166,7 @@ export function HabitMonthView({
           onClick={() => setViewMonth((m) => addMonths(m, 1))}
           disabled={isCurrentMonth}
           aria-label={t("nextMonth")}
-          className="w-8 h-8 rounded-full hover:bg-theme-accent-light flex items-center justify-center text-theme-text/60 transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+          className="w-8 h-8 rounded-full hover:bg-theme-accent-light flex items-center justify-center text-theme-text/65 transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent"
         >
           <ChevronRight className="w-4 h-4" />
         </button>
@@ -174,7 +174,7 @@ export function HabitMonthView({
 
       <div className="grid grid-cols-7 gap-1 mb-1">
         {weekdayLabels.map((label, i) => (
-          <div key={i} className="text-center text-[9px] font-black text-theme-text/35 uppercase">
+          <div key={i} className="text-center text-[9px] font-black text-theme-text/65 uppercase">
             {label}
           </div>
         ))}
@@ -209,10 +209,10 @@ export function HabitMonthView({
         <p className="mt-2 text-center text-[11px] font-bold text-red-400">{t("monthLoadError")}</p>
       ) : (
         <>
-          <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px] font-bold text-theme-text/50">
+          <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px] font-bold text-theme-text/65">
             <span>{t(isNegative ? "monthSummaryNegative" : "monthSummary", { good, total: counted, rate })}</span>
             {habit.streak !== undefined && habit.streak > 0 ? (
-              <span className="text-orange-600" title="Tính từ ngày mất chuỗi gần nhất hoặc ngày bắt đầu đến nay">
+              <span className="text-orange-600" title={t("currentHabitStreakHint")}>
                 🔥 {t("currentHabitStreak", { count: habit.streak })}
               </span>
             ) : longestRun > 0 ? (
@@ -221,7 +221,7 @@ export function HabitMonthView({
               </span>
             ) : null}
           </div>
-          <p className="mt-1.5 text-center text-xs font-medium text-theme-text/60">{t("markHint")}</p>
+          <p className="mt-1.5 text-center text-xs font-medium text-theme-text/65">{t("markHint")}</p>
         </>
       )}
     </div>

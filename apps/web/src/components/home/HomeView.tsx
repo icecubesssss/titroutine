@@ -17,6 +17,7 @@ import type { ActiveOverlay } from "@/components/home/overlayTypes";
 import { useAutoHideToolbars } from "@/components/home/hooks/useAutoHideToolbars";
 import { useCaptureTimezone } from "@/components/home/hooks/useCaptureTimezone";
 import { useHabitMarks, type MarkChange } from "@/components/home/hooks/useHabitMarks";
+import { useIsPhone } from "@/hooks/useIsPhone";
 import { useSound } from "@/hooks/useSound";
 import {
   claimDailyCheckinAction,
@@ -30,7 +31,7 @@ import {
   updateUserPreferencesAction,
   updateTaskStatusAction,
 } from "@/app/[locale]/actions";
-import type { DashboardData, HabitWithLog, UserPreferences } from "@/lib/types";
+import type { DashboardData, HabitWithLog, Task, UserPreferences } from "@/lib/types";
 import { CharacterCompanion } from "@/components/pet/CharacterCompanion";
 import { wearShopKey, wornFrom, type Worn } from "@/lib/wardrobe";
 import { hasSheet } from "@/lib/characters";
@@ -46,6 +47,7 @@ import { RoomBadge } from "@/components/home/RoomBadge";
 import { FeedbackChat } from "@/components/feedback/FeedbackChat";
 import { WhatsNewModal } from "@/components/home/WhatsNewModal";
 import { FloatingPomodoro } from "@/components/focus/FloatingPomodoro";
+import { dismissFocus, readFocusSession, wasFocusDismissed } from "@/lib/focus_session";
 import type { PomodoroThemeId } from "@/lib/pomodoroThemes";
 import { WHATS_NEW_VERSION } from "@/lib/announcements";
 import { TodayCard } from "@/components/home/TodayCard";
@@ -98,6 +100,23 @@ export function HomeView({
   const [badges, setBadges] = useState(data.badges);
   const [isPomodoroOpen, setIsPomodoroOpen] = useState(false);
   const [pomodoroTaskId, setPomodoroTaskId] = useState<string | null>(null);
+  // Opened by itself on arrival: no music until the user presses something.
+  const [pomodoroOpens, setPomodoroOpens] = useState(0);
+  const [isPomodoroQuiet, setIsPomodoroQuiet] = useState(false);
+  // A task just started, until the refreshed data lists it as in progress.
+  const [startingTask, setStartingTask] = useState<Task | null>(null);
+  const openPomodoro = (task?: Task) => {
+    if (task) {
+      setPomodoroTaskId(task.id);
+      setStartingTask(task);
+    }
+    setIsPomodoroQuiet(false);
+    setPomodoroOpens((n) => n + 1);
+    setIsPomodoroOpen(true);
+  };
+  const inProgressTasks = data.tasks.filter((t) => t.status === "in_progress");
+  const focusTasks =
+    startingTask && !inProgressTasks.some((t) => t.id === startingTask.id) ? [startingTask, ...inProgressTasks] : inProgressTasks;
   const [pomodoroThemeOverride, setPomodoroThemeOverride] = useState<PomodoroThemeId | null>(null);
 
   useEffect(() => {
@@ -109,6 +128,7 @@ export function HomeView({
     setWorn(wornFrom(data.inventory.equippedItems));
     setVacationMode(data.profile.vacationMode ?? false);
     setBadges(data.badges);
+    setStartingTask(null);
   }, [data]);
   const initialPreferences: UserPreferences = data.profile.preferences || {
     activeTab: "habits",
@@ -514,7 +534,23 @@ export function HomeView({
     !showWhatsNew &&
     data.profile.lastCheckinDate === data.today &&
     !isMenuOpen &&
+    !isPomodoroOpen &&
     activeOverlay === null;
+
+  // Phones only: on arrival, go straight back to the focus screen when a timer is still going or a
+  // task is in progress. Not when a link asked for something else, nor again after ✕.
+  const isPhone = useIsPhone();
+  const mayOpenFocus = useRef(!initialOpen && !initialTab);
+  useEffect(() => {
+    if (!isPhone || !canAutoGuide || !mayOpenFocus.current) return;
+    mayOpenFocus.current = false;
+    const session = readFocusSession();
+    if (!session && (inProgressTasks.length === 0 || wasFocusDismissed())) return;
+    setPomodoroTaskId(session?.taskId ?? null);
+    setIsPomodoroQuiet(true);
+    setIsPomodoroOpen(true);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when nothing else is showing
+  }, [canAutoGuide, isPhone]);
 
   // Capture the user's real timezone once so streaks roll over on their local day.
   useCaptureTimezone(data.profile.timezone, () => router.refresh());
@@ -670,9 +706,9 @@ export function HomeView({
   const handleMore = (item: MoreItem) => {
     if (item === "shop") setIsShopOpen(true);
     else if (item === "neighbor") setIsNeighborVisitOpen(true);
-    else if (item === "settings") setIsSettingsOpen(true);
+    else if (item === "settings" || item === "notifications") setIsSettingsOpen(true);
     else if (item === "guides") setOpenGuide("center");
-    else if (item === "focusMusic") setIsPomodoroOpen(true);
+    else if (item === "focusMusic") openPomodoro();
     else router.push(`/${locale}/${item}`);
   };
 
@@ -708,6 +744,7 @@ export function HomeView({
       `}</style>
       {/* Desktop Sidebar (Notion-style) */}
       <DesktopSidebar
+        nav={preferences.nav}
         activeTab={activeTab}
         onHome={() => { playSwoosh(); selectTab("habits"); }}
         onTasks={() => { playSwoosh(); selectTab("tasks"); }}
@@ -1018,10 +1055,7 @@ export function HomeView({
           preferences={preferences}
           onUpdatePreferences={handlePreferencesUpdate}
           onSelectTab={selectTab}
-          onOpenPomodoro={(task) => {
-            setPomodoroTaskId(task.id);
-            setIsPomodoroOpen(true);
-          }}
+          onOpenPomodoro={openPomodoro}
         />
       </div>
       </div> {/* Close Main Workspace split panel */}
@@ -1047,7 +1081,7 @@ export function HomeView({
           panel is open (no point floating over the empty room). Desktop: always,
           same as before. */}
       {activeTab === "habits" && (
-        <div className={`${isMobilePanelOpen ? "block" : "hidden"} md:block absolute bottom-24 md:bottom-6 right-6 z-30 transition-all duration-300 ${
+        <div className={`${isMobilePanelOpen ? "block" : "hidden"} md:block absolute bottom-[calc(6rem+env(safe-area-inset-bottom))] md:bottom-[calc(1.5rem+env(safe-area-inset-bottom))] right-6 z-30 transition-all duration-300 ${
           showToolbars ? "translate-y-0 scale-100 opacity-100" : "translate-y-16 scale-0 opacity-0 pointer-events-none"
         }`}>
           <DuoButton
@@ -1219,6 +1253,7 @@ export function HomeView({
           companionName={data.profile.characterName}
           affection={data.profile.affection}
           hasShopNews={hasUnpurchasedBadge}
+          nav={preferences.nav}
           onSelect={handleMore}
           onClose={() => setIsMenuOpen(false)}
         />
@@ -1248,21 +1283,23 @@ export function HomeView({
           type="button"
           onClick={() => {
             playSwoosh();
-            setIsPomodoroOpen(true);
+            openPomodoro();
           }}
-          className="fixed z-40 bottom-6 left-24 hidden md:flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#fdfaf6]/95 hover:bg-white border-2 border-[#ebdcc5] text-[#5c4033] text-xs font-black shadow-lg active:scale-95 transition-all"
+          className="fixed z-40 bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-24 hidden md:flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#fdfaf6]/95 hover:bg-white border-2 border-[#ebdcc5] text-[#5c4033] text-xs font-black shadow-lg active:scale-95 transition-all"
           title={tHome("focusMusic")}
         >
           <span>🍅</span>
           <span>{tHome("focusMusic")}</span>
-          {(data.tasks || []).some((t) => t.status === "in_progress") && (
+          {inProgressTasks.length > 0 && (
             <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
           )}
         </button>
       )}
       <FloatingPomodoro
         isOpen={isPomodoroOpen}
-        inProgressTasks={(data.tasks || []).filter((t) => t.status === "in_progress")}
+        openCount={pomodoroOpens}
+        isQuiet={isPomodoroQuiet}
+        inProgressTasks={focusTasks}
         activeTaskId={pomodoroTaskId}
         unlockedItems={unlockedItems}
         externalThemeId={pomodoroThemeOverride}
@@ -1272,7 +1309,10 @@ export function HomeView({
           router.refresh();
         }}
         onOpenShop={() => setIsShopOpen(true)}
-        onClose={() => setIsPomodoroOpen(false)}
+        onClose={() => {
+          dismissFocus();
+          setIsPomodoroOpen(false);
+        }}
       />
 
       {/* Feedback chat with the developer (admins see every thread here). */}

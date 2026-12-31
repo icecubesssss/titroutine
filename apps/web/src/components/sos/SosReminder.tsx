@@ -107,7 +107,7 @@ export function SosReminder() {
   return (
     <div
       role="status"
-      className="fixed left-1/2 top-3 z-[60] flex w-[calc(100vw-1.5rem)] max-w-md -translate-x-1/2 items-center gap-3 rounded-2xl border border-amber-200 bg-white/95 px-4 py-3 text-theme-text shadow-lg backdrop-blur-md"
+      className="fixed left-1/2 top-[calc(0.75rem+env(safe-area-inset-top))] z-[60] flex w-[calc(100vw-1.5rem)] max-w-md -translate-x-1/2 items-center gap-3 rounded-2xl border border-amber-200 bg-white/95 px-4 py-3 text-theme-text shadow-lg backdrop-blur-md"
     >
       <Bell className="h-5 w-5 shrink-0 text-amber-600" />
       <div className="min-w-0 flex-1">
@@ -131,7 +131,7 @@ export function SosReminder() {
           write(SNOOZE_KEY, due.slot);
           setDue(null);
         }}
-        className="shrink-0 rounded-lg p-1 text-theme-text/45 hover:text-theme-text"
+        className="shrink-0 rounded-lg p-1 text-theme-text/65 hover:text-theme-text"
       >
         <X className="h-4 w-4" />
       </button>

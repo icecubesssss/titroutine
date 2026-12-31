@@ -9,7 +9,7 @@ export default function Loading() {
   return (
     <main className="flex h-dvh flex-col items-center justify-center gap-4 bg-earth-bg text-earth-text">
       <span className="text-6xl animate-bounce select-none" aria-hidden="true">🐰</span>
-      <p className="text-sm font-bold text-theme-text/60" role="status">{t("loading")}</p>
+      <p className="text-sm font-bold text-theme-text/65" role="status">{t("loading")}</p>
     </main>
   );
 }

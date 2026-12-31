@@ -6,35 +6,26 @@ export type BellSoundId = "singing_bowl" | "temple_bell" | "soft_gong" | "none";
 
 export interface BellSoundMeta {
   id: BellSoundId;
-  label: string;
   emoji: string;
-  description: string;
 }
 
+/** Names are in messages: `Meditation.bells.<id>`. */
 export const BELL_SOUNDS: BellSoundMeta[] = [
   {
     id: "singing_bowl",
-    label: "Chuông xoay",
     emoji: "🔔",
-    description: "Âm ngân ấm của chuông xoay Tây Tạng",
   },
   {
     id: "temple_bell",
-    label: "Chuông chùa",
     emoji: "🛎️",
-    description: "Tiếng chuông trong, vang nhẹ thanh tịnh",
   },
   {
     id: "soft_gong",
-    label: "Chiêng trầm",
     emoji: "🪘",
-    description: "Âm trầm sâu, thư giãn cơ thể",
   },
   {
     id: "none",
-    label: "Im lặng",
     emoji: "🤫",
-    description: "Không phát chuông",
   },
 ];
 

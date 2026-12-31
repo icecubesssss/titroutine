@@ -39,7 +39,7 @@
     "home": "首页",
     "tasks": "工作任务",
     "meditation": "冥想",
-    "sos": "Lọ SOS",
+    "sos": "SOS",
     "chibi": "Q版工坊",
     "health": "体重与BMI",
     "profile": "个人档案",
@@ -120,7 +120,28 @@
     "toastSlipped": "已记为破戒：{title}",
     "decrement": "减去 1 次",
     "markHint": "点方框：一次 ✓，两次 ✗，三次清除。",
-    "goals": "年度目标"
+    "goals": "年度目标",
+    "neighborSidebar": "邻居 🏡",
+    "currentHabitStreakHint": "从上次中断或开始那天算起",
+    "tasksPending": "{count} 项待办",
+    "tasksOverdue": "{count} 项已逾期",
+    "tasksDueToday": "{count} 项今天到期",
+    "tasksAllDone": "任务全部完成",
+    "taskDone": "已完成",
+    "openTasks": "查看任务",
+    "noTasksDue": "这一天没有到期的任务。",
+    "journalThatDay": "当天日记",
+    "moodOfDay": "心情：{mood}",
+    "yearOverviewTitle": "全年进度总览",
+    "yearOverviewBody": "查看这一年的习惯图表、最长连续纪录、每月完成情况和心情记录。",
+    "yearOverviewOpen": "查看详细统计",
+    "backToWeek": "返回周视图",
+    "openWeek": "查看本周",
+    "backToThisMonth": "回到本月",
+    "selectedDay": "所选日期",
+    "me": "我",
+    "aFriend": "一位朋友",
+    "notifications": "通知"
   },
   "HabitModal": {
     "newTitle": "新习惯",
@@ -310,7 +331,9 @@
     "taskCalendar": "周日历",
     "taskMonth": "月日历",
     "guides": "使用指南",
-    "guidesSub": "了解每个功能的用法"
+    "guidesSub": "了解每个功能的用法",
+    "navSection": "显示的功能",
+    "navHint": "选择在左侧栏（电脑）和“更多”（手机）中显示的功能。隐藏不会删除数据。"
   },
   "Rooms": {
     "neighbors": "邻居"
@@ -400,7 +423,7 @@
       },
       "simplePhone": {
         "title": "手机上更简洁",
-        "body": "底部只有 4 个按钮，其他功能都在“更多”里。点圆圈就能完成习惯或任务。"
+        "body": "底部只有 4 个按钮，其他功能都在“更多”里。点方框就能完成习惯。"
       },
       "goals": {
         "title": "年度目标和愿景板",
@@ -412,7 +435,15 @@
       },
       "push": {
         "title": "通知提醒",
-        "body": "习惯、到期任务和邻居来访都会提醒你，关闭应用也有效。在设置中开启。"
+        "body": "习惯、未完成的任务和邻居来访都会提醒你，关闭应用也有效。在设置中开启。"
+      },
+      "focusScreen": {
+        "title": "全屏专注",
+        "body": "专注界面现在占满整个屏幕。在手机上，点任务上的 ▶ 移到进行中并直接进入。刷新页面后计时仍会继续。"
+      },
+      "chooseMenu": {
+        "title": "自选显示的功能",
+        "body": "体重、SOS 和 Q版工坊已先隐藏，让菜单更简洁，数据都还在。可在“设置 → 显示的功能”中重新显示或隐藏其他功能。"
       }
     }
   },
@@ -717,7 +748,7 @@
         "purpose": "你和伙伴的房间，每天从这里开始。",
         "s1": "在手机上，“今天”卡片显示下一项。点右侧按钮去做，点标题查看完整列表。",
         "s2": "拖动伙伴在房间里走动，点它打开商店。",
-        "s3": "在手机上，右下角的“更多”里有其他所有功能和亲密度。在电脑上，使用左侧栏。",
+        "s3": "在手机上，右下角的“更多”里有其他所有功能和亲密度。在电脑上，使用左侧栏。可在“设置 → 显示的功能”中选择显示哪些。",
         "s4": "“专注与音乐”打开番茄钟和背景声音。在手机上它位于“更多”里。",
         "tip": "点 🔥 了解连续天数的规则。有错过的日子需要保护时，❄️ 会出现。"
       },
@@ -743,8 +774,8 @@
         "title": "任务",
         "purpose": "一次性的事情，可以设截止日期。",
         "s1": "添加任务，填写名称、优先级、截止日期和所需专注分钟数。",
-        "s2": "在手机上，点圆圈即完成，再点一次撤销。在电脑上，用卡片上的按钮或在各列之间拖动。",
-        "s3": "点任务上的 🎧 开始专注计时并听音乐。",
+        "s2": "任务分为待办、进行中、已完成。点 ▶ 开始，点 ✓ 完成，点 ↩ 移回待办。点错了？点已完成任务上的绿色按钮。",
+        "s3": "在手机上，点 ▶ 直接进入专注界面。在电脑上，点进行中任务的 🎧，或在各列之间拖动卡片。",
         "s4": "完成任务可得与专注分钟数相同的 🎯，用来在商店解锁物品。",
         "tip": "逾期完成会减少 5% 亲密度。来不及就先改截止日期。"
       },
@@ -754,7 +785,7 @@
         "s1": "点播放开始。选择进行中的任务时，会使用该任务的分钟数。计时时唱片会转动，唱臂随进度向中心移动。轻触屏幕可跳过开场。",
         "s2": "时间到会响铃并切换到休息。准备好后点播放。每 4 次有一次长休息。",
         "s3": "混合背景声音，或粘贴 YouTube 链接。常听的可以保存。",
-        "s4": "最小化后可以做别的事，计时和音乐会继续。点 ✕ 会停止音乐。",
+        "s4": "专注界面会占满整个屏幕。最小化后可以做别的事，计时和音乐会继续；重新打开应用，计时也会继续。在手机上，有进行中的任务时会自动打开此界面。点 ✕ 则停止。",
         "tip": "🎯 在你把任务标记为完成时发放，而不是计时结束时。"
       },
       "shop": {
@@ -794,12 +825,12 @@
         "tip": "BMI 仅供参考，不能代替医生建议。"
       },
       "sos": {
-        "title": "Lọ SOS",
+        "title": "SOS",
         "purpose": "一天一天地记录一个难戒的习惯。",
-        "s1": "每天在“Khai báo”如实记录是否坚持住。忘了可以之后补记。",
-        "s2": "“Bản tin”显示已坚持的天数和近期图表。",
-        "s3": "“Cai Lọ”是当天的承诺。“Học viện”有锻炼意志力的短课。",
-        "s4": "难熬的时候，给 LọGPT 发消息。它是 AI，消息会发送到 Gemini 来生成回复。",
+        "s1": "每天在“记录”如实记录是否坚持住。忘了可以之后补记。",
+        "s2": "“简报”显示已坚持的天数和近期图表。",
+        "s3": "“承诺”是当天的誓言。“学院”有锻炼意志力的短课。",
+        "s4": "难熬的时候，给 SosGPT 发消息。它是 AI，消息会发送到 Gemini 来生成回复。",
         "tip": "一天没守住不会抹掉之前的努力。记下来，继续走。"
       },
       "analytics": {
@@ -831,8 +862,8 @@
       "notifications": {
         "title": "通知",
         "purpose": "在合适的时候提醒你，关闭应用也有效。",
-        "s1": "在每台设备的设置中开启。iPhone 需要先把应用添加到主屏幕。",
-        "s2": "选择习惯提醒和到期任务提醒的时间。全部习惯标记后不再提醒。如果连续记录快要中断，21 点会再提醒一次。",
+        "s1": "在每台设备的设置中开启。手机上：“更多”→“通知”。iPhone 需要先把应用添加到主屏幕。",
+        "s2": "选择习惯提醒和任务提醒的时间。每天会提醒一次未完成的任务，到期和逾期的排在前面。落后的年度目标每月提醒一次。全部习惯标记后不再提醒。如果连续记录快要中断，21 点会再提醒一次。",
         "s3": "邻居打招呼、来串门或和你一起活动时，你会收到通知。",
         "s4": "电脑上还有浏览器扩展：点图标即可标记习惯，无需打开应用。",
         "tip": "度假模式下不会有习惯和任务提醒。"
@@ -860,16 +891,26 @@
     "now": "现在要做",
     "later": "即将到来",
     "someday": "没有期限",
-    "done": "已完成（{count}）",
-    "allDone": "全部完成，休息一下吧！",
+    "allDone": "没有待办的任务了。",
     "empty": "还没有任务，添加第一个吧。",
-    "inProgress": "进行中",
     "late": "{date} 已逾期",
     "dueToday": "今天截止",
     "due": "{date} 截止",
     "urgent": "紧急",
     "steps": "步骤 {progress}",
-    "focus": "专注做：{title}"
+    "tab": {
+      "todo": "待办",
+      "in_progress": "进行中",
+      "done": "已完成"
+    },
+    "none": {
+      "in_progress": "没有进行中的任务。点任务上的 ▶ 开始。",
+      "done": "还没有完成的任务。"
+    },
+    "status": "任务状态",
+    "start": "开始做：{title}",
+    "backToPending": "移回待办：{title}",
+    "finish": "标记为完成：{title}"
   },
   "YearReview": {
     "title": "{year} 年度回顾",
@@ -1151,8 +1192,8 @@
     "device": "此设备的通知",
     "habits": "习惯提醒",
     "habitsHour": "习惯提醒时间",
-    "tasks": "到期的任务和目标",
-    "tasksHour": "到期任务提醒时间",
+    "tasks": "未完成的任务和目标",
+    "tasksHour": "任务提醒时间",
     "neighbours": "邻居互动",
     "focus": "专注时间结束",
     "test": "发送测试通知",
@@ -1172,7 +1213,7 @@
     "streakTitle": "保持 {count} 天连续记录",
     "habitsBody": "尚未标记：{titles}",
     "tasksTitle": "今天有 {count} 个任务到期",
-    "weekTitle": "新的一周，回顾一下",
+    "weekTitle": "新的一月，看看年度目标",
     "lateTasks": "{count} 个任务已逾期",
     "goalsBehind": "{count} 个目标进度落后",
     "vibeTitle": "{name} 向你打了个招呼",
@@ -1259,6 +1300,854 @@
         "s5": "将 Titroutine 图标固定到工具栏。点击即可标记习惯，点“固定”可打开为小窗口。",
         "tip": "需要在同一浏览器登录 Titroutine。Safari 暂不支持此扩展。"
       }
+    },
+    "openTitle": "还有 {count} 个任务未完成",
+    "otherTasks": "另有 {count} 个任务未完成"
+  },
+  "Focus": {
+    "defaultPlaylist": "YouTube 播放列表",
+    "defaultVideo": "YouTube 视频",
+    "modes": {
+      "focus": "专注",
+      "short_break": "短休息",
+      "long_break": "长休息"
+    },
+    "invalidLink": "YouTube 链接无效（支持 watch、youtu.be、live 和 playlist 链接）。",
+    "expandPomodoro": "展开番茄钟",
+    "expand": "展开",
+    "freeFocus": "自由专注",
+    "onBreak": "休息中",
+    "pause": "暂停",
+    "run": "开始",
+    "start": "开始",
+    "musicPlaying": "音乐正在后台播放",
+    "tabFocus": "专注",
+    "tabBreak": "休息{minutes}分",
+    "theme": "{name} 主题",
+    "themeLocked": "{name} — 在商店解锁（{price} 🎯）",
+    "minimizeHint": "缩小为悬浮条（音乐继续播放）",
+    "minimize": "缩小",
+    "closeHint": "关闭番茄钟并停止音乐",
+    "close": "关闭",
+    "parallel": "同时进行中（{count}）",
+    "finishTaskHint": "将所选任务标记为完成",
+    "finishTask": "完成此任务",
+    "freeFocusHint": "自由专注 · 可随意切换标签页与 AI 协作",
+    "reset": "重置计时",
+    "skip": "跳到下一阶段",
+    "sessions": "{count} 个番茄",
+    "ambientTab": "环境音",
+    "unmuteAmbient": "打开环境音",
+    "muteAmbient": "静音环境音",
+    "hideMusic": "收起音乐",
+    "showMusic": "打开音乐",
+    "demo": "示例",
+    "loopOnHint": "循环播放已开启",
+    "loopOffHint": "开启循环播放",
+    "loopOn": "循环",
+    "loopOff": "不循环",
+    "stopYt": "停止 YT",
+    "savedLists": "已保存列表（{count}）",
+    "removeListHint": "删除已保存的列表",
+    "removeList": "删除 {name}",
+    "linkPlaceholder": "粘贴 YouTube 或播放列表链接...",
+    "play": "播放",
+    "saveHint": "保存到你的列表并立即播放",
+    "save": "保存",
+    "namePlaceholder": "列表名称（可选，留空则使用 YouTube 标题）",
+    "openShop": "前往商店解锁",
+    "volume": "{name}音量",
+    "mixHint": "可以同时混合多种环境音和 YouTube 音乐。",
+    "saveCurrentHint": "将正在播放的内容保存到你的列表",
+    "saveCurrent": "保存列表",
+    "looping": "🔁 循环播放",
+    "background": "后台播放",
+    "playerTitle": "YouTube 专注播放器",
+    "ambient": {
+      "rain": {
+        "label": "雨声",
+        "description": "屋檐外轻柔的细雨"
+      },
+      "brown": {
+        "label": "棕噪音",
+        "description": "温暖低沉，助你深度专注"
+      },
+      "fireplace": {
+        "label": "壁炉",
+        "description": "温暖的柴火噼啪声"
+      },
+      "wind": {
+        "label": "微风",
+        "description": "微风轻拂静谧的树梢"
+      },
+      "ocean": {
+        "label": "海浪",
+        "description": "海浪轻柔地拍打岸边"
+      },
+      "cafe": {
+        "label": "咖啡馆",
+        "description": "像熟悉的小店一样温馨的低语声"
+      },
+      "night_forest": {
+        "label": "夜晚森林",
+        "description": "清凉夜风伴着蟋蟀低鸣"
+      },
+      "train": {
+        "label": "火车",
+        "description": "车轮在铁轨上平稳滚动"
+      }
+    },
+    "themes": {
+      "cozy_cream": {
+        "description": "默认的温暖奶油色调"
+      },
+      "matcha": {
+        "description": "柔和护眼的抹茶绿，放松身心"
+      },
+      "midnight": {
+        "description": "深邃暗色，适合夜间学习"
+      },
+      "sakura": {
+        "description": "春日里的柔和粉色"
+      },
+      "nord": {
+        "description": "清冽的北欧冰蓝，不易疲劳"
+      },
+      "espresso": {
+        "description": "深烘咖啡棕与琥珀光泽"
+      },
+      "sunset": {
+        "description": "明亮温馨的蜜桃橙日落"
+      },
+      "lavender": {
+        "description": "暮色中的柔和薰衣草紫"
+      }
+    }
+  },
+  "Tasks": {
+    "boardTitle": "📋 任务面板",
+    "viewKanban": "看板",
+    "viewWeek": "周历",
+    "viewMonth": "月历",
+    "scopeWeek": "本周 + 逾期",
+    "scopeAll": "全部",
+    "add": "添加任务",
+    "close": "关闭",
+    "status": {
+      "todo": "待办",
+      "in_progress": "进行中",
+      "done": "已完成"
+    },
+    "priority": {
+      "low": "低",
+      "medium": "普通",
+      "high": "紧急"
+    },
+    "self": "自己",
+    "pet": "兔兔",
+    "emptyColumn": "把任务拖到这里，或添加一个",
+    "timeUp": "⏰ 时间到！",
+    "edit": "编辑任务",
+    "subtasks": "子任务",
+    "minutes": "{count} 分钟",
+    "overdue": "已逾期 {date}",
+    "backToTodo": "移回待办",
+    "openFocusHint": "为这个任务打开番茄钟和背景音乐",
+    "openFocus": "打开番茄钟和背景音乐",
+    "startHint": "开始做",
+    "markDone": "标记为完成",
+    "start": "开始",
+    "finish": "完成",
+    "stillCreating": "任务还在创建中，稍等一下再试吧！",
+    "errorMove": "移动任务失败：{error}",
+    "errorSubtask": "更新子任务失败：{error}",
+    "errorCreate": "创建任务失败：{error}",
+    "errorUpdate": "保存修改失败：{error}",
+    "errorDelete": "删除任务失败：{error}"
+  },
+  "TaskCalendar": {
+    "weekday": {
+      "mon": "周一",
+      "tue": "周二",
+      "wed": "周三",
+      "thu": "周四",
+      "fri": "周五",
+      "sat": "周六",
+      "sun": "周日"
+    },
+    "weekdayShort": {
+      "mon": "一",
+      "tue": "二",
+      "wed": "三",
+      "thu": "四",
+      "fri": "五",
+      "sat": "六",
+      "sun": "日"
+    },
+    "priority": {
+      "low": "低",
+      "medium": "中",
+      "high": "高"
+    },
+    "priorityDetail": {
+      "low": "低",
+      "medium": "普通",
+      "high": "紧急"
+    },
+    "overdueTitle": "逾期未完成 ({count})",
+    "overdueHint": "拖到日历上的新日期，或直接改到今天",
+    "prevMonth": "上个月",
+    "nextMonth": "下个月",
+    "thisMonth": "本月",
+    "monthTitle": "{year}年{month}",
+    "monthDone": "已完成 {done}/{total}",
+    "dayDetail": "{date} 的任务",
+    "dayDetailToday": "{date}（今天）的任务",
+    "add": "添加任务",
+    "addTo": "为{day}添加任务",
+    "dayEmpty": "这一天还没有任务。把下面的任务拖到日历上的某一天吧！",
+    "dropOnDay": "放到这一天",
+    "noTasks": "还没有任务",
+    "dropHere": "放到这里",
+    "markDone": "标记为完成",
+    "markNotDone": "标记为未完成",
+    "dragTask": "拖动任务：{title}",
+    "startFocus": "开始专注计时",
+    "startTimer": "开始计时",
+    "startTimerMinutes": "开始计时（{count}分钟）",
+    "minutesShort": "{count}分",
+    "unscheduledTitle": "📋 未安排 ({count})",
+    "dropToUnschedule": "放到这里即可取消截止日期",
+    "unscheduledEmpty": "从日历把任务拖到这里，即可取消截止日期",
+    "unscheduledHint": "拖到日历上的某一天，或直接设为今天",
+    "today": "今天",
+    "oldDue": "原定 {date}",
+    "focusMinutes": "专注 {count} 分钟",
+    "overdueOn": "已逾期 ({date})",
+    "redo": "重新做",
+    "complete": "完成",
+    "edit": "编辑"
+  },
+  "TaskForm": {
+    "titleEdit": "✏️ 编辑任务",
+    "titleNew": "🌱 新任务",
+    "close": "关闭",
+    "nameLabel": "任务名称",
+    "namePlaceholder": "例如：完成课程报告...",
+    "subtasksLabel": "子任务",
+    "subtaskPlaceholder": "输入子任务...",
+    "addSubtask": "添加",
+    "noSubtasks": "还没有子任务。",
+    "removeSubtask": "删除子任务",
+    "assigneeLabel": "执行者",
+    "assigneeHint": "谁来做这个任务",
+    "self": "自己",
+    "pet": "兔兔 🐰",
+    "priorityLabel": "优先级",
+    "priorityHint": "任务优先级",
+    "priority": {
+      "low": "低",
+      "medium": "中",
+      "high": "高"
+    },
+    "focusLabel": "专注时间",
+    "focusHint": "预计专注时间",
+    "minutes": "{count} 分钟",
+    "minutesPomo": "{count} 分钟（番茄钟）",
+    "customMinutes": "自定义...",
+    "customPlaceholder": "分钟数...",
+    "minutesUnit": "分钟",
+    "deadlineLabel": "截止日期",
+    "deadlineHint": "任务截止日期",
+    "deadlinePlaceholder": "选择截止日期",
+    "clearDeadline": "清除",
+    "today": "⚡ 今天",
+    "tomorrow": "📅 明天",
+    "thisSaturday": "🌿 本周六",
+    "rewardTitle": "完成奖励",
+    "rewardBody": "完成即得 <b>+{count} 专注代币</b>，可用来购买专注好物！",
+    "delete": "删除",
+    "deleteConfirm": "确定吗？",
+    "save": "保存修改",
+    "create": "创建任务"
+  },
+  "NeighborTask": {
+    "status": {
+      "todo": "📝 待办",
+      "in_progress": "🌱 进行中",
+      "done": "✨ 已完成"
+    },
+    "priority": {
+      "low": "低",
+      "medium": "中",
+      "high": "高"
+    },
+    "me": "我",
+    "mine": "我的任务",
+    "cheer": "送上鼓励",
+    "cheerSent": "已送出！",
+    "copy": "复制",
+    "copied": "已复制"
+  },
+  "Sos": {
+    "header": {
+      "title": "SOS",
+      "subtitle": "记录自律、锻炼意志力的私密空间。"
+    },
+    "tabs": {
+      "dashboard": "简报",
+      "log": "记录",
+      "pledge": "承诺",
+      "academy": "学院",
+      "chat": "SosGPT"
+    },
+    "toast": {
+      "welcome": "欢迎来到 SOS！先送你 +50 XP。",
+      "resisted": "太棒了！你守住了体面（+{xp} XP）。",
+      "logged": "现场记录已保存。站起来，从现在重新开始！",
+      "backfilledSlip": "补记完成。对自己诚实是最难的一步，今天重新开始吧！",
+      "backfilled": "补记完成，数据整整齐齐！",
+      "deleted": "记录已删除。",
+      "pledged": "今天已宣誓！+{xp} XP。",
+      "courseDone": "课程完成！+{xp} XP。"
+    },
+    "onboarding": {
+      "version": "SOS v4.0",
+      "private": "18+ • 私密",
+      "title": "又没忍住？",
+      "lead": "没关系，我们为你准备了一整套管理系统。",
+      "motto": "“这个应用不能帮你脱单，但至少能给你数据。”",
+      "truthLabel": "真相 {number}",
+      "truthCode": "真相 {number}/{total}",
+      "next": "下一条",
+      "confirm18": "我确认已<b>年满 18 岁</b>，并准备好面对自己的残酷真相。",
+      "starting": "正在建立档案...",
+      "start": "拯救我的人生",
+      "regular": "我是老熟人了"
+    },
+    "truths": {
+      "1": {
+        "quote": "“别人有对象，你有数据面板。”",
+        "sub": "趁还来得及，救救这双手。"
+      },
+      "2": {
+        "quote": "“意志力在 23 点以后蒸发得最快。”",
+        "sub": "数据不会说谎，记下来就知道几点该关 Wi-Fi。"
+      },
+      "3": {
+        "quote": "“算法很强大，但你有紧急按钮。”",
+        "sub": "每次战胜诱惑，都有实打实的经验值。"
+      },
+      "4": {
+        "quote": "“这些数据 100% 保密，只有你能看到。”",
+        "sub": "邻居看不到，也不会对外分享。开始吧！"
+      }
+    },
+    "dashboard": {
+      "eyebrow": "热点快讯 • 意志力观察",
+      "greeting": "你好，太阳系里最忙的那双手。",
+      "alive": "还有气",
+      "newsTitle": "内部消息",
+      "newsNone": "暂无任何事件！系统在 23 点后会严密关注。",
+      "newsPeak": "紧急：{time} 前后意志力大幅下跌！建议早点关掉 Wi-Fi。",
+      "tip1": "小贴士：手机离床 2 米，23 点后失去理智的风险降低 70%。",
+      "tip2": "内部通知：喝一杯凉水，30 秒后大脑重新上线。",
+      "tip3": "警告：你躺在床上时，短视频算法的威力最大。",
+      "changeNews": "换一条消息",
+      "cleanDays": "体面做人天数",
+      "days": "{count} 天",
+      "times": "{count} 次",
+      "miracle": "奇迹",
+      "loneliness": "综合单身指数",
+      "stable": "稳定",
+      "relapses": "失守总次数",
+      "willpower": "剩余意志力",
+      "pledges": "承诺戒掉次数",
+      "brokenPledges": "食言次数",
+      "humanKpi": "做人 KPI（已记录的天）",
+      "hands": "双手状态",
+      "handResting": "休息中",
+      "handWarning": "警告",
+      "stockTitle": "意志力股价走势",
+      "stockHint": "最近 10 天走势（守住就涨，失守就跌）。",
+      "stockAria": "意志力股价图",
+      "heatmapTitle": "不愿再提的日子",
+      "weeks12": "12 周",
+      "dayRelapse": "失去理智",
+      "dayResisted": "战胜诱惑",
+      "dayUnknown": "未记录",
+      "dayClean": "体面",
+      "legend": "绿：体面 • 红：失守 • 灰：未记录",
+      "marketGreat": "行情大好",
+      "marketOk": "行情平稳",
+      "peakTitle": "失去理智高峰时段",
+      "peak": "高峰：{time}",
+      "hour": "{hour}:00",
+      "quickLog": "又没忍住！（马上记录）"
+    },
+    "log": {
+      "eyebrow": "现场记录",
+      "title": "异常行为申报",
+      "subtitle": "所有记录均为私密，仅用于分析高峰时段和原因。",
+      "incidents": "{count} 起事件",
+      "when": "案发时间",
+      "moodBefore": "失去理智前的心情",
+      "moodAfter": "回到现实后的心情",
+      "trigger": "事件起因",
+      "note": "当事人陈述（选填）",
+      "notePlaceholder": "例如：昨晚的 TikTok 算法太危险，我来不及反抗...",
+      "submitSlip": "是的，我又没忍住",
+      "submitResisted": "我守住了体面（+50 XP）",
+      "historyTitle": "历次决定",
+      "historyEmpty": "档案一尘不染，继续保持！",
+      "resistedItem": "战胜诱惑 — {reason}",
+      "today": "今天",
+      "daysAgo": "{count} 天前",
+      "delete": "删除记录"
+    },
+    "options": {
+      "lonely": "有组织的孤独",
+      "idle": "闲得发慌",
+      "stressed": "紧张 / 压力大",
+      "bored": "轻度厌世",
+      "sleepless": "深夜失眠",
+      "curious": "无害的好奇",
+      "empty": "彻底空虚",
+      "regret": "深深后悔",
+      "sleepy": "突然犯困",
+      "existential": "反思人生",
+      "tired": "还行，就是累",
+      "proud": "为守住理智而自豪",
+      "triggerIdle": "太闲，一时冲动。",
+      "triggerFeed": "被 TikTok / Reels 算法坑了",
+      "triggerLate": "23 点后独自熬夜",
+      "triggerPressure": "工作 / 学习压力",
+      "triggerHabit": "旧习惯自动触发",
+      "triggerSleepless": "睡不着，没事做",
+      "unknown": "不清楚",
+      "backfilled": "补记"
+    },
+    "backfill": {
+      "allDone": "每一天都记录好了，数据整整齐齐！",
+      "title": "补记",
+      "hint": "这些天还没有记录。没守住就如实写，真实的数据才能帮到你。",
+      "today": "今天",
+      "yesterday": "昨天",
+      "twoDaysAgo": "前天",
+      "dayLabel": "{day}，{date}",
+      "hourAria": "大概几点，{day}",
+      "hour": "大约 {hour}:00",
+      "clean": "守住了",
+      "slipped": "没守住",
+      "saving": "保存中…",
+      "save": "保存 {count} 天",
+      "restClean": "其余 {count} 天都守住了"
+    },
+    "weekdays": {
+      "0": "周日",
+      "1": "周一",
+      "2": "周二",
+      "3": "周三",
+      "4": "周四",
+      "5": "周五",
+      "6": "周六"
+    },
+    "reminder": {
+      "unsupported": "此浏览器不支持系统通知。",
+      "blocked": "通知已被屏蔽，请在浏览器的网站设置中允许。",
+      "title": "记录提醒",
+      "from": "每天从",
+      "inApp": "应用内提醒",
+      "system": "系统通知",
+      "hint": "Titroutine 在标签页中打开时才会通知，并且为了保密不会提到 SOS。"
+    },
+    "pledge": {
+      "status": "自律保持中",
+      "title": "连续体面做人时长",
+      "subtitle": "每过一分钟，大脑就多恢复一点。",
+      "days": "天",
+      "hours": "时",
+      "minutes": "分",
+      "seconds": "秒",
+      "done": "今天已宣誓守住理智！",
+      "make": "承诺今天戒掉（+30 XP）",
+      "totals": "承诺总数：{made} • 食言：{broken}",
+      "urgentEyebrow": "紧急止瘾",
+      "urgentTitle": "意志力快没电了？",
+      "urgentHint": "打开冥想室，用 4-7-8 呼吸法立刻给神经降温。",
+      "openMeditation": "立即打开冥想",
+      "checklistTitle": "3 分钟转移注意力清单：",
+      "passed": "冲动过去了吗？",
+      "logResisted": "记录“我守住了体面”（+50 XP）"
+    },
+    "checklist": {
+      "water": "站起来，马上喝一杯凉水",
+      "leave": "离开房间 / 去有人的地方",
+      "pushup": "做 15 个俯卧撑或拉伸 2 分钟",
+      "wifi": "关掉 TikTok / 无痕标签页，放下手机"
+    },
+    "academy": {
+      "back": "返回学院",
+      "levelOf": "{level}/12 级",
+      "currentTitle": "当前头衔",
+      "toNext": "再得 {xp} XP 即可晋升为{rank}。",
+      "maxed": "你已达到最高境界！",
+      "ranksTitle": "定力王等级体系（12 级）",
+      "rankRow": "{level} 级：{rank}",
+      "current": "当前",
+      "passed": "已通过",
+      "legend": "传说",
+      "badgeCount": "{unlocked}/{total} 枚徽章",
+      "badgesTitle": "成就收藏",
+      "openMeditation": "打开冥想室",
+      "complete": "完成（+{xp} XP）",
+      "eyebrow": "品格培训",
+      "title": "定力学院",
+      "subtitle": "在这里锻炼自律、积累 XP，一路晋升定力王。",
+      "ranks": "等级",
+      "rankSummary": "{level}/12 级 • {rank}",
+      "badges": "成就",
+      "learned": "已学",
+      "viewLesson": "查看教案"
+    },
+    "ranks": {
+      "1": "定力实习生",
+      "2": "定力专员",
+      "3": "定力组长",
+      "4": "定力部长",
+      "5": "定力总监",
+      "6": "双手总司令",
+      "7": "定力集团董事长",
+      "8": "定力王",
+      "9": "定力大帝",
+      "10": "回头圣人",
+      "11": "大道无欲",
+      "12": "飞升离尘"
+    },
+    "courses": {
+      "course_01": {
+        "code": "课程 01",
+        "title": "听话的双手",
+        "duration": "15 分钟",
+        "difficulty": "简单",
+        "description": "戒掉半夜“手滑”点开无痕标签页的条件反射。",
+        "badge": "基础",
+        "action": "开始学习",
+        "step1": "识别冲动来临前的 3 个信号（无意识刷屏、锁上房门、深夜独处）。",
+        "step2": "睡前把手机放在离床至少 2 米的地方。",
+        "step3": "5 分钟法则：想打开无痕标签页时，先站起来喝一杯凉水。"
+      },
+      "course_02": {
+        "code": "课程 02",
+        "title": "深呼吸，别胡思乱想",
+        "duration": "5 分钟",
+        "difficulty": "速成",
+        "description": "去冥想室做 4-7-8 呼吸，趁还来得及给神经降降温。",
+        "badge": "新",
+        "action": "打开冥想",
+        "step1": "用鼻子吸气 4 秒。",
+        "step2": "屏住呼吸 7 秒，让心跳慢下来。",
+        "step3": "缓慢呼气 8 秒，重复 4 轮。"
+      },
+      "course_03": {
+        "code": "课程 03",
+        "title": "早睡保住体面",
+        "duration": "20 分钟",
+        "difficulty": "困难",
+        "description": "关掉 TikTok 和 Wi-Fi，赶在 23 点算法带路之前睡觉。",
+        "badge": "23 点警报",
+        "action": "查看教案",
+        "step1": "22:45 开始屏幕宵禁，打开勿扰模式。",
+        "step2": "把床上刷手机的 15 分钟换成读纸质书或写 3 行日记。",
+        "step3": "20 分钟还没睡着，就起来喝点水，别拿手机。"
+      }
+    },
+    "badges": {
+      "onboard": {
+        "title": "敢于面对真相",
+        "description": "完成 SOS 入门"
+      },
+      "day_1": {
+        "title": "体面 24 小时",
+        "description": "至少坚持 1 天"
+      },
+      "day_3": {
+        "title": "熬过最难关",
+        "description": "连续坚持 3 天"
+      },
+      "day_7": {
+        "title": "黄金周",
+        "description": "体面做人满 7 天"
+      },
+      "day_14": {
+        "title": "两周奇迹",
+        "description": "连续 14 天没有失去理智"
+      },
+      "day_30": {
+        "title": "自控大师",
+        "description": "坚持满 30 天"
+      },
+      "first_pledge": {
+        "title": "第一个誓言",
+        "description": "至少承诺戒掉 1 次"
+      },
+      "first_resist": {
+        "title": "守住体面",
+        "description": "成功战胜诱惑 1 次"
+      },
+      "student": {
+        "title": "模范学员",
+        "description": "在学院完成至少 1 门课程"
+      },
+      "xp_1000": {
+        "title": "定力总监",
+        "description": "累计 1,000 XP 以上"
+      }
+    },
+    "chat": {
+      "name": "SosGPT",
+      "tagline": "AI 救不了全世界，但正在努力救你。",
+      "meditation": "冥想",
+      "online": "在线",
+      "byline": "SosGPT • Gemini AI",
+      "welcome": "你好。我看完了你的档案（体面 {days} 天，最危险的时段在 {time} 前后），需要几秒钟冷静一下。今天要救什么急？",
+      "prompt1": "救救我，意志力快没电了。",
+      "prompt2": "分析一下我最近的决定。",
+      "prompt3": "给我一个今晚熬过 23 点的计划。",
+      "busy": "SosGPT 正忙着深呼吸，请再发一次。",
+      "offline": "无法连接 Gemini API，请检查网络后重试。",
+      "thinking": "SosGPT 正在沉思...",
+      "placeholder": "和 SosGPT 聊聊...",
+      "send": "发送消息",
+      "noKey": ".env.local 中未配置 GEMINI_API_KEY，SosGPT 暂时无法回复。",
+      "emptyMessage": "消息不能为空。",
+      "overloaded": "SosGPT 太忙了，请过几秒再试。",
+      "failed": "连接 SosGPT 时出错了。"
+    },
+    "errors": {
+      "readFailed": "无法读取 SOS 数据，请确认已运行迁移 22_sos_recovery.sql。",
+      "future": "记录时间不能在未来。",
+      "saveFailed": "无法保存记录。",
+      "outOfRange": "有日期超出了可补记的范围。",
+      "badTime": "补记的时间无效。",
+      "badStatus": "日期状态无效。",
+      "noDays": "还没有选择要记录的日期。",
+      "cleanFailed": "未能保存守住的日期，请确认已运行迁移 23_sos_clean_days.sql。",
+      "backfillFailed": "无法保存补记。",
+      "noCourse": "该课程不存在。",
+      "completeFailed": "无法记录完成状态。"
+    }
+  },
+  "Meditation": {
+    "title": "冥想",
+    "subtitle": "可代替每日习惯 · 和 {name} 一起保持连续、赚金币",
+    "days": "{count} 天",
+    "seconds": "{count} 秒",
+    "minutes": "{count} 分钟",
+    "minutesSeconds": "{mins}分{secs}秒",
+    "minutesShort": "{count}分",
+    "sessions": "{count} 次",
+    "savedWithCoins": "已保存 {duration} 的冥想！+{coins} 🪙，并计入今天的连续天数。",
+    "savedNoCoins": "已保存 {duration} 的冥想！（今天的金币奖励已领满，本次仍会记录。）",
+    "statusWarmup": "🌬️ 和 {name} 一起呼吸...",
+    "statusPaused": "⏸️ 已暂停",
+    "statusMeditating": "🪷 {name} 正在陪你冥想",
+    "statusDone": "✨ 恭喜你完成了这次冥想！",
+    "statusReady": "🌱 准备好和 {name} 一起静坐",
+    "modeTimed": "⏱️ 定时（倒计时）",
+    "modeOpen": "♾️ 自由（正计时）",
+    "durationBig": "<num>{count}</num><unit>分钟</unit>",
+    "durationAria": "冥想时长（分钟）",
+    "openHint": "不限时间，想坐多久就坐多久，随时可以结束（至少 1 分钟才有奖励）。",
+    "bellTitle": "开始与结束钟声",
+    "preview": "试听",
+    "bells": {
+      "singing_bowl": "颂钵",
+      "temple_bell": "寺院钟声",
+      "soft_gong": "低沉锣声",
+      "none": "静音"
+    },
+    "sessionOptions": "本次选项",
+    "intervalBell": "中途提醒钟声",
+    "intervalNone": "关闭",
+    "intervalHalfway": "中点",
+    "intervalEvery5": "每 5 分钟",
+    "warmupOption": "3 次准备呼吸",
+    "ambientTitle": "背景音",
+    "ambientActive": "背景音（已开 {count} 个）",
+    "unmute": "取消静音",
+    "mute": "静音",
+    "ambientStopAll": "全部关闭",
+    "ambientCollapse": "收起",
+    "ambientMix": "混音",
+    "shopLocked": "商店",
+    "start": "开始冥想",
+    "inhale": "吸气...",
+    "hold": "轻轻屏息...",
+    "exhale": "呼气...",
+    "breathCount": "第 {current} / {total} 次",
+    "skipWarmup": "跳过，直接开始 →",
+    "elapsed": "已坐 {time}",
+    "openMode": "自由模式",
+    "resume": "继续",
+    "pause": "暂停",
+    "ambientUnmute": "打开背景音",
+    "ambientMute": "关闭背景音",
+    "finish": "完成",
+    "cancel": "取消",
+    "sessionLength": "本次时长",
+    "moodQuestion": "冥想后感觉如何？",
+    "moods": {
+      "an_yen": "安宁",
+      "nhe_nhang": "轻盈",
+      "tap_trung": "专注",
+      "thu_gian": "放松",
+      "buon_ngu": "困倦"
+    },
+    "noteLabel": "简短备注（选填）",
+    "notePlaceholder": "例如：内心很平静，第 8 分钟时背有点酸...",
+    "skip": "跳过",
+    "saving": "正在保存...",
+    "save": "保存并领取奖励 🪙",
+    "today": "今天",
+    "streakTitle": "冥想连续",
+    "consecutive": "连续天数",
+    "total": "总计",
+    "rhythmTitle": "最近 14 天的冥想节奏",
+    "rhythmHint": "每朵莲花 = 冥想过的一天",
+    "dayTooltip": "{date}：{minutes} 分钟（{sessions} 次）",
+    "historyTitle": "最近记录",
+    "historyEmpty": "还没有冥想记录。先试着坐 3–5 分钟吧！",
+    "deleteSession": "删除这次冥想"
+  },
+  "Health": {
+    "title": "体重与 BMI",
+    "subtitle": "每天记录体重，轻松了解 BMI 变化。",
+    "days": "{count} 天",
+    "today": "今天",
+    "errorWeightInput": "请输入有效的体重（20 – 300 kg）。",
+    "errorHeightInput": "身高需在 80 – 250 cm 之间。",
+    "errorTargetInput": "目标体重需在 25 – 250 kg 之间。",
+    "errorHeightRange": "身高必须在 80–250 cm 之间。",
+    "errorWeightRange": "体重必须在 20–350 kg 之间。",
+    "savedWithCoins": "已保存 {weight} kg！坚持奖励 +{coins} 金币 🪙",
+    "weightUpdated": "体重已更新为 {weight} kg。",
+    "deleted": "已删除体重记录。",
+    "metricsSaved": "身高和 BMI 目标已更新。",
+    "logTitle": "记录每日体重",
+    "logHint": "早上进食前测量，数据最稳定。",
+    "weightLabel": "体重 (kg)",
+    "weightPlaceholder": "例如：65.5",
+    "dateLabel": "测量日期",
+    "noteLabel": "备注（选填）",
+    "notePlaceholder": "例如：跑步之后、睡得很好...",
+    "saving": "正在保存...",
+    "updateToday": "更新今天的体重",
+    "saveWeight": "保存体重",
+    "bmiTitle": "你的 BMI",
+    "bmiSubtitle": "根据最新体重和身高自动计算（WHO 亚洲标准）。",
+    "close": "关闭",
+    "height": "身高",
+    "heightLabel": "身高 (cm)",
+    "heightPlaceholder": "例如：170",
+    "targetLabel": "目标 (kg)",
+    "optional": "选填",
+    "saveMetrics": "保存",
+    "bmi": {
+      "underweight": {
+        "label": "偏瘦",
+        "hint": "BMI '<' 18.5 — 建议多补充营养，好好休息。"
+      },
+      "normal": {
+        "label": "正常",
+        "hint": "BMI 18.5 – 22.9（亚洲标准）— 非常好，继续保持！"
+      },
+      "overweight": {
+        "label": "超重",
+        "hint": "BMI 23.0 – 24.9 — 坚持轻度运动，有助于回到理想范围。"
+      },
+      "obese": {
+        "label": "肥胖",
+        "hint": "BMI ≥ 25.0 — 建议设定每周缓慢、可持续的减重目标。"
+      }
+    },
+    "heightValue": "身高 {height} cm",
+    "idealWeight": "身高对应的理想体重",
+    "bmiEmpty": "输入身高并至少记录 1 次体重，即可自动计算 BMI。",
+    "enterHeight": "现在输入身高",
+    "latestWeight": "最近体重",
+    "deltaPrev": "比上次 {delta} kg",
+    "avg7": "7 天平均",
+    "avg7Hint": "减少每日波动影响",
+    "goalTitle": "目标体重",
+    "notSet": "未设置",
+    "goalProgress": "已完成 {percent}%",
+    "goalHint": "点“身高”来设置",
+    "totalLogs": "称重总次数",
+    "last90": "最近 90 天内",
+    "trendTitle": "体重趋势图",
+    "trendHint": "最多显示最近 30 次称重。",
+    "historyTitle": "体重记录",
+    "historyEmpty": "还没有记录。在上方输入今天的体重吧！",
+    "deleteLog": "删除记录",
+    "chartEmpty": "还没有体重数据。记录第一次称重，开始绘制趋势图吧！",
+    "chartTarget": "目标：{weight} kg"
+  },
+  "Neighbors": {
+    "title": "拜访邻居",
+    "subtitle": "逛逛朋友的家，参考任务，互相加油！",
+    "town": "Titroutine 小镇",
+    "townHint": "自动连接所有居民 • 一起坚持习惯和学习",
+    "residents": "{count} 位居民",
+    "fallbackName": "邻居",
+    "me": "我",
+    "loadingList": "正在加载邻居列表...",
+    "loadingRoom": "正在加载邻居的房间...",
+    "streakShort": "🔥 {count}天",
+    "roomOf": "{name} 的房间",
+    "streak": "连续 {count} 天",
+    "affection": "亲密度 {percent}%",
+    "cheer": "加油 ✨",
+    "goOver": "去串门",
+    "inviteOver": "邀请来玩",
+    "errorVisitsClosed": "这位邻居关闭了串门功能。",
+    "errorBusy": "邻居正在别人家做客。",
+    "errorGeneric": "无法开始串门。",
+    "tabTasks": "任务 ({count})",
+    "tabHabits": "习惯 ({count})",
+    "filterAll": "🌟 全部任务",
+    "filterMine": "👤 我的任务",
+    "filterNeighbor": "🏠 {name} 的任务",
+    "statusAll": "📋 所有状态",
+    "statusTodo": "📝 待办",
+    "statusInProgress": "🌱 进行中",
+    "statusDone": "✨ 已完成",
+    "emptyStatus": "没有处于该状态的任务！",
+    "emptyMine": "你还没有任务！",
+    "emptyNeighbor": "{name} 还没有公开任务！",
+    "emptyAll": "没有可显示的任务！",
+    "emptyHabits": "这位邻居还没有分享习惯。",
+    "habitsDoneToday": "今天完成了 <num>{done}/{total}</num> 个习惯",
+    "doneToday": "今天已完成",
+    "notDoneToday": "今天未完成",
+    "habitStreakTitle": "这个习惯的连续天数",
+    "habitStreak": "🔥 {count} 天",
+    "emptyTitle": "还没有其他邻居",
+    "emptyBody": "有新居民加入 Titroutine 时，会自动出现在这里！",
+    "demo": {
+      "mochi_t1": "🧘‍♀️ 早晨瑜伽 15 分钟",
+      "mochi_t2": "📚 读 10 页自我成长书籍",
+      "mochi_t3": "💧 每天喝够 2L 水",
+      "mochi_h1": "冥想 10 分钟 🧘",
+      "mochi_h2": "喝花草茶 🍵",
+      "biscuit_t1": "📐 做 5 道高等数学题",
+      "biscuit_t2": "🇬🇧 每天复习 20 个雅思单词",
+      "biscuit_t3": "💪 做 30 个俯卧撑",
+      "biscuit_h1": "写工作日志 📝",
+      "biscuit_h2": "跑步 2 公里 🏃",
+      "luna_t1": "🎨 画一幅风景速写",
+      "luna_t2": "🌿 给植物浇水，照料阳台的花",
+      "luna_h1": "听 Lo-Fi 音乐放松 🎧"
     }
   }
 }

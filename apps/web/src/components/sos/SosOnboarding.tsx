@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { ArrowRight, CheckCircle2, ShieldAlert, Sparkles } from "lucide-react";
-import { ONBOARDING_TRUTHS } from "@/lib/sos";
+import { ONBOARDING_TRUTH_COUNT } from "@/lib/sos";
 
 export function SosOnboarding({
   isPending,
@@ -11,10 +12,11 @@ export function SosOnboarding({
   isPending: boolean;
   onStart: () => void;
 }) {
+  const t = useTranslations("Sos");
   const [stepIdx, setStepIdx] = useState(0);
   const [confirmed18, setConfirmed18] = useState(true);
 
-  const current = ONBOARDING_TRUTHS[stepIdx];
+  const pad = (n: number) => String(n).padStart(2, "0");
 
   return (
     <div className="mx-auto max-w-lg py-6 space-y-5">
@@ -22,10 +24,10 @@ export function SosOnboarding({
       <div className="flex items-center justify-between text-xs font-bold">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-emerald-700">
           <span className="h-2 w-2 rounded-full bg-emerald-500" />
-          Lọ SOS v4.0
+          {t("onboarding.version")}
         </span>
-        <span className="rounded-full bg-white/80 border border-theme-border px-3 py-1 text-theme-text/60">
-          18+ • Riêng tư
+        <span className="rounded-full bg-white/80 border border-theme-border px-3 py-1 text-theme-text/65">
+          {t("onboarding.private")}
         </span>
       </div>
 
@@ -37,29 +39,32 @@ export function SosOnboarding({
 
         <div className="space-y-2">
           <h1 className="text-2xl md:text-3xl font-black tracking-tight text-theme-text">
-            BẠN LẠI LỌ À?
+            {t("onboarding.title")}
           </h1>
           <p className="text-sm font-bold text-theme-accent">
-            Không sao, chúng tôi có cả một hệ thống quản trị dành riêng cho bạn.
+            {t("onboarding.lead")}
           </p>
-          <p className="text-xs font-semibold text-theme-text/55">
-            “Ứng dụng không giúp bạn có người yêu, nhưng ít nhất giúp bạn có số liệu.”
+          <p className="text-xs font-semibold text-theme-text/65">
+            {t("onboarding.motto")}
           </p>
         </div>
 
         {/* Truth Carousel Card */}
         <div className="rounded-2xl bg-theme-bg/75 border border-theme-border p-4 text-left space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-black uppercase tracking-wider text-theme-text/50">
-              {current.code}
+            <span className="text-[11px] font-black uppercase tracking-wider text-theme-text/65">
+              {t("onboarding.truthCode", {
+                number: pad(stepIdx + 1),
+                total: pad(ONBOARDING_TRUTH_COUNT),
+              })}
             </span>
             <div className="flex items-center gap-1.5">
-              {ONBOARDING_TRUTHS.map((_, idx) => (
+              {Array.from({ length: ONBOARDING_TRUTH_COUNT }).map((_, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => setStepIdx(idx)}
-                  aria-label={`Sự thật ${idx + 1}`}
+                  aria-label={t("onboarding.truthLabel", { number: idx + 1 })}
                   className={`h-1.5 rounded-full transition-all ${
                     idx === stepIdx
                       ? "w-5 bg-theme-accent"
@@ -71,21 +76,21 @@ export function SosOnboarding({
           </div>
 
           <p className="text-base font-black text-theme-text leading-snug">
-            {current.quote}
+            {t(`truths.${stepIdx + 1}.quote`)}
           </p>
 
           <div className="flex items-center justify-between gap-2 pt-2 border-t border-theme-border/70">
-            <span className="text-xs font-semibold text-theme-text/60">
-              {current.sub}
+            <span className="text-xs font-semibold text-theme-text/65">
+              {t(`truths.${stepIdx + 1}.sub`)}
             </span>
             <button
               type="button"
               onClick={() =>
-                setStepIdx((i) => (i + 1) % ONBOARDING_TRUTHS.length)
+                setStepIdx((i) => (i + 1) % ONBOARDING_TRUTH_COUNT)
               }
               className="inline-flex items-center gap-1 text-xs font-black text-theme-accent hover:underline shrink-0"
             >
-              Tiếp <ArrowRight className="h-3.5 w-3.5" />
+              {t("onboarding.next")} <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
@@ -99,8 +104,9 @@ export function SosOnboarding({
             className="mt-0.5 h-4 w-4 accent-theme-accent rounded"
           />
           <span className="text-xs font-semibold text-theme-text/75 leading-relaxed">
-            Tôi xác nhận đã <strong className="text-theme-text">đủ 18 tuổi</strong> và
-            sẵn sàng đối mặt với sự thật phũ phàng của bản thân.
+            {t.rich("onboarding.confirm18", {
+              b: (chunks) => <strong className="text-theme-text">{chunks}</strong>,
+            })}
           </span>
         </label>
 
@@ -113,7 +119,7 @@ export function SosOnboarding({
             className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-theme-accent py-3 text-sm font-black text-white shadow-sm hover:opacity-95 transition disabled:opacity-50"
           >
             <Sparkles className="h-4 w-4" />
-            {isPending ? "Đang khởi tạo hồ sơ..." : "Cứu lấy cuộc đời tôi"}
+            {isPending ? t("onboarding.starting") : t("onboarding.start")}
           </button>
 
           <button
@@ -123,7 +129,7 @@ export function SosOnboarding({
             className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-white border border-theme-border py-2.5 text-xs font-extrabold text-theme-text/75 hover:bg-theme-bg transition disabled:opacity-50"
           >
             <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-            Tôi là khách quen
+            {t("onboarding.regular")}
           </button>
         </div>
       </div>

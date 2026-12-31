@@ -86,35 +86,41 @@ export function habitReminder(input: {
 export interface ReminderTask {
   id: string;
   title: string;
-  /** YYYY-MM-DD */
-  due: string;
+  /** YYYY-MM-DD, or null without a deadline. */
+  due: string | null;
+  isInProgress?: boolean;
+  /** A step of a yearly goal. */
+  isGoalStep?: boolean;
   parentId?: string | null;
 }
 
 /**
- * Tasks (goal steps included) due today. What is already late only comes along, or on
- * Mondays by itself, so an old task doesn't ring every morning.
+ * Once a day, everything not done yet: due today, late, and the others (started first,
+ * then by deadline). Steps of a goal only count from their due day on or once started,
+ * or a year split into weeks would add dozens. Goals that lag behind come once a month, on the 1st.
  */
 export function taskReminder(input: {
   hour: number;
   settings: PushSettings;
   onVacation: boolean;
   today: string;
-  /** Not done, with a due day. */
+  /** Not done. */
   tasks: ReminderTask[];
   goalsBehind: number;
-}): { due: ReminderTask[]; late: number; goalsBehind: number } | null {
+}): { due: ReminderTask[]; late: ReminderTask[]; others: ReminderTask[]; goalsBehind: number } | null {
   const { settings, today } = input;
   if (!settings.tasks || input.onVacation || !isTime(input.hour, settings.tasksHour)) return null;
   // A split step is represented by its parts.
   const parents = new Set(input.tasks.map((t) => t.parentId).filter(Boolean));
   const tasks = input.tasks.filter((t) => !parents.has(t.id));
   const due = tasks.filter((t) => t.due === today);
-  const late = tasks.filter((t) => t.due < today).length;
-  const isMonday = parseISO(today).getDay() === 1;
-  const goalsBehind = isMonday ? input.goalsBehind : 0;
-  if (due.length === 0 && !(isMonday && (late > 0 || goalsBehind > 0))) return null;
-  return { due, late, goalsBehind };
+  const late = tasks.filter((t) => t.due !== null && t.due < today);
+  const others = tasks
+    .filter((t) => (t.due === null || t.due > today) && (!t.isGoalStep || t.isInProgress))
+    .sort((a, b) => Number(b.isInProgress ?? false) - Number(a.isInProgress ?? false) || (a.due ?? "9999").localeCompare(b.due ?? "9999"));
+  const goalsBehind = today.endsWith("-01") ? input.goalsBehind : 0;
+  if (due.length + late.length + others.length + goalsBehind === 0) return null;
+  return { due, late, others, goalsBehind };
 }
 
 /** Push services of the browsers. Anything else is refused: the server posts to this address. */

@@ -4,9 +4,11 @@ import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Home, ListTodo, ShoppingBag, BarChart3, Settings, Users, Flower2, Scale, ShieldAlert, Target, WandSparkles } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { isNavShown, type NavChoice } from "@/lib/nav";
 
 export function DesktopSidebar({
   activeTab = "habits",
+  nav,
   onHome,
   onTasks,
   onMeditation,
@@ -18,6 +20,8 @@ export function DesktopSidebar({
   onNeighbor,
 }: {
   activeTab?: "habits" | "tasks" | "meditation" | "sos" | "health" | "chibi" | "goals";
+  /** Features the user shows or hides (Settings). */
+  nav?: NavChoice;
   onHome: () => void;
   onTasks: () => void;
   onMeditation?: () => void;
@@ -53,27 +57,27 @@ export function DesktopSidebar({
       ? [{ key: "health", label: t("health"), Icon: Scale, onClick: onHealth, active: activeTab === "health" }]
       : []),
     { key: "chibi", label: t("chibi"), Icon: WandSparkles, onClick: () => router.push(`/${locale}/chibi`), active: activeTab === "chibi" },
-    ...(onNeighbor ? [{ key: "neighbor", label: "Hàng Xóm 🏡", Icon: Users, onClick: onNeighbor }] : []),
+    ...(onNeighbor ? [{ key: "neighbor", label: t("neighborSidebar"), Icon: Users, onClick: onNeighbor }] : []),
     { key: "shop", label: t("shop"), Icon: ShoppingBag, onClick: onShop },
-    { key: "stats", label: t("analytics"), Icon: BarChart3, onClick: onAnalytics },
+    { key: "analytics", label: t("analytics"), Icon: BarChart3, onClick: onAnalytics },
     { key: "settings", label: t("settings"), Icon: Settings, onClick: onSettings },
   ];
  
   return (
-    <aside className="hidden md:flex w-56 shrink-0 flex-col justify-between border-r border-theme-border bg-white/50 backdrop-blur-md p-5 h-full text-theme-text select-none">
+    <aside className="hidden md:flex w-56 shrink-0 flex-col justify-between border-r border-theme-border bg-white/50 backdrop-blur-md p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-[calc(1.25rem+env(safe-area-inset-top))] h-full text-theme-text select-none">
       <div className="flex flex-col gap-6 overflow-y-auto no-scrollbar">
         {/* Logo / Brand */}
         <div className="flex items-center gap-2.5 px-2 shrink-0">
           <span className="text-3xl">🐰</span>
           <div>
             <h1 className="text-lg font-black tracking-tight leading-none text-theme-text">Titroutine</h1>
-            <span className="text-[10px] font-bold text-theme-text/45 tracking-wider uppercase">Workspace</span>
+            <span className="text-[10px] font-bold text-theme-text/65 tracking-wider uppercase">Workspace</span>
           </div>
         </div>
  
         {/* Navigation Items */}
         <nav className="flex flex-col gap-1">
-          {items.map(({ key, label, Icon, onClick, active }) => (
+          {items.filter(({ key }) => isNavShown(key, nav)).map(({ key, label, Icon, onClick, active }) => (
             <button
               key={key}
               type="button"
@@ -98,7 +102,7 @@ export function DesktopSidebar({
         <span className="text-xs font-black text-theme-text/80 leading-snug">
           {t("footerGreeting")}
         </span>
-        <span className="text-[9px] font-bold text-theme-text/45 tracking-wide">
+        <span className="text-[9px] font-bold text-theme-text/65 tracking-wide">
           {t("footerSub")}
         </span>
       </div>

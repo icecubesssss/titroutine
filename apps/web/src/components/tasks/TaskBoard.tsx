@@ -2,18 +2,17 @@
 
 import React, { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import { DndContext, DragEndEvent, useSensor, useSensors, PointerSensor, TouchSensor, useDroppable, useDraggable } from "@dnd-kit/core";
-import { Plus, Play, CheckCircle2, User, Clock, Calendar, ArrowLeft, Edit2, X, CalendarDays, LayoutGrid, Headphones } from "lucide-react";
+import { Plus, Play, Check, Undo2, User, Clock, Calendar, Edit2, X, CalendarDays, LayoutGrid, Headphones } from "lucide-react";
 import { format, parseISO, addDays } from "date-fns";
 import type { Task } from "@/lib/types";
 import { GuideButton } from "@/components/guide/GuideButton";
 import { updateTaskStatusAction, updateTaskDetailsAction, createTaskAction, deleteTaskAction } from "@/app/[locale]/actions";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useSound } from "@/hooks/useSound";
-import { useIsMobile } from "@/hooks/useIsMobile";
-import { TimerModal } from "@/components/home/TimerModal";
+import { useIsPhone } from "@/hooks/useIsPhone";
 import { TaskDrawer } from "./TaskDrawer";
 import { TaskCalendarView } from "./TaskCalendarView";
-import { goalLabelKey, MobileTaskList } from "./MobileTaskList";
+import { dayMonth, goalLabelKey, MobileTaskList } from "./MobileTaskList";
 
 // ── Toast ────────────────────────────────────────────────────────────────────
 interface ToastData {
@@ -22,6 +21,7 @@ interface ToastData {
 }
 
 const Toast: React.FC<{ toast: ToastData; onDismiss: (id: number) => void }> = ({ toast, onDismiss }) => {
+  const tr = useTranslations("Tasks");
   useEffect(() => {
     const t = setTimeout(() => onDismiss(toast.id), 3500);
     return () => clearTimeout(t);
@@ -34,8 +34,8 @@ const Toast: React.FC<{ toast: ToastData; onDismiss: (id: number) => void }> = (
         type="button" 
         onClick={() => onDismiss(toast.id)} 
         className="p-0.5 hover:bg-red-100 rounded-full transition-colors"
-        title="Đóng"
-        aria-label="Đóng"
+        title={tr("close")}
+        aria-label={tr("close")}
       >
         <X size={12} />
       </button>
@@ -69,7 +69,7 @@ interface TaskBoardProps {
   defaultTaskView?: "kanban" | "calendar" | "week" | "month";
   onTaskViewChange?: (mode: TaskViewMode) => void;
   onSelectDate?: (dateStr: string) => void;
-  onOpenPomodoro?: (task: Task) => void;
+  onOpenPomodoro: (task: Task) => void;
 }
 
 export const TaskBoard: React.FC<TaskBoardProps> = ({
@@ -86,16 +86,16 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
   onTaskViewChange,
   onOpenPomodoro,
 }) => {
+  // `tr`, not `t`: `t` is a task or a toast in the callbacks below.
+  const tr = useTranslations("Tasks");
   const { playPop } = useSound();
-  const isMobile = useIsMobile();
+  const isPhone = useIsPhone();
   const todayStr = today || format(new Date(), "yyyy-MM-dd");
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [defaultNewDeadline, setDefaultNewDeadline] = useState<string | null>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [viewMode, setViewMode] = useState<TaskViewMode>(() => normalizeTaskView(defaultTaskView));
   const [kanbanScope, setKanbanScope] = useState<"week" | "all">("week");
-  // The task a focus countdown is currently running for.
-  const [focusTask, setFocusTask] = useState<Task | null>(null);
 
   useEffect(() => {
     setViewMode(normalizeTaskView(defaultTaskView));
@@ -130,14 +130,14 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
   // back; acting on that id server-side would fail (not a valid UUID).
   const isTempTask = useCallback((taskId: string) => {
     if (taskId.startsWith("temp_")) {
-      addToast("Công việc đang được tạo, đợi một chút rồi thử lại nhé!");
+      addToast(tr("stillCreating"));
       return true;
     }
     return false;
-  }, [addToast]);
+  }, [addToast, tr]);
 
   // 1. Move Status Optimistic Handler
-  const moveTask = useCallback(async (taskId: string, newStatus: "todo" | "in_progress" | "done", hasTimer = false) => {
+  const moveTask = useCallback(async (taskId: string, newStatus: "todo" | "in_progress" | "done") => {
     if (isTempTask(taskId)) return;
     const original = optimisticTasks.find((t) => t.id === taskId);
     if (!original || original.status === newStatus) return;
@@ -149,12 +149,9 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
       prev.map((t) => (t.id === taskId ? { ...t, status: newStatus, updatedAt: new Date().toISOString() } : t))
     );
 
-    // Starting a task (todo → đang làm) opens the strict focus timer on phones.
-    // Finishing the countdown only ends the session — the task stays "đang làm".
-    // `hasTimer`: the caller already opened one.
-    if (!hasTimer && isMobile && original.status === "todo" && newStatus === "in_progress") {
-      setFocusTask(original);
-    }
+    // Starting a task opens the focus screen by itself on phones only. The end of the
+    // countdown changes nothing: the task stays in progress.
+    if (isPhone && original.status === "todo" && newStatus === "in_progress") onOpenPomodoro(original);
 
     const result = await updateTaskStatusAction(taskId, newStatus);
     if (result?.error) {
@@ -162,24 +159,15 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
       setOptimisticTasks((prev) =>
         prev.map((t) => (t.id === taskId ? { ...t, status: original.status, updatedAt: original.updatedAt } : t))
       );
-      addToast(`Lỗi chuyển cột: ${result.error}`);
+      addToast(tr("errorMove", { error: result.error }));
     }
     onRefresh();
-  }, [optimisticTasks, playPop, addToast, onRefresh, isTempTask, isMobile]);
+  }, [optimisticTasks, playPop, addToast, onRefresh, isTempTask, isPhone, onOpenPomodoro, tr]);
 
   const startFocusTask = useCallback(async (task: Task) => {
     if (isTempTask(task.id)) return;
-    if (onOpenPomodoro) {
-      onOpenPomodoro(task);
-      if (task.status === "todo") {
-        await moveTask(task.id, "in_progress", true);
-      }
-      return;
-    }
-    setFocusTask(task);
-    if (task.status === "todo") {
-      await moveTask(task.id, "in_progress", true);
-    }
+    onOpenPomodoro(task);
+    if (task.status === "todo") await moveTask(task.id, "in_progress");
   }, [isTempTask, moveTask, onOpenPomodoro]);
 
   // 2. Update Subtasks Optimistic Handler
@@ -199,10 +187,10 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
       setOptimisticTasks((prev) =>
         prev.map((t) => (t.id === taskId ? { ...t, notes: original.notes } : t))
       );
-      addToast(`Lỗi cập nhật subtask: ${result.error}`);
+      addToast(tr("errorSubtask", { error: result.error }));
     }
     onRefresh();
-  }, [optimisticTasks, addToast, onRefresh, isTempTask]);
+  }, [optimisticTasks, addToast, onRefresh, isTempTask, tr]);
 
   // 3. Create Task Optimistic Handler
   const handleCreateTask = useCallback(async (input: {
@@ -242,10 +230,10 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
     if (result?.error) {
       // Remove temp task on failure
       setOptimisticTasks((prev) => prev.filter((t) => t.id !== tempId));
-      addToast(`Lỗi tạo công việc: ${result.error}`);
+      addToast(tr("errorCreate", { error: result.error }));
     }
     onRefresh();
-  }, [addToast, onRefresh]);
+  }, [addToast, onRefresh, tr]);
 
   // 4. Update Task Details Optimistic Handler
   const handleUpdateTask = useCallback(async (taskId: string, input: {
@@ -271,10 +259,10 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
       setOptimisticTasks((prev) =>
         prev.map((t) => (t.id === taskId ? { ...t, ...original } : t))
       );
-      addToast(`Lỗi cập nhật chi tiết: ${result.error}`);
+      addToast(tr("errorUpdate", { error: result.error }));
     }
     onRefresh();
-  }, [optimisticTasks, addToast, onRefresh, isTempTask]);
+  }, [optimisticTasks, addToast, onRefresh, isTempTask, tr]);
 
   // 5. Delete Task Optimistic Handler
   const handleDeleteTask = useCallback(async (taskId: string) => {
@@ -289,10 +277,10 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
     if (result?.error) {
       // Recover task on failure
       setOptimisticTasks((prev) => [...prev, original]);
-      addToast(`Lỗi xóa công việc: ${result.error}`);
+      addToast(tr("errorDelete", { error: result.error }));
     }
     onRefresh();
-  }, [optimisticTasks, addToast, onRefresh, isTempTask]);
+  }, [optimisticTasks, addToast, onRefresh, isTempTask, tr]);
 
   // Setup sensors for dnd-kit
   const sensors = useSensors(
@@ -309,9 +297,9 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
   };
 
   const columns: { id: "todo" | "in_progress" | "done"; title: string; bg: string; border: string; text: string; icon: string }[] = [
-    { id: "todo", title: "Cần làm", bg: "bg-stone-50/70", border: "border-stone-200/50", text: "text-stone-700", icon: "📝" },
-    { id: "in_progress", title: "Đang làm", bg: "bg-orange-50/70", border: "border-orange-200/50", text: "text-orange-700", icon: "🌱" },
-    { id: "done", title: "Đã hoàn thành", bg: "bg-emerald-50/70", border: "border-emerald-200/50", text: "text-emerald-700", icon: "✨" },
+    { id: "todo", title: tr("status.todo"), bg: "bg-stone-50/70", border: "border-stone-200/50", text: "text-stone-700", icon: "📝" },
+    { id: "in_progress", title: tr("status.in_progress"), bg: "bg-orange-50/70", border: "border-orange-200/50", text: "text-orange-700", icon: "🌱" },
+    { id: "done", title: tr("status.done"), bg: "bg-emerald-50/70", border: "border-emerald-200/50", text: "text-emerald-700", icon: "✨" },
   ];
 
   const calendarDates = useMemo(() => {
@@ -329,7 +317,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
       {!asList && <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-3 flex-wrap">
           <h2 className="text-xl font-black text-theme-text flex items-center gap-2">
-            📋 Bảng Công Việc
+            {tr("boardTitle")}
           </h2>
           <GuideButton id="tasks" auto={autoGuide} className="-ml-2" />
           {/* View mode toggle */}
@@ -343,7 +331,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
                   : "text-stone-500 hover:text-stone-700"
               }`}
             >
-              <LayoutGrid size={13} /> Kanban
+              <LayoutGrid size={13} /> {tr("viewKanban")}
             </button>
             <button
               type="button"
@@ -354,7 +342,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
                   : "text-stone-500 hover:text-stone-700"
               }`}
             >
-              <CalendarDays size={13} /> Lịch tuần
+              <CalendarDays size={13} /> {tr("viewWeek")}
             </button>
             <button
               type="button"
@@ -365,7 +353,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
                   : "text-stone-500 hover:text-stone-700"
               }`}
             >
-              <Calendar size={13} /> Lịch tháng
+              <Calendar size={13} /> {tr("viewMonth")}
             </button>
           </div>
         </div>
@@ -382,7 +370,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
                     : "text-stone-500 hover:text-stone-700"
                 }`}
               >
-                Tuần + Quá hạn
+                {tr("scopeWeek")}
               </button>
               <button
                 type="button"
@@ -393,7 +381,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
                     : "text-stone-500 hover:text-stone-700"
                 }`}
               >
-                Tất cả
+                {tr("scopeAll")}
               </button>
             </div>
           )}
@@ -406,7 +394,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
             }}
             className="bg-theme-accent hover:brightness-105 text-white font-bold text-xs px-3.5 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all active:scale-95"
           >
-            <Plus size={14} strokeWidth={2.5} /> Thêm việc
+            <Plus size={14} strokeWidth={2.5} /> {tr("add")}
           </button>
         </div>
       </div>}
@@ -425,7 +413,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
             setDefaultNewDeadline(null);
             setIsDrawerOpen(true);
           }}
-          onToggleDone={(task) => moveTask(task.id, task.status === "done" ? "todo" : "done")}
+          onMove={(task, status) => moveTask(task.id, status)}
           onFocus={startFocusTask}
         />
       ) : viewMode !== "kanban" ? (
@@ -502,7 +490,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
 
       {/* Toast container */}
       {toasts.length > 0 && (
-        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 w-[90vw] max-w-sm">
+        <div className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 w-[90vw] max-w-sm">
           {toasts.map((t) => (
             <Toast key={t.id} toast={t} onDismiss={dismissToast} />
           ))}
@@ -521,17 +509,6 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
         onUpdateTask={handleUpdateTask}
         onDeleteTask={handleDeleteTask}
       />
-
-      {/* Focus countdown for a task in progress. onComplete just closes it —
-          the task keeps its "đang làm" status (no auto-done, no reward). */}
-      {focusTask && (
-        <TimerModal
-          title={focusTask.title}
-          durationSeconds={focusTask.focusDuration * 60}
-          onClose={() => setFocusTask(null)}
-          onComplete={() => setFocusTask(null)}
-        />
-      )}
     </div>
   );
 };
@@ -553,6 +530,7 @@ interface ColumnProps {
 }
 
 const Column: React.FC<ColumnProps> = ({ id, title, bg, border, text, icon, tasks, today, onEdit, onMove, onUpdateNotes, onStartFocus }) => {
+  const tr = useTranslations("Tasks");
   const { setNodeRef, isOver } = useDroppable({ id });
 
   return (
@@ -576,7 +554,7 @@ const Column: React.FC<ColumnProps> = ({ id, title, bg, border, text, icon, task
       <div className="space-y-3 flex-1 overflow-y-auto max-h-[60vh] pr-0.5">
         {tasks.length === 0 ? (
           <div className="text-center py-12 text-stone-400/60 font-semibold text-xs border border-dashed border-stone-200 rounded-[20px] bg-white/20">
-            Kéo thả hoặc thêm việc vào đây
+            {tr("emptyColumn")}
           </div>
         ) : (
           tasks.map((task) => (
@@ -613,7 +591,10 @@ interface Subtask {
 }
 
 const Card: React.FC<CardProps> = ({ task, today, onEdit, onMove, onUpdateNotes, onStartFocus }) => {
+  const tr = useTranslations("Tasks");
   const tGoals = useTranslations("TaskGoals");
+  const tList = useTranslations("TaskList");
+  const locale = useLocale();
   const goalLabel = goalLabelKey(task, today);
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: task.id,
@@ -700,8 +681,8 @@ const Card: React.FC<CardProps> = ({ task, today, onEdit, onMove, onUpdateNotes,
   const renderTimeLeft = () => {
     if (timeLeft <= 0) {
       return (
-        <span className="flex items-center gap-1 text-red-650 bg-red-50 border border-red-200 px-2 py-0.5 rounded-md font-black animate-bounce text-[9px]">
-          ⏰ Hết giờ!
+        <span className="flex items-center gap-1 text-red-650 bg-red-50 border border-red-200 px-2 py-0.5 rounded-md font-black animate-bounce text-[11px]">
+          {tr("timeUp")}
         </span>
       );
     }
@@ -709,7 +690,7 @@ const Card: React.FC<CardProps> = ({ task, today, onEdit, onMove, onUpdateNotes,
     const seconds = timeLeft % 60;
     const timeStr = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
     return (
-      <span className="flex items-center gap-1 text-orange-650 bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-md font-black animate-pulse text-[9px]">
+      <span className="flex items-center gap-1 text-orange-650 bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-md font-black animate-pulse text-[11px]">
         ⏱️ {timeStr}
       </span>
     );
@@ -731,15 +712,15 @@ const Card: React.FC<CardProps> = ({ task, today, onEdit, onMove, onUpdateNotes,
       <div className="relative pointer-events-auto">
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-wrap gap-1">
-            <span className={`text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md border ${priorityStyles[task.priority]}`}>
-              {task.priority === "high" ? "Gấp" : task.priority === "medium" ? "Thường" : "Thấp"}
+            <span className={`text-[11px] font-black px-1.5 py-0.5 rounded-md border ${priorityStyles[task.priority]}`}>
+              {tr(`priority.${task.priority}`)}
             </span>
-            <span className="bg-stone-50 border border-stone-200 text-stone-500 text-[8px] font-black px-1.5 py-0.5 rounded-md flex items-center gap-0.5">
-              <User size={8} /> {task.assigneeType === "self" ? "Bản thân" : "Thỏ cưng"}
+            <span className="bg-stone-50 border border-stone-200 text-stone-500 text-[11px] font-black px-1.5 py-0.5 rounded-md flex items-center gap-0.5">
+              <User size={11} /> {tr(task.assigneeType === "self" ? "self" : "pet")}
             </span>
             {isInProgress && (
-              <span className="bg-orange-100 border border-orange-200 text-orange-600 text-[8px] font-black px-1.5 py-0.5 rounded-md flex items-center gap-0.5 animate-pulse">
-                ⏳ Đang làm
+              <span className="bg-orange-100 border border-orange-200 text-orange-600 text-[11px] font-black px-1.5 py-0.5 rounded-md flex items-center gap-0.5 animate-pulse">
+                ⏳ {tr("status.in_progress")}
               </span>
             )}
           </div>
@@ -748,22 +729,22 @@ const Card: React.FC<CardProps> = ({ task, today, onEdit, onMove, onUpdateNotes,
             type="button"
             onClick={() => onEdit(task)}
             className="p-1 hover:bg-stone-100 rounded-full transition-colors text-stone-400 hover:text-stone-600"
-            title="Chỉnh sửa công việc"
-            aria-label="Chỉnh sửa công việc"
+            title={tr("edit")}
+            aria-label={tr("edit")}
           >
-            <Edit2 size={12} />
+            <Edit2 size={14} />
           </button>
         </div>
 
-        <h4 className="text-xs font-black text-[#5c4033] mt-2 leading-snug break-words">
+        <h4 className="text-sm font-black text-[#5c4033] mt-2 leading-snug break-words">
           {task.title}
         </h4>
 
         {/* Subtask interactive progress & check boxes */}
         {subtasks.length > 0 && (
-          <div className="mt-2.5 space-y-1.5 border-t border-stone-100 pt-2 text-[10px]">
-            <div className="flex items-center justify-between text-[9px] font-black text-stone-400 uppercase tracking-wide">
-              <span>Nhiệm vụ con</span>
+          <div className="mt-2.5 space-y-1.5 border-t border-stone-100 pt-2 text-xs">
+            <div className="flex items-center justify-between text-[11px] font-black text-stone-400 uppercase tracking-wide">
+              <span>{tr("subtasks")}</span>
               <span>{completedSubtasks}/{subtasks.length}</span>
             </div>
             <div className="w-full h-1 bg-stone-100 rounded-full overflow-hidden">
@@ -784,7 +765,7 @@ const Card: React.FC<CardProps> = ({ task, today, onEdit, onMove, onUpdateNotes,
                     onChange={() => handleToggleSubtask(sub.id)}
                     className="w-3.5 h-3.5 mt-0.5 rounded border-[#ebdcc5] text-[#5c4033] focus:ring-0 focus:ring-offset-0 focus:outline-none cursor-pointer"
                   />
-                  <span className={`flex-1 text-[10px] font-bold text-[#5c4033] break-words leading-tight ${
+                  <span className={`flex-1 text-xs font-bold text-[#5c4033] break-words leading-tight ${
                     sub.completed ? "line-through text-stone-400" : ""
                   }`}>
                     {sub.text}
@@ -795,12 +776,12 @@ const Card: React.FC<CardProps> = ({ task, today, onEdit, onMove, onUpdateNotes,
           </div>
         )}
 
-        <div className="flex items-center justify-between gap-3 mt-3 pt-2.5 border-t border-stone-100 text-[9px] font-bold text-stone-400">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mt-3 pt-2.5 border-t border-stone-100 text-[11px] font-bold text-stone-500">
           {isInProgress ? (
             renderTimeLeft()
           ) : (
             <span className="flex items-center gap-0.5">
-              <Clock size={10} /> {task.focusDuration} phút
+              <Clock size={12} /> {tr("minutes", { count: task.focusDuration })}
             </span>
           )}
           {goalLabel && <span>{tGoals(goalLabel)}</span>}
@@ -813,7 +794,13 @@ const Card: React.FC<CardProps> = ({ task, today, onEdit, onMove, onUpdateNotes,
                   isOverdue ? "text-red-600 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded-md font-black" : ""
                 }`}
               >
-                <Calendar size={10} /> {isOverdue ? `Quá hạn ${due}` : due}
+                <Calendar size={12} /> {task.status === "done"
+                  ? dayMonth(due, locale)
+                  : isOverdue
+                    ? tr("overdue", { date: dayMonth(due, locale) })
+                    : due === today
+                      ? tList("dueToday")
+                      : tList("due", { date: dayMonth(due, locale) })}
               </span>
             );
           })()}
@@ -821,55 +808,56 @@ const Card: React.FC<CardProps> = ({ task, today, onEdit, onMove, onUpdateNotes,
 
         {/* Action buttons layout — side-by-side fitting narrow columns */}
         <div className="flex items-center gap-2 mt-3 pt-2 border-t border-dashed border-stone-100">
-          {task.status !== "todo" && (
-            task.status === "done" ? (
-              <button
-                type="button"
-                onClick={() => onMove(task.id, "in_progress")}
-                className="flex-1 py-1.5 hover:bg-stone-100 rounded-xl transition-all text-stone-500 hover:text-stone-700 flex items-center justify-center gap-1.5 text-[10px] font-bold active:scale-95 border border-stone-200"
-                title="Lùi về trạng thái Đang làm"
-                aria-label="Lùi về trạng thái Đang làm"
-              >
-                <ArrowLeft size={12} />
-                <span>Quay lại</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => onMove(task.id, "todo")}
-                className="p-1.5 hover:bg-stone-100 rounded-xl transition-all text-stone-400 hover:text-stone-600 flex items-center justify-center active:scale-95 border border-stone-200 shrink-0"
-                title="Lùi về trạng thái Cần làm"
-                aria-label="Lùi về trạng thái Cần làm"
-              >
-                <ArrowLeft size={14} />
-              </button>
-            )
+          {task.status === "todo" && (
+            <button
+              type="button"
+              onClick={() => onMove(task.id, "in_progress")}
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-orange-200 bg-orange-100 py-2 text-xs font-black text-orange-700 transition-all hover:bg-orange-200 active:scale-95"
+              title={tr("startHint")}
+            >
+              <Play size={14} /> {tr("start")}
+            </button>
           )}
-          {task.status !== "done" && (
+          {isInProgress && (
             <>
               <button
                 type="button"
-                onClick={() => onStartFocus(task)}
-                className="p-1.5 hover:bg-orange-50 rounded-xl transition-all text-orange-500 hover:text-orange-600 flex items-center justify-center active:scale-95 border border-orange-200 shrink-0"
-                title="Mở Pomodoro & Nhạc nền cho task này"
-                aria-label="Mở Pomodoro & Nhạc nền"
+                onClick={() => onMove(task.id, "done")}
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-100 py-2 text-xs font-black text-emerald-700 transition-all hover:bg-emerald-200 active:scale-95"
+                title={tr("markDone")}
               >
-                <Headphones size={14} />
+                <Check size={14} strokeWidth={3} /> {tr("finish")}
               </button>
               <button
                 type="button"
-                onClick={() => onMove(task.id, task.status === "todo" ? "in_progress" : "done")}
-                className={`flex-grow py-1.5 rounded-xl transition-all flex items-center justify-center gap-1.5 text-[10px] font-black uppercase tracking-wide active:scale-95 ${
-                  task.status === "todo"
-                    ? "bg-orange-100 text-orange-700 hover:bg-orange-200 border border-orange-200"
-                    : "bg-emerald-100 text-emerald-700 hover:bg-emerald-200 border border-emerald-200 animate-bounce"
-                }`}
-                title={task.status === "todo" ? "Bắt đầu làm" : "Đánh dấu hoàn thành"}
+                onClick={() => onMove(task.id, "todo")}
+                className="flex shrink-0 items-center justify-center rounded-xl border border-stone-200 p-2 text-stone-500 transition-all hover:bg-stone-100 active:scale-95"
+                title={tr("backToTodo")}
+                aria-label={tr("backToTodo")}
               >
-                {task.status === "todo" ? <Play size={12} /> : <CheckCircle2 size={12} />}
-                <span>{task.status === "todo" ? "Bắt đầu" : "Xong"}</span>
+                <Undo2 size={14} />
+              </button>
+              <button
+                type="button"
+                onClick={() => onStartFocus(task)}
+                className="flex shrink-0 items-center justify-center rounded-xl border border-orange-200 p-2 text-orange-600 transition-all hover:bg-orange-50 active:scale-95"
+                title={tr("openFocusHint")}
+                aria-label={tr("openFocus")}
+              >
+                <Headphones size={14} />
               </button>
             </>
+          )}
+          {task.status === "done" && (
+            <button
+              type="button"
+              onClick={() => onMove(task.id, "todo")}
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2 text-xs font-black text-white transition-all hover:bg-emerald-700 active:scale-95"
+              title={tr("backToTodo")}
+              aria-label={tr("backToTodo")}
+            >
+              <Check size={14} strokeWidth={3} /> {tr("status.done")}
+            </button>
           )}
         </div>
       </div>

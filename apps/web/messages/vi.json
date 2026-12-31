@@ -2184,7 +2184,7 @@
     "copyFailed": "Chưa sao chép được. Chạm vào khung mã rồi chọn Sao chép.",
     "removed": "Đã tắt. Các widget cũ không còn xem được dữ liệu.",
     "error": "Chưa làm được. Hãy thử lại.",
-    "tip": "Chạm vào một dòng trên widget để tích. Scriptable sẽ mở ra trong chốc lát để lưu, và widget tự cập nhật sau ít phút. iPhone và iPad dùng chung một mã. Tạo mã mới thì mã cũ hết dùng được. Ai có mã này đều xem và tích được thói quen, việc của bạn, nên đừng gửi cho người khác.",
+    "tip": "Chạm vào một dòng trên widget để tích ngay tại chỗ, không cần mở app (cần Scriptable 1.8 trở lên; bản cũ hơn sẽ mở Scriptable để lưu). Việc vừa xong còn hiện khoảng 10 phút, chạm lần nữa để bỏ tích. Nếu bạn cài widget từ trước, hãy tạo mã mới và dán đè lên mã cũ, trên cả iPhone lẫn iPad. iPhone và iPad dùng chung một mã. Tạo mã mới thì mã cũ hết dùng được. Ai có mã này đều xem và tích được thói quen, việc của bạn, nên đừng gửi cho người khác.",
     "remove": "Tắt widget trên mọi máy",
     "script": {
       "streak": "ngày liên tiếp",

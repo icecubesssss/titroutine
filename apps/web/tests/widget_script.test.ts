@@ -6,14 +6,17 @@ import { widgetScript } from "../src/lib/widget_script";
 const texts = { streak: "ngày \"liên tiếp\"", habits: "H", tasks: "T", allDone: "ok", failed: "lỗi", signIn: "mã", openApp: "mở" };
 const source = widgetScript({ origin: "https://app.test", key: "u.k", texts });
 
-async function run(o: { family?: string; query?: Record<string, string>; status?: number; tap?: number }) {
+async function run(o: { family?: string; query?: Record<string, string>; status?: number; tap?: number; action?: string; isOld?: boolean; saved?: Map<string, string> }) {
   const calls: { body: unknown; auth: string }[] = [];
   const urls: string[] = [];
+  const actions: string[] = [];
+  const saved = o.saved ?? new Map<string, string>();
   const words: string[] = [];
   const alerts: string[] = [];
   const rows: { onSelect?: () => void }[] = [];
   class Stack {
     set url(v: string) { urls.push(v); }
+    setAction? = o.isOld ? undefined : (_title: string, options: { id: string }) => { actions.push(options.id); };
     addStack() { return new Stack(); }
     addText(v: string) { words.push(v); return {}; }
     addImage() { return {}; }
@@ -35,16 +38,20 @@ async function run(o: { family?: string; query?: Record<string, string>; status?
     Request, ListWidget: Stack, UITable, UITableRow: class { addText() { return {}; } }, Alert, Color, Size: class {},
     Font: { semiboldSystemFont: font, boldSystemFont: font, systemFont: font }, SFSymbol: { named: () => ({ image: {} }) },
     URLScheme: { forRunningScript: () => "scriptable:///run/x" }, Safari: {}, Script: { setWidget() {}, complete() {} },
-    config: { runsInWidget: Boolean(o.family), widgetFamily: o.family }, args: { queryParameters: o.query ?? {} },
+    config: { runsInWidget: Boolean(o.family), widgetFamily: o.family }, args: { queryParameters: o.query ?? {}, widgetAction: o.action ? { id: o.action } : null },
+    Keychain: {
+      contains: (k: string) => saved.has(k), set: (k: string, v: string) => saved.set(k, v), remove: (k: string) => saved.delete(k),
+      get: (k: string) => { if (!saved.has(k)) throw new Error("no key"); return saved.get(k); },
+    },
   };
   const AsyncFunction = (async () => {}).constructor as FunctionConstructor;
   await AsyncFunction(...Object.keys(globals), source)(...Object.values(globals));
-  return { calls, urls, words, alerts };
+  return { calls, urls, words, alerts, actions, saved };
 }
 
 test("every widget size draws, with a link to tick each row", async () => {
   for (const family of ["small", "medium", "large", "extraLarge", "accessoryRectangular"]) {
-    const { calls, urls, words } = await run({ family });
+    const { calls, urls, words } = await run({ family, isOld: true });
     assert.equal(calls[0].auth, "Bearer u.k");
     assert.ok(words.length > 0);
     if (family === "medium") {
@@ -53,6 +60,25 @@ test("every widget size draws, with a link to tick each row", async () => {
       assert.ok(words.indexOf("▶ Slide") < words.indexOf("Để sau"));
     }
   }
+});
+
+test("rows are ticked in place, without opening the app", async () => {
+  const { actions, urls } = await run({ family: "small" });
+  assert.deepEqual(actions, ["habit|h2|done", "habit|h1|failed"]);
+  assert.ok(!urls.some((url) => url.includes("habit=")));
+  const { calls } = await run({ family: "medium", action: "habit|h1|failed" });
+  assert.deepEqual(calls.map((c) => c.body), [{ habitId: "h1", mark: "failed" }, undefined]);
+});
+
+test("a task finished on the widget can be taken back there", async () => {
+  const { calls, saved } = await run({ family: "medium", action: "task|t9|done|A | B" });
+  assert.deepEqual(calls[0].body, { taskId: "t9", status: "done" });
+  const after = await run({ family: "medium", saved });
+  assert.ok(after.words.includes("A | B"));
+  assert.ok(after.actions.includes("task|t9|todo|"));
+  const undone = await run({ family: "medium", saved, action: "task|t9|todo|" });
+  assert.deepEqual(undone.calls[0].body, { taskId: "t9", status: "todo" });
+  assert.equal(saved.size, 0);
 });
 
 test("a tap on the widget saves that mark", async () => {

@@ -46,13 +46,37 @@ const symbolOf = (mark) => (mark === "done" ? "checkmark.square.fill" : mark ===
 const colorOf = (mark) => (mark === "done" ? GREEN : mark === "failed" ? RED : INK);
 const doing = (t) => t.status === "in_progress";
 const tasksOf = (data) => [...data.tasks.filter(doing), ...data.tasks.filter((t) => !doing(t))];
+// A tick on the widget is saved at once, with no question asked, so the last finished task
+// stays there for a while: a second tap takes it back.
+const UNDO_KEY = "titroutine_last_done";
+const UNDO_MS = 10 * 60 * 1000;
+function lastDone() {
+  try {
+    const saved = JSON.parse(Keychain.get(UNDO_KEY));
+    return Date.now() - saved.at < UNDO_MS ? saved : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+// Actions of the rows: "habit|<id>|<mark>" and "task|<id>|<status>|<title>".
+async function runAction(id) {
+  const [kind, item, value, ...title] = id.split("|");
+  if (kind === "habit") return call({ habitId: item, mark: value });
+  await call({ taskId: item, status: value });
+  if (value === "done") Keychain.set(UNDO_KEY, JSON.stringify({ id: item, title: title.join("|"), at: Date.now() }));
+  else if (Keychain.contains(UNDO_KEY)) Keychain.remove(UNDO_KEY);
+}
+
 const linkTo = (query) => URLScheme.forRunningScript() + "?" + query;
 
-function addRow(parent, mark, title, tint, url) {
+function addRow(parent, mark, title, tint, url, action) {
   const row = parent.addStack();
   row.centerAlignContent();
   row.spacing = 6;
-  row.url = url;
+  // Scriptable 1.8 saves the tick without opening. Older versions open the script instead.
+  if (typeof row.setAction === "function") row.setAction(title, { id: action });
+  else row.url = url;
   const icon = row.addImage(SFSymbol.named(symbolOf(mark)).image);
   icon.imageSize = new Size(17, 17);
   icon.tintColor = colorOf(mark);
@@ -110,9 +134,14 @@ function buildWidget(data, error) {
 
   // What is still empty comes first: there may not be room for everything.
   const habits = [...data.habits.filter((h) => h.mark === "none"), ...data.habits.filter((h) => h.mark !== "none")];
-  const habitRows = (max) => habits.slice(0, max).map((h) => [h.mark, h.title, INK, linkTo("habit=" + h.id + "&mark=" + nextMark(h))]);
-  const taskRows = (max) =>
-    tasksOf(data).slice(0, max).map((t) => ["none", (doing(t) ? "▶ " : "") + t.title, t.isLate ? RED : INK, linkTo("task=" + t.id)]);
+  const habitRows = (max) => habits.slice(0, max).map((h) => [h.mark, h.title, INK, linkTo("habit=" + h.id + "&mark=" + nextMark(h)), "habit|" + h.id + "|" + nextMark(h)]);
+  const undo = lastDone();
+  const undoRows = undo && !data.tasks.some((t) => t.id === undo.id) ? [["done", undo.title, INK, linkTo("open=list"), "task|" + undo.id + "|todo|"]] : [];
+  const taskRows = (max) => [
+    ...undoRows,
+    ...tasksOf(data).slice(0, max - undoRows.length).map((t) =>
+      ["none", (doing(t) ? "▶ " : "") + t.title, t.isLate ? RED : INK, linkTo("task=" + t.id), "task|" + t.id + "|done|" + t.title]),
+  ];
   if (family === "small") {
     addColumn(widget, T.habits, habitRows(4));
   } else if (family === "large") {
@@ -199,9 +228,10 @@ async function say(message) {
   await alert.present();
 }
 
-if (config.runsInWidget) {
+if (config.runsInWidget || args.widgetAction) {
   let widget;
   try {
+    if (args.widgetAction) await runAction(args.widgetAction.id);
     widget = buildWidget(await call());
   } catch (error) {
     widget = buildWidget(null, error.message);

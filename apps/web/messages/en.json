@@ -2184,7 +2184,7 @@
     "copyFailed": "Couldn’t copy. Tap the code and choose Copy.",
     "removed": "Turned off. Existing widgets can no longer see your data.",
     "error": "That didn’t work. Please try again.",
-    "tip": "Tap a row on the widget to tick it. Scriptable opens for a moment to save, and the widget updates itself a few minutes later. iPhone and iPad share one code. Creating a new code stops the old one. Anyone with this code can see and tick your habits and tasks, so don’t share it.",
+    "tip": "Tap a row on the widget to tick it right there, without opening an app (needs Scriptable 1.8 or later; older versions open Scriptable to save). A task you just finished stays for about 10 minutes: tap it again to untick it. If you added the widget earlier, create a new code and paste it over the old one, on both iPhone and iPad. iPhone and iPad share one code. Creating a new code stops the old one. Anyone with this code can see and tick your habits and tasks, so don’t share it.",
     "remove": "Turn off the widget on all devices",
     "script": {
       "streak": "day streak",

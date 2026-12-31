@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { isNavShown, parseNavChoice } from "../src/lib/nav";
 
-test("health, SOS and chibi are hidden until chosen; the rest shows until hidden", () => {
-  for (const key of ["health", "sos", "chibi"]) {
+test("health and SOS are hidden until chosen; the rest shows until hidden", () => {
+  for (const key of ["health", "sos"]) {
     assert.equal(isNavShown(key, undefined), false);
     assert.equal(isNavShown(key, { [key]: true }), true);
   }

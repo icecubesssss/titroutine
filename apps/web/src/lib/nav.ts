@@ -10,7 +10,6 @@ export const NAV_FEATURES = {
   analytics: { emoji: "📊", isDefault: true },
   health: { emoji: "⚖️", isDefault: false },
   sos: { emoji: "🛟", isDefault: false },
-  chibi: { emoji: "🪄", isDefault: false },
 } as const;
 
 export type NavFeature = keyof typeof NAV_FEATURES;

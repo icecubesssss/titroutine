@@ -35,11 +35,6 @@ Paths are relative to `apps/web/src`; the number is the line count.
 | `visit_sessions` | app/[locale]/actions/visits.ts, lib/data.ts |
 | `weight_logs` | app/[locale]/actions/health.ts, lib/health_server.ts, lib/streak_server.ts |
 
-## app/[locale]/(pages)/chibi
-
-**page.tsx** (7)
-- `ChibiPage()`: Auth is enforced by middleware; the studio itself keeps no server data.
-
 ## app/[locale]/(pages)/goals
 
 **page.tsx** (24)
@@ -210,7 +205,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 
 ## app/[locale]
 
-**error.tsx** (33)
+**error.tsx** (34)
 - `Error()`: Error boundary for every page under [locale]: a friendly message instead of Next's raw error screen, with a retry that re-renders the segment.
 
 **layout.tsx** (64)
@@ -238,12 +233,6 @@ Paths are relative to `apps/web/src`; the number is the line count.
 
 **page.tsx** (21)
 - `Home()`
-
-## app/api/chibi/generate
-
-**route.ts** (108)
-- `maxDuration`
-- `POST()`
 
 ## app/api/focus-status
 
@@ -299,11 +288,6 @@ Paths are relative to `apps/web/src`; the number is the line count.
 
 **YearReview.tsx** (577)
 - `YearReview()`
-
-## components/chibi
-
-**ChibiStudio.tsx** (481)
-- `ChibiStudio()`
 
 ## components/feedback
 
@@ -398,7 +382,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 **CelebrationModal.tsx** (163)
 - `CelebrationModal`
 
-**DesktopSidebar.tsx** (113)
+**DesktopSidebar.tsx** (112)
 - `DesktopSidebar()`
 
 **HabitActionsSheet.tsx** (89)
@@ -422,7 +406,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 **MonthOverviewCalendar.tsx** (266)
 - `MonthOverviewCalendar`
 
-**MoreSheet.tsx** (124)
+**MoreSheet.tsx** (123)
 - `MoreSheet()`: Everything that is not used every day, grouped by what it is for.
 - types: `MoreItem`
 
@@ -675,30 +659,6 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `normalizeCharacterName()`: Shared by the rename form and the server action so both agree on what's valid.
 - types: `CharacterId`, `CharacterAction`, `SpriteSheetConfig`, `CharacterConfig`
 
-**chibi.ts** (266): Chibi studio catalog + prompt builder, shared by the UI and /api/chibi/generate.
-- `GALLERY_REPO_URL`
-- `CHIBI_OUTFITS`
-- `CHIBI_POSES`
-- `CHIBI_DUO_POSES`: Poses for two characters: A is the main design, B the partner.
-- `CHIBI_EXPRESSIONS`
-- `CHIBI_HAIRS`
-- `CHIBI_HAIR_COLORS`
-- `CHIBI_STYLES`
-- `CHIBI_HEAD_RATIOS`
-- `CHIBI_OUTPUTS`: `sheet` matches the 5 × 2 grid in lib/characters.ts.
-- `CHIBI_NOTE_MAX_LENGTH`
-- `CHIBI_MODES`
-- `DEFAULT_CHIBI_DESIGN`
-- `getOutfit()`
-- `getPose()`
-- `poseThumbUrl()`
-- `outfitThumbUrl()`
-- `outfitCardUrl()`
-- `parseChibiDesign()`: Coerce untrusted input (request body, localStorage) into a valid design.
-- `referenceUrls()`: Gallery images to attach, in the order the prompt refers to them.
-- `buildChibiPrompt()`
-- types: `ChibiOutfit`, `ChibiPose`, `ChibiDesign`
-
 **coop.ts** (151): Co-op interactions — the pure rules for what two companions can do together while one is visiting the other (migration 11, `coop_interactions`).
 - `COOP_KINDS`
 - `COOP_KIND_ORDER`: Display/menu order — gentlest first, so the dock reads as a progression.
@@ -762,7 +722,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `getYearReview()`: The year at a glance for the statistics page.
 - types: `GoalsPageData`
 
-**guides.ts** (31): In-app guides: one short "how to use this" sheet per feature.
+**guides.ts** (30): In-app guides: one short "how to use this" sheet per feature.
 - `GUIDES`
 - `GUIDE_IDS`
 - `isGuideId()`
@@ -817,7 +777,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `acquireWakeLock()`: Request Screen Wake Lock while meditating so mobile/laptop screens don't sleep and suspend browser timers.
 - types: `BellSoundId`, `BellSoundMeta`
 
-**nav.ts** (34): Which features show in the navigation (left bar on a computer, "More" on a phone).
+**nav.ts** (33): Which features show in the navigation (left bar on a computer, "More" on a phone).
 - `NAV_FEATURES`: Features that can be hidden, with whether they show until the user decides.
 - `NAV_FEATURE_KEYS`
 - `isNavShown()`: True unless the item is a feature the user hides (or that is hidden by default).

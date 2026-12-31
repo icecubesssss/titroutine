@@ -40,7 +40,6 @@
     "tasks": "Tasks",
     "meditation": "Meditation",
     "sos": "SOS",
-    "chibi": "Chibi Studio",
     "health": "Weight & BMI",
     "profile": "Profile",
     "neighbor": "Neighbor",
@@ -444,7 +443,7 @@
       },
       "chooseMenu": {
         "title": "Choose what you see",
-        "body": "Weight, SOS and Chibi Studio are hidden for a tidier menu, and your data is safe. Bring them back, or hide others, in Settings → Features to show."
+        "body": "Weight and SOS are hidden for a tidier menu, and your data is safe. Bring them back, or hide others, in Settings → Features to show."
       }
     }
   },
@@ -512,133 +511,6 @@
     "push": "Take 10 seconds to update your log.",
     "open": "Log now",
     "later": "Later"
-  },
-  "Chibi": {
-    "title": "Chibi Studio",
-    "subtitle": "Pick an outfit, pose and expression, then let AI draw your chibi.",
-    "back": "Back",
-    "shuffle": "Shuffle",
-    "emptyPreview": "Make your picks, then press Draw chibi",
-    "generating": "Drawing, usually under a minute…",
-    "generate": "Draw chibi",
-    "regenerate": "Draw again",
-    "copyPrompt": "Copy prompt",
-    "copied": "Copied",
-    "download": "Download PNG",
-    "resultAlt": "The chibi you just drew",
-    "costHint": "Each drawing uses the paid Gemini API. You can also copy the prompt into another tool for free.",
-    "referenceHint": "This outfit card is sent to the AI as a reference image.",
-    "headRatio": "{ratio} heads tall",
-    "noteLabel": "Extra details (optional)",
-    "notePlaceholder": "E.g. round glasses, hugging a teddy bear",
-    "poseReferenceHint": "This mannequin is sent along so the AI places the limbs correctly.",
-    "credit": "Outfit cards and pose mannequins from",
-    "modes": {
-      "solo": "Solo",
-      "duo": "Couple 💞"
-    },
-    "duoPoses": {
-      "hug": "Tight hug",
-      "backHug": "Back hug",
-      "holdHands": "Hold hands",
-      "cheekKiss": "Cheek kiss",
-      "kiss": "Kiss",
-      "shoulder": "Asleep on shoulder",
-      "videoCall": "Video call",
-      "reunion": "Airport reunion",
-      "dance": "Slow dance",
-      "study": "Study together"
-    },
-    "sections": {
-      "partner": "Partner: outfit and hair",
-      "outfit": "Outfit",
-      "pose": "Pose",
-      "face": "Expression and hair",
-      "style": "Style"
-    },
-    "outfits": {
-      "tiger": "Tiger hoodie",
-      "panda": "Panda hoodie",
-      "cat": "Cat hoodie",
-      "lion": "Lion hoodie",
-      "trench": "Trench coat",
-      "shearling": "Shearling coat",
-      "tech": "Techwear",
-      "tunic": "Ink-wash tunic",
-      "butler": "Royal butler",
-      "astral": "Astral swordsman",
-      "mage": "Astrology mage",
-      "xianxia": "Sword immortal",
-      "hanfu": "Bamboo hanfu",
-      "mamian": "Mamian skirt",
-      "knit": "Knit and scarf",
-      "coat": "Oatmeal coat",
-      "cardigan": "Taro cardigan"
-    },
-    "poses": {
-      "wave": "Wave",
-      "cheer": "Cheer",
-      "hips": "Hands on hips",
-      "jump": "Jump",
-      "crouch": "Chin rest",
-      "hug": "Hug knees",
-      "study": "Study",
-      "read": "Read",
-      "meditate": "Meditate",
-      "walk": "Walk",
-      "drink": "Drink water",
-      "stretch": "Stretch",
-      "kick": "One-leg kick",
-      "lookBack": "Look back",
-      "kneel": "Kneel",
-      "lounge": "Lounge",
-      "belly": "Tummy and music",
-      "laptop": "Laptop",
-      "overtime": "Overtime slump",
-      "sleep": "Sleep"
-    },
-    "expressions": {
-      "happy": "Happy",
-      "determined": "Determined",
-      "sleepy": "Sleepy",
-      "shy": "Shy",
-      "proud": "Proud",
-      "teary": "Teary"
-    },
-    "hairs": {
-      "messy": "Short messy",
-      "bob": "Bob",
-      "long": "Long straight",
-      "curly": "Curly",
-      "twin": "Twin braids",
-      "bun": "Top bun"
-    },
-    "hairColors": {
-      "black": "Black",
-      "brown": "Brown",
-      "blonde": "Honey blonde",
-      "silver": "Silver",
-      "pink": "Pink",
-      "blue": "Dusty blue"
-    },
-    "styles": {
-      "sticker": "Sticker",
-      "toy": "3D toy",
-      "watercolor": "Watercolor",
-      "pixel": "Pixel"
-    },
-    "outputs": {
-      "single": "Single character",
-      "sheet": "5 × 2 sprite sheet"
-    },
-    "errors": {
-      "unauthorized": "Please sign in again.",
-      "noKey": "GEMINI_API_KEY isn't configured, so drawing is off. You can still copy the prompt.",
-      "quota": "Gemini refused: the key is out of quota or billing is off. You can still copy the prompt.",
-      "noImage": "The AI returned no image. Try changing the extra details.",
-      "failed": "Couldn't draw it. Please try again later.",
-      "copy": "The browser blocked copying the prompt."
-    }
   },
   "Wardrobe": {
     "slot_outfit": "Outfits",
@@ -844,14 +716,6 @@
         "s3": "Habit strength: missing a day lowers it a little, it doesn't wipe it out.",
         "s4": "The 60-day calendar: the darker the square, the more you did that day.",
         "tip": "The charts need a few days of data before they mean much."
-      },
-      "chibi": {
-        "title": "Chibi Studio",
-        "purpose": "Make your own chibi picture with AI.",
-        "s1": "Choose an outfit, pose, expression and hair, or shuffle for a random mix.",
-        "s2": "Start drawing and wait, usually under a minute.",
-        "s3": "If you like it, download the PNG right away. Pictures aren't stored in the app.",
-        "tip": "Each drawing uses the paid Gemini API. To do it for free, copy the prompt into another tool."
       },
       "goals": {
         "title": "Yearly goals",

@@ -18,7 +18,6 @@ export const GUIDES = {
   sos: { emoji: "🛟", steps: ["📝", "📈", "🤝", "💬"] },
   analytics: { emoji: "📊", steps: ["🗓️", "🔥", "💪", "🟩"] },
   notifications: { emoji: "🔔", steps: ["📲", "⏰", "🏡", "🧩"] },
-  chibi: { emoji: "🪄", steps: ["👕", "🎨", "💾"] },
 } as const satisfies Record<string, { emoji: string; steps: readonly string[] }>;
 
 export type GuideId = keyof typeof GUIDES;

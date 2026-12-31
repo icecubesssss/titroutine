@@ -21,7 +21,6 @@ const GROUPS = [
     items: [
       { key: "shop", emoji: "🛒" },
       { key: "neighbor", emoji: "🏡" },
-      { key: "chibi", emoji: "🪄" },
     ],
   },
   {

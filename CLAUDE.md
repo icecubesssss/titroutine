@@ -98,7 +98,7 @@ cd apps/web && npm test           # streak rules (tests/*.test.ts, plain node)
 | Yearly goals + vision board (`?year=`, `?user=` for a neighbour) | `apps/web/src/app/[locale]/(pages)/goals/page.tsx` |
 | Login | `apps/web/src/app/[locale]/login/page.tsx` |
 | Analytics | `apps/web/src/app/[locale]/analytics/page.tsx` |
-| Meditation / Health / SOS / Chibi | `apps/web/src/app/[locale]/(pages)/{meditation,health,sos,chibi}/page.tsx` |
+| Meditation / Health / SOS | `apps/web/src/app/[locale]/(pages)/{meditation,health,sos}/page.tsx` |
 | Frame of those pages and goals (left bar, phone bottom bar, toaster) | `apps/web/src/app/[locale]/(pages)/layout.tsx` → `components/shell/AppShell.tsx`; each page scrolls in `shell/Page.tsx` |
 | Email report API | `apps/web/src/app/api/send-report/route.ts` |
 | Layout (locale wrapper) | `apps/web/src/app/[locale]/layout.tsx` |
@@ -148,7 +148,6 @@ modal routing) and renders the companion's room inline.
 | MeditationView | `components/meditation/MeditationView.tsx` | Meditation timer + history |
 | HealthView | `components/health/HealthView.tsx` | Weight + body metrics |
 | SosView | `components/sos/SosView.tsx` | SOS recovery (tabs in `components/sos/`) |
-| ChibiStudio | `components/chibi/ChibiStudio.tsx` | AI chibi generator |
 | FloatingPomodoro | `components/focus/FloatingPomodoro.tsx` | Focus screen: full screen on every device, or a small pill when minimized; Pomodoro + YouTube/ambient audio. The timer survives a reload (`lib/focus_session.ts`). Opens by itself on phones only |
 | PushSettings / PushSetupHelp / PushNudge / PushSync | `components/push/*` | Notification settings, "is it set up?" check + how-to, offer on the home screen, silent re-registration |
 | VinylPlayer / FocusIntro | `components/focus/{VinylPlayer,FocusIntro}.tsx` | The timer drawn as a record; short intro before a fresh focus session |
@@ -186,7 +185,7 @@ modal routing) and renders the companion's room inline.
 | DesktopSidebar | `components/home/DesktopSidebar.tsx` | Left sidebar (desktop) |
 | BottomNav | `components/home/BottomNav.tsx` | Phone navigation: Home, Habits, Tasks, More |
 | MoreSheet | `components/home/MoreSheet.tsx` | Every other feature, grouped |
-| (rules) nav | `lib/nav.ts` | Which features show in the left bar and in MoreSheet: `isNavShown`; chosen in Settings (`preferences.nav`). Health, SOS and Chibi are hidden by default |
+| (rules) nav | `lib/nav.ts` | Which features show in the left bar and in MoreSheet: `isNavShown`; chosen in Settings (`preferences.nav`). Health and SOS are hidden by default |
 | SettingsModal | `components/home/SettingsModal.tsx` | Settings |
 
 #### Shop & Economy

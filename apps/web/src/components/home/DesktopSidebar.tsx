@@ -20,7 +20,7 @@ export function DesktopSidebar({
   onSettings,
   onNeighbor,
 }: {
-  activeTab?: "habits" | "tasks" | "meditation" | "sos" | "health" | "chibi" | "goals";
+  activeTab?: "habits" | "tasks" | "meditation" | "sos" | "health" | "goals";
   /** Features the user shows or hides (Settings). */
   nav?: NavChoice;
   onHome: () => void;
@@ -57,7 +57,6 @@ export function DesktopSidebar({
     ...(onHealth
       ? [{ key: "health", label: t("health"), Icon: Scale, onClick: onHealth, active: activeTab === "health" }]
       : []),
-    { key: "chibi", label: t("chibi"), Icon: WandSparkles, onClick: () => router.push(`/${locale}/chibi`), active: activeTab === "chibi" },
     ...(onNeighbor ? [{ key: "neighbor", label: t("neighborSidebar"), Icon: Users, onClick: onNeighbor }] : []),
     { key: "shop", label: t("shop"), Icon: ShoppingBag, onClick: onShop },
     { key: "analytics", label: t("analytics"), Icon: BarChart3, onClick: onAnalytics },

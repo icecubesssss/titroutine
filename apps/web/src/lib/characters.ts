@@ -12,7 +12,7 @@
 // falls back to both companions playing a solo action in sync (see lib/coop.ts).
 
 /** Registry keys. Persisted in `profiles.character_id`. */
-export type CharacterId = "pandagirl" | "tigerboy";
+export type CharacterId = "pandagirl" | "tigerboy" | "catgirl" | "lionboy";
 
 export const DEFAULT_CHARACTER_ID: CharacterId = "pandagirl";
 
@@ -67,6 +67,8 @@ export interface CharacterConfig {
    * character as "coming soon" and the server refuses to switch to it.
    */
   available: boolean;
+  /** Only the original clothes are drawn: hats and glasses fit, other outfits do not exist. */
+  onlyBase?: boolean;
   /** Action used whenever the requested one has no sheet. */
   fallbackAction: CharacterAction;
   actions: Partial<Record<CharacterAction, SpriteSheetConfig>>;
@@ -148,6 +150,36 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
       idle: sheet("tigerboy", "idle"),
       working: sheet("tigerboy", "working"),
       wave: waveSheet("tigerboy"),
+    },
+  },
+  catgirl: {
+    id: "catgirl",
+    defaultName: "Cat Girl",
+    emoji: "🐱",
+    defaultScale: 0.16,
+    duoScale: 0.26,
+    available: true,
+    onlyBase: true,
+    fallbackAction: "idle",
+    actions: {
+      idle: sheet("catgirl", "idle"),
+      working: sheet("catgirl", "working"),
+      wave: waveSheet("catgirl"),
+    },
+  },
+  lionboy: {
+    id: "lionboy",
+    defaultName: "Lion Boy",
+    emoji: "🦁",
+    defaultScale: 0.16,
+    duoScale: 0.26,
+    available: true,
+    onlyBase: true,
+    fallbackAction: "idle",
+    actions: {
+      idle: sheet("lionboy", "idle"),
+      working: sheet("lionboy", "working"),
+      wave: waveSheet("lionboy"),
     },
   },
 };

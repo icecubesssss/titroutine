@@ -54,7 +54,7 @@ export async function loadWidget(supabase: Supabase, userId: string) {
     today,
     streak: streak?.streak ?? profile.current_streak ?? 0,
     /** Drawn by extension/scene.js from `/assets/characters/<id>/wear/<action>_<layer>.webp`. */
-    companion: { id: getCharacter(profile.character_id).id, layers: spriteLayers(wornFrom(inventory.data?.equipped_items)) },
+    companion: { id: getCharacter(profile.character_id).id, layers: spriteLayers(profile.character_id, wornFrom(inventory.data?.equipped_items)) },
     habits: (habits.data ?? [])
       .filter((h) => {
         const frequency = h.frequency as HabitFrequency | null;

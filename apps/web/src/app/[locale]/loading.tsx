@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { TitHead } from "@/components/ui/TitHead";
 
 // Shown while a server page under [locale] streams in (first load, analytics).
 // Date navigation on the home page runs inside a transition, so it keeps the
@@ -8,7 +9,7 @@ export default function Loading() {
 
   return (
     <main className="flex h-dvh flex-col items-center justify-center gap-4 bg-earth-bg text-earth-text">
-      <span className="text-6xl animate-bounce select-none" aria-hidden="true">🐰</span>
+      <TitHead size={88} className="animate-bounce" />
       <p className="text-sm font-bold text-theme-text/65" role="status">{t("loading")}</p>
     </main>
   );

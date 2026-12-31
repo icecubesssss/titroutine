@@ -9,6 +9,7 @@ import { Check, RotateCcw } from "lucide-react";
 import { buyWearablesAction, wearItemsAction } from "@/app/[locale]/actions";
 import { AccessoryThumb } from "@/components/pet/CharacterAccessories";
 import { CharacterCompanion } from "@/components/pet/CharacterCompanion";
+import { getCharacter } from "@/lib/characters";
 import {
   WEARABLES,
   WEAR_GROUPS,
@@ -37,6 +38,8 @@ const Coin = () => (
 );
 
 const GROUPS = Object.keys(WEAR_GROUPS) as WearGroup[];
+/** Drawn as part of the sprite, so they only exist for characters that have those sheets. */
+const CLOTHES: readonly WearGroup[] = ["outfit", "print", "bottom"];
 
 /** Dress-up tab: tap to try on in the mirror, mix across slots, then buy / wear / take off. */
 export const WardrobeTab: React.FC<WardrobeTabProps> = ({
@@ -51,7 +54,9 @@ export const WardrobeTab: React.FC<WardrobeTabProps> = ({
   const t = useTranslations("Wardrobe");
   const tShop = useTranslations("Shop");
   const router = useRouter();
-  const [group, setGroup] = useState<WearGroup>("outfit");
+  const { onlyBase } = getCharacter(characterId);
+  const groups = onlyBase ? GROUPS.filter((g) => !CLOTHES.includes(g)) : GROUPS;
+  const [group, setGroup] = useState<WearGroup>(groups[0]);
   /** Tried-on items the user hasn't bought yet; owned items are worn right away. */
   const [trying, setTrying] = useState<Worn>({});
   const [error, setError] = useState<string | null>(null);
@@ -167,7 +172,7 @@ export const WardrobeTab: React.FC<WardrobeTabProps> = ({
 
       {/* Groups */}
       <div className="flex gap-2 overflow-x-auto">
-        {GROUPS.map((s) => (
+        {groups.map((s) => (
           <button
             key={s}
             type="button"
@@ -183,6 +188,10 @@ export const WardrobeTab: React.FC<WardrobeTabProps> = ({
           </button>
         ))}
       </div>
+
+      {onlyBase && (
+        <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">{t("onlyBase")}</p>
+      )}
 
       {blockedBy && (
         <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">

@@ -218,7 +218,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `viewport`
 - `RootLayout()`
 
-**loading.tsx** (16)
+**loading.tsx** (17)
 - `Loading()`: Shown while a server page under [locale] streams in (first load, analytics).
 
 ## app/[locale]/login
@@ -228,12 +228,12 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `signUp()`
 - `signOut()`
 
-**page.tsx** (132)
+**page.tsx** (133)
 - `LoginPage()`
 
 ## app/[locale]
 
-**not-found.tsx** (24)
+**not-found.tsx** (25)
 - `NotFound()`: Rendered for notFound() anywhere under [locale], including unknown paths (caught by [...rest]/page.tsx).
 
 **page.tsx** (21)
@@ -398,7 +398,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 **CelebrationModal.tsx** (163)
 - `CelebrationModal`
 
-**DesktopSidebar.tsx** (112)
+**DesktopSidebar.tsx** (113)
 - `DesktopSidebar()`
 
 **HabitActionsSheet.tsx** (89)
@@ -445,7 +445,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 **TodayCard.tsx** (94)
 - `TodayCard()`: Phones only: today's progress and the next habit, on top of the room, so the main job of the app is one tap away instead of hidden behind a menu.
 
-**WardrobeTab.tsx** (271)
+**WardrobeTab.tsx** (280)
 - `WardrobeTab`: Dress-up tab: tap to try on in the mirror, mix across slots, then buy / wear / take off.
 
 **WelcomeBack.tsx** (175)
@@ -602,6 +602,9 @@ Paths are relative to `apps/web/src`; the number is the line count.
 **ModalShell.tsx** (97)
 - `ModalShell()`: Overlay element shared by the modals: dialog semantics, Escape to close, Tab kept inside, and focus handed back on close.
 
+**TitHead.tsx** (6): Tit, the app's mascot: Tiger Boy's head.
+- `TitHead()`: Tit, the app's mascot: Tiger Boy's head.
+
 **Toaster.tsx** (73)
 - `showToast()`: Shows a short message at the bottom of the screen.
 - `Toaster()`: Mount once per screen that calls `showToast`.
@@ -659,7 +662,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `nextUncelebratedBadge()`: The next milestone whose "you unlocked a badge!" celebration hasn't been shown yet, or null if none is pending.
 - types: `BadgeItem`
 
-**characters.ts** (214): Companion characters — the single place that knows which sprite sheet belongs to which character + action.
+**characters.ts** (246): Companion characters — the single place that knows which sprite sheet belongs to which character + action.
 - `DEFAULT_CHARACTER_ID`
 - `CHARACTERS`
 - `CHARACTER_IDS`
@@ -920,7 +923,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `uploadVisionImage()`: Decodes, resizes, compresses, and uploads a vision board image to Supabase Storage.
 - types: `VisionUploadErrorCode`
 
-**wardrobe.ts** (136): Dress-up catalogue for the companion.
+**wardrobe.ts** (138): Dress-up catalogue for the companion.
 - `WEAR_SLOTS`: One item per slot; items in different slots always stack.
 - `WEAR_GROUPS`: Shop tabs.
 - `WEARABLES`: What the shop sells.
@@ -933,12 +936,12 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `withWorn()`: `equipped_items` with the clothes replaced by `worn`; everything else is kept.
 - types: `WearSlot`, `WearGroup`, `Wearable`, `WearableId`, `Worn`, `LookChange`
 
-**wardrobeAnchors.ts** (90)
+**wardrobeAnchors.ts** (102)
 - `HEAD_ANCHORS`
 - `OUTFIT_ANCHORS`: Overrides for outfits that replace the hoodie.
 - types: `HeadAnchor`
 
-**widget_script.ts** (226): The iPhone/iPad widget: a script for the free app Scriptable, which the user copies from Settings.
+**widget_script.ts** (256): The iPhone/iPad widget: a script for the free app Scriptable, which the user copies from Settings.
 - `widgetScript()`
 - types: `WidgetTexts`
 

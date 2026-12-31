@@ -5,6 +5,7 @@
 // Storage reuses the inventory row: owned items are `wear:<id>` in unlocked_items,
 // worn items are `wear_<slot>: <id>` in equipped_items. No migration needed.
 
+import { CHARACTERS, CHARACTER_IDS, getCharacter } from "./characters";
 import { OUTFIT_ANCHORS } from "./wardrobeAnchors";
 
 /** One item per slot; items in different slots always stack. */
@@ -80,7 +81,7 @@ export type WearableId = (typeof CATALOGUE)[number]["id"];
 
 /** What the shop sells. An outfit still waiting for its art stays hidden. */
 export const WEARABLES: readonly (Wearable & { id: WearableId })[] = CATALOGUE.filter(
-  (w) => !("drawn" in w) || Object.values(OUTFIT_ANCHORS).every((outfits) => outfits[w.id])
+  (w) => !("drawn" in w) || CHARACTER_IDS.every((id) => CHARACTERS[id].onlyBase || OUTFIT_ANCHORS[id][w.id])
 );
 
 /** What a companion has on, one item per slot. */
@@ -102,7 +103,8 @@ export function isFullBody(outfit: string | null | undefined): boolean {
 }
 
 /** Sprite layers for a look, bottom first. Names match the files in `<id>/wear/`. */
-export function spriteLayers(worn: Worn | undefined): string[] {
+export function spriteLayers(characterId: string | null | undefined, worn: Worn | undefined): string[] {
+  if (getCharacter(characterId).onlyBase) return ["base"];
   const outfit = findWearable(worn?.outfit);
   if (outfit?.drawn) return [outfit.id];
   const base = outfit ? (outfit.printed && worn?.print ? `${outfit.id}-plain` : outfit.id) : "base";

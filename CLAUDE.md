@@ -1,6 +1,6 @@
 # CLAUDE.md — Titroutine
 
-Cozy habit tracker + virtual rabbit companion. Turborepo monorepo. The app code
+Cozy habit tracker + virtual companion. The mascot is **Tít** = Tiger Boy (`components/ui/TitHead.tsx`, app icons). Turborepo monorepo. The app code
 is all in `apps/web` (Next.js 16 App Router, React 19, Supabase, Tailwind).
 
 ## Start here
@@ -206,7 +206,7 @@ modal routing) and renders the companion's room inline.
 |---|---|---|
 | game.ts | `lib/game.ts` | `ratchetStage`, `effectiveStreak` (neighbours only), `evaluateFreezeMilestones`, `STAGE_STREAK_THRESHOLDS` |
 | habit_mark.ts | `lib/habit_mark.ts` | Box rules: `nextMark` (✓ → ✗ → empty), `readMark` / `logForMark` (storage), `markCoins` |
-| characters.ts | `lib/characters.ts` | Companion registry: `CHARACTERS`, `resolveSheet`, `hasSheet`, `characterDisplayName` |
+| characters.ts | `lib/characters.ts` | Companion registry (`onlyBase`: Cat Girl and Lion Boy have no outfit sheets yet, accessories only): `CHARACTERS`, `resolveSheet`, `hasSheet`, `characterDisplayName` |
 | coop.ts | `lib/coop.ts` | Co-op kinds, rewards, daily caps, affection gates (`coopBlockReason`) |
 | coop_server.ts | `lib/coop_server.ts` | `countCoopsSentToday` — server-only, shared by loader + actions |
 | analytics.ts | `lib/analytics.ts` | Analytics data processing |

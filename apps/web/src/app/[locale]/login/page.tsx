@@ -1,5 +1,6 @@
 "use client";
 
+import { TitHead } from "@/components/ui/TitHead";
 import { useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { DuoButton } from "@/components/ui/DuoButton";
@@ -47,7 +48,7 @@ export default function LoginPage() {
       <div className="w-full max-w-sm">
         {/* Branding */}
         <div className="mb-8 flex flex-col items-center gap-2 text-center">
-          <span className="text-6xl">🐰</span>
+          <TitHead size={88} />
           <h1 className="text-3xl font-black tracking-tight">Titroutine</h1>
           <p className="text-sm font-medium text-gray-500">{t("tagline")}</p>
         </div>

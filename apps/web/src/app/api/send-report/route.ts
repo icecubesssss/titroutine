@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     const { data, error } = await resend.emails.send({
       from: 'Titroutine <onboarding@resend.dev>', // Resend free-tier default sender
       to: email,
-      subject: `🐰 Your Daily Titroutine Report - ${streak} Days Streak!`,
+      subject: `🐯 Your Daily Titroutine Report - ${streak} Days Streak!`,
       html: `
         <div style="font-family: sans-serif; max-width: 500px; margin: 0 auto; background-color: #FDFBF7; padding: 20px; border-radius: 16px; border: 2px solid #E5E7EB;">
           <h2 style="color: #8B4513; text-align: center;">Daily Habit Report</h2>
@@ -46,13 +46,13 @@ export async function POST(request: Request) {
               <li style="margin-bottom: 10px;">🔥 <strong>Current Streak:</strong> ${streak} Days</li>
               <li style="margin-bottom: 10px;">💰 <strong>Coins:</strong> ${coins}</li>
               <li style="margin-bottom: 10px;">✅ <strong>Habits Completed:</strong> ${habitsCompleted} / ${totalHabits}</li>
-              <li>🐾 <strong>Pet Status:</strong> ${isEgg ? 'Cozy Egg' : 'Hopping Bunny'}</li>
+              <li>🐾 <strong>Pet Status:</strong> ${isEgg ? 'Cozy Egg' : 'Tit, all grown up'}</li>
             </ul>
           </div>
 
           <p style="text-align: center; color: #9CA3AF; font-size: 14px;">
             Keep up the good work and see you tomorrow! <br/>
-            - Your Virtual Pet 🐰
+            - Tit 🐯
           </p>
         </div>
       `,

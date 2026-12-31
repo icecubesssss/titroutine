@@ -1,5 +1,6 @@
 "use client";
  
+import { TitHead } from "@/components/ui/TitHead";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Home, ListTodo, ShoppingBag, BarChart3, Settings, Users, Flower2, Scale, ShieldAlert, Target, WandSparkles } from "lucide-react";
@@ -68,7 +69,7 @@ export function DesktopSidebar({
       <div className="flex flex-col gap-6 overflow-y-auto no-scrollbar">
         {/* Logo / Brand */}
         <div className="flex items-center gap-2.5 px-2 shrink-0">
-          <span className="text-3xl">🐰</span>
+          <TitHead size={40} />
           <div>
             <h1 className="text-lg font-black tracking-tight leading-none text-theme-text">Titroutine</h1>
             <span className="text-[10px] font-bold text-theme-text/65 tracking-wider uppercase">Workspace</span>

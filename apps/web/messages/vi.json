@@ -47,7 +47,7 @@
     "cleanSpotTitle": "Dọn dẹp chỗ này (tốn {cost} năng lượng)",
     "cleanEnergyTitle": "Năng lượng dọn dẹp — hoàn thành thói quen để tích thêm. Đã dọn {cleaned}/{total} chỗ bừa bộn",
     "footerGreeting": "Chúc bạn một ngày an yên! 🌱",
-    "footerSub": "Cùng thỏ cưng xây dựng thói quen tốt",
+    "footerSub": "Cùng Tít xây dựng thói quen tốt",
     "weeklyPerformance": "Hiệu suất tuần",
     "maximizeBoard": "Phóng to bảng công việc",
     "restoreBoard": "Thu nhỏ, hiện lại phòng",
@@ -184,7 +184,7 @@
     "slot_rug": "Thảm",
     "slot_object": "Đồ đạc",
     "slot_outfit": "Trang phục",
-    "slot_accessory": "Phụ kiện thỏ",
+    "slot_accessory": "Phụ kiện",
     "tabFocus": "Đồ Tập Trung",
     "tabHabits": "Thói Quen & Huy Hiệu",
     "focusHint": "Hoàn thành công việc trong bảng Công việc để nhận thêm Focus Tokens.",
@@ -449,12 +449,12 @@
     }
   },
   "System": {
-    "loading": "Thỏ đang chạy tới đây...",
+    "loading": "Tít đang chạy tới đây...",
     "errorTitle": "Ôi, có gì đó trục trặc rồi",
-    "errorBody": "Thỏ vấp phải một hòn sỏi nhỏ. Bạn thử lại nhé, dữ liệu của bạn vẫn an toàn.",
+    "errorBody": "Tít vấp phải một hòn sỏi nhỏ. Bạn thử lại nhé, dữ liệu của bạn vẫn an toàn.",
     "retry": "Thử lại",
     "notFoundTitle": "Không tìm thấy trang này",
-    "notFoundBody": "Thỏ đã đào khắp nơi mà không thấy trang bạn cần.",
+    "notFoundBody": "Tít đã tìm khắp nơi mà không thấy trang bạn cần.",
     "backHome": "Về nhà"
   },
   "Analytics": {
@@ -502,7 +502,7 @@
     "moodDoneDown": "Những ngày bạn làm “{habit}”, mood trung bình thấp hơn {diff} điểm",
     "moodSlipUp": "Những ngày bạn vi phạm “{habit}”, mood trung bình cao hơn {diff} điểm",
     "moodSlipDown": "Những ngày bạn vi phạm “{habit}”, mood trung bình thấp hơn {diff} điểm",
-    "moodInsightsEmpty": "Ghi mood thêm vài ngày nữa để thỏ tìm ra điều gì giúp bạn vui hơn nhé 🐰",
+    "moodInsightsEmpty": "Ghi mood thêm vài ngày nữa để Tít tìm ra điều gì giúp bạn vui hơn nhé 🐯",
     "moodInsightsNote": "Thang mood 1–5. Đây là tương quan, chưa chắc là nguyên nhân."
   },
   "SosReminder": {
@@ -692,7 +692,8 @@
     "item_pants_olive": "Quần Rêu",
     "item_pants_rose": "Quần Hồng",
     "item_pants_wine": "Quần Đỏ Rượu",
-    "item_pants_lilac": "Quần Tím"
+    "item_pants_lilac": "Quần Tím",
+    "onlyBase": "Nhân vật này mới có bộ đồ gốc. Mũ, kính và phụ kiện vẫn đeo được."
   },
   "Onboarding": {
     "label": "Làm quen với Titroutine",
@@ -1461,7 +1462,7 @@
       "high": "Gấp"
     },
     "self": "Bản thân",
-    "pet": "Thỏ cưng",
+    "pet": "Tít",
     "emptyColumn": "Kéo thả hoặc thêm việc vào đây",
     "timeUp": "⏰ Hết giờ!",
     "edit": "Chỉnh sửa công việc",
@@ -1560,7 +1561,7 @@
     "assigneeLabel": "Người làm",
     "assigneeHint": "Người thực hiện công việc",
     "self": "Bản thân",
-    "pet": "Thỏ cưng 🐰",
+    "pet": "Tít 🐯",
     "priorityLabel": "Độ ưu tiên",
     "priorityHint": "Độ ưu tiên công việc",
     "priority": {

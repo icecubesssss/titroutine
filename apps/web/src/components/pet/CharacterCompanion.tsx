@@ -71,7 +71,7 @@ export const CharacterCompanion: React.FC<CharacterCompanionProps> = ({
 
   // CSS paints the first background on top, so the layers go in reverse.
   const { outfitUrl } = sheet;
-  const urls = outfitUrl ? spriteLayers(worn).map(outfitUrl).reverse() : [sheet.spriteUrl];
+  const urls = outfitUrl ? spriteLayers(resolved.characterId, worn).map(outfitUrl).reverse() : [sheet.spriteUrl];
 
   const frame = currentFrame % totalFrames;
   const { characterId: drawnId, resolvedAction } = resolved;

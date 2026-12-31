@@ -449,12 +449,12 @@
     }
   },
   "System": {
-    "loading": "兔兔正在蹦过来...",
+    "loading": "Tit 正在跑过来...",
     "errorTitle": "哎呀，出了点问题",
-    "errorBody": "兔兔被小石子绊了一下。请再试一次，你的数据很安全。",
+    "errorBody": "Tit 被小石子绊了一下。请再试一次，你的数据很安全。",
     "retry": "重试",
     "notFoundTitle": "找不到这个页面",
-    "notFoundBody": "兔兔到处都挖遍了，也没找到这个页面。",
+    "notFoundBody": "Tit 到处都找遍了，也没找到这个页面。",
     "backHome": "回家"
   },
   "Analytics": {
@@ -502,7 +502,7 @@
     "moodDoneDown": "完成「{habit}」的日子，平均心情低 {diff} 分",
     "moodSlipUp": "破戒「{habit}」的日子，平均心情高 {diff} 分",
     "moodSlipDown": "破戒「{habit}」的日子，平均心情低 {diff} 分",
-    "moodInsightsEmpty": "再多记录几天心情，兔兔就能发现什么让你更开心 🐰",
+    "moodInsightsEmpty": "再多记录几天心情，Tit 就能发现什么让你更开心 🐯",
     "moodInsightsNote": "心情按 1–5 分计。这只是相关性，不一定是因果。"
   },
   "SosReminder": {
@@ -692,7 +692,8 @@
     "item_pants_olive": "橄榄绿裤",
     "item_pants_rose": "粉色裤",
     "item_pants_wine": "酒红裤",
-    "item_pants_lilac": "淡紫裤"
+    "item_pants_lilac": "淡紫裤",
+    "onlyBase": "这个角色目前只有原装服装。帽子、眼镜和配饰仍可佩戴。"
   },
   "Onboarding": {
     "label": "欢迎使用 Titroutine",
@@ -1461,7 +1462,7 @@
       "high": "紧急"
     },
     "self": "自己",
-    "pet": "兔兔",
+    "pet": "Tit",
     "emptyColumn": "把任务拖到这里，或添加一个",
     "timeUp": "⏰ 时间到！",
     "edit": "编辑任务",
@@ -1560,7 +1561,7 @@
     "assigneeLabel": "执行者",
     "assigneeHint": "谁来做这个任务",
     "self": "自己",
-    "pet": "兔兔 🐰",
+    "pet": "Tit 🐯",
     "priorityLabel": "优先级",
     "priorityHint": "任务优先级",
     "priority": {

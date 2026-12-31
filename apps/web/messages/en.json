@@ -449,12 +449,12 @@
     }
   },
   "System": {
-    "loading": "Bunny is hopping over...",
+    "loading": "Tit is running over...",
     "errorTitle": "Oops, something went wrong",
-    "errorBody": "Bunny tripped on a little pebble. Please try again — your data is safe.",
+    "errorBody": "Tit tripped on a little pebble. Please try again — your data is safe.",
     "retry": "Try again",
     "notFoundTitle": "Page not found",
-    "notFoundBody": "Bunny dug everywhere but couldn't find this page.",
+    "notFoundBody": "Tit looked everywhere but couldn't find this page.",
     "backHome": "Back home"
   },
   "Analytics": {
@@ -502,7 +502,7 @@
     "moodDoneDown": "On days you do “{habit}”, your mood is {diff} points lower on average",
     "moodSlipUp": "On days you slip on “{habit}”, your mood is {diff} points higher on average",
     "moodSlipDown": "On days you slip on “{habit}”, your mood is {diff} points lower on average",
-    "moodInsightsEmpty": "Log your mood a few more days and Bunny will spot what lifts you up 🐰",
+    "moodInsightsEmpty": "Log your mood a few more days and Tit will spot what lifts you up 🐯",
     "moodInsightsNote": "Mood on a 1–5 scale. This is correlation, not necessarily cause."
   },
   "SosReminder": {
@@ -692,7 +692,8 @@
     "item_pants_olive": "Olive Pants",
     "item_pants_rose": "Pink Pants",
     "item_pants_wine": "Wine Pants",
-    "item_pants_lilac": "Lilac Pants"
+    "item_pants_lilac": "Lilac Pants",
+    "onlyBase": "This character only has its original outfit for now. Hats, glasses and accessories still fit."
   },
   "Onboarding": {
     "label": "Welcome to Titroutine",
@@ -1461,7 +1462,7 @@
       "high": "Urgent"
     },
     "self": "Me",
-    "pet": "Bunny",
+    "pet": "Tit",
     "emptyColumn": "Drag a task here or add one",
     "timeUp": "⏰ Time’s up!",
     "edit": "Edit task",
@@ -1560,7 +1561,7 @@
     "assigneeLabel": "Who",
     "assigneeHint": "Who does this task",
     "self": "Me",
-    "pet": "Bunny 🐰",
+    "pet": "Tit 🐯",
     "priorityLabel": "Priority",
     "priorityHint": "Task priority",
     "priority": {

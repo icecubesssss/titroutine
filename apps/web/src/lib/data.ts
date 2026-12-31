@@ -15,6 +15,7 @@ import { countCoopsSentToday } from "./coop_server";
 import { isScheduledDay, weeklyQuotaStreak, weeklyTarget } from "./habit_schedule";
 import { loadStreak } from "./streak_server";
 import { habitStrength } from "./habit_strength";
+import { readMark, type HabitMark } from "./habit_mark";
 import type {
   ActiveVisit,
   DashboardData,
@@ -395,6 +396,11 @@ export async function getDashboard(targetDateStr?: string): Promise<DashboardDat
         value: log?.value ?? null,
         weeklyLogs: weeklyLogsByHabit.get(h.id) || {},
         weeklyFailed: weeklyFailedByHabit.get(h.id) || {},
+        weeklyMarks: Object.fromEntries(
+          ((logRows ?? []) as LogRow[])
+            .filter((l) => l.habit_id === h.id)
+            .map((l): [string, HabitMark] => [l.date, readMark(h.type ?? "boolean", l)])
+        ),
         streak: calculateStreak(completedDates, today, freq),
         strength: habitStrength(
           { completed: completedDates, frequency: freq, isNegative: h.type === "negative", createdAt },

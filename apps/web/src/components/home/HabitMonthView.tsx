@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
@@ -15,12 +15,14 @@ import {
   startOfMonth,
   subMonths,
 } from "date-fns";
-import { getHabitMonthAction, toggleHabitAction } from "@/app/[locale]/actions";
+import { getHabitMonthAction } from "@/app/[locale]/actions";
+import { markKey } from "@/components/home/hooks/useHabitMarks";
+import { nextMark, type HabitMark } from "@/lib/habit_mark";
 import { isScheduledDay } from "@/lib/habit_schedule";
 import type { HabitWithLog } from "@/lib/types";
 
-type MonthLogs = { completed: Set<string>; failed: Set<string> };
-type CellKind = "done" | "failed" | "violated" | "clean" | "missed" | "open" | "off" | "future";
+type MonthLogs = Record<string, HabitMark>;
+type CellKind = "done" | "kept" | "failed" | "violated" | "clean" | "missed" | "open" | "off" | "future";
 
 // Expanded month calendar for one habit card (Habit-Rabbit / Loop style), with
 // ◀ ▶ month navigation. Fetched months are cached; the dashboard's fresh data
@@ -30,22 +32,22 @@ export function HabitMonthView({
   habit,
   today,
   currentDate,
-  onRefresh,
+  overrides,
+  onMark,
 }: {
   habit: HabitWithLog;
   /** Real today in the user's timezone (YYYY-MM-DD). */
   today: string;
   /** Day the dashboard is showing; the calendar opens on its month. */
   currentDate: string;
-  /** Revalidate parent data on retroactive check-in. */
-  onRefresh?: () => void;
+  /** Marks set in this session, by `habitId:date`. */
+  overrides: Record<string, HabitMark>;
+  onMark: (date: string, from: HabitMark, to: HabitMark) => void;
 }) {
   const t = useTranslations("Home");
   const locale = useLocale();
   const [viewMonth, setViewMonth] = useState(() => startOfMonth(parseISO(currentDate)));
   const [cache, setCache] = useState<Record<string, MonthLogs | "error">>({});
-  const [localOverrides, setLocalOverrides] = useState<Record<string, boolean>>({});
-  const [isPending, startTransition] = useTransition();
 
   const monthKey = format(viewMonth, "yyyy-MM");
   const fetched = cache[monthKey];
@@ -57,7 +59,7 @@ export function HabitMonthView({
       if (cancelled) return;
       setCache((prev) => ({
         ...prev,
-        [monthKey]: res.error ? "error" : { completed: new Set(res.completed), failed: new Set(res.failed) },
+        [monthKey]: res.error ? "error" : res.marks,
       }));
     });
     return () => {
@@ -85,64 +87,20 @@ export function HabitMonthView({
 
   const logs = fetched && fetched !== "error" ? fetched : null;
 
-  const isDone = (key: string): boolean => {
-    if (localOverrides[key] !== undefined) return localOverrides[key];
-    if (key === currentDate) return habit.isCompleted;
-    const weekly = habit.weeklyLogs?.[key];
-    if (weekly !== undefined) return weekly;
-    return logs?.completed.has(key) ?? false;
-  };
-  const isFailed = (key: string): boolean => {
-    if (key === currentDate) return Boolean(habit.isFailed);
-    if (habit.weeklyLogs?.[key] !== undefined) return Boolean(habit.weeklyFailed?.[key]);
-    return logs?.failed.has(key) ?? false;
-  };
-
-  const handleToggleDate = (targetDate: string) => {
-    if (targetDate > today || isNegative) return;
-    const currentlyDone = isDone(targetDate);
-    const nextDone = !currentlyDone;
-
-    // Optimistic local override
-    setLocalOverrides((prev) => ({ ...prev, [targetDate]: nextDone }));
-
-    // Optimistic cache update
-    setCache((prev) => {
-      const currentMonthLogs = prev[monthKey];
-      if (!currentMonthLogs || currentMonthLogs === "error") return prev;
-      const nextCompleted = new Set(currentMonthLogs.completed);
-      if (nextDone) {
-        nextCompleted.add(targetDate);
-      } else {
-        nextCompleted.delete(targetDate);
-      }
-      return {
-        ...prev,
-        [monthKey]: { ...currentMonthLogs, completed: nextCompleted },
-      };
-    });
-
-    startTransition(async () => {
-      const res = await toggleHabitAction({ habitId: habit.id, date: targetDate });
-      if (res?.error) {
-        // Revert on error
-        setLocalOverrides((prev) => ({ ...prev, [targetDate]: currentlyDone }));
-      } else {
-        onRefresh?.();
-      }
-    });
-  };
+  /** This week comes from the dashboard; elsewhere what was just tapped beats what was fetched. */
+  const markOf = (key: string): HabitMark =>
+    habit.weeklyMarks?.[key] ?? overrides[markKey(habit.id, key)] ?? logs?.[key] ?? "none";
 
   const kindOf = (day: Date, key: string): CellKind => {
     if (key > today) return "future";
     if (habit.createdAt && key < habit.createdAt) return "off";
-    const done = isDone(key);
+    const mark = markOf(key);
     if (isNegative) {
-      if (done) return "violated";
+      if (mark === "failed") return "violated";
+      if (mark === "done") return "kept";
       return key === today ? "open" : "clean";
     }
-    if (done) return "done";
-    if (isFailed(key)) return "failed";
+    if (mark !== "none") return mark;
     if (!isScheduledDay(day, habit.frequency)) return "off";
     if (key === today || isQuota) return "open";
     return "missed";
@@ -154,15 +112,15 @@ export function HabitMonthView({
   });
 
   // Summary: "good" days over days that already counted (today only once it's good).
-  const good = cells.filter((c) => c.kind === "done" || c.kind === "clean").length;
-  const counted = cells.filter((c) => ["done", "clean", "failed", "violated", "missed"].includes(c.kind)).length;
+  const good = cells.filter((c) => ["done", "kept", "clean"].includes(c.kind)).length;
+  const counted = cells.filter((c) => ["done", "kept", "clean", "failed", "violated", "missed"].includes(c.kind)).length;
   const rate = counted > 0 ? Math.round((good / counted) * 100) : 0;
 
   // Longest run of good days; days that don't count (off/open) neither extend nor break it.
   let longestRun = 0;
   let run = 0;
   for (const c of cells) {
-    if (c.kind === "done" || c.kind === "clean") {
+    if (c.kind === "done" || c.kind === "kept" || c.kind === "clean") {
       run++;
       longestRun = Math.max(longestRun, run);
     } else if (c.kind === "failed" || c.kind === "violated" || c.kind === "missed") {
@@ -171,10 +129,11 @@ export function HabitMonthView({
   }
 
   const CELL_STYLES: Record<CellKind, string> = {
-    done: "bg-theme-accent text-white border-transparent",
+    done: "bg-green-600 text-white border-transparent",
+    kept: "bg-green-600 text-white border-transparent",
     clean: "bg-emerald-100 text-emerald-700 border-emerald-200",
-    failed: "bg-red-400 text-white border-transparent",
-    violated: "bg-red-400 text-white border-transparent",
+    failed: "bg-red-500 text-white border-transparent",
+    violated: "bg-red-500 text-white border-transparent",
     missed: "bg-black/[0.08] text-theme-text/50 border-transparent",
     open: "bg-black/[0.03] text-theme-text/50 border-black/[0.06]",
     off: "bg-transparent text-theme-text/20 border-transparent",
@@ -183,7 +142,7 @@ export function HabitMonthView({
 
   const cellTitle = (kind: CellKind): string | undefined => {
     if (kind === "done") return t("completedText");
-    if (kind === "clean") return t("noViolate");
+    if (kind === "kept" || kind === "clean") return t("keptText");
     if (kind === "failed") return t("failedText");
     if (kind === "violated") return t("violate");
     if (kind === "missed" || kind === "open") return t("notDone");
@@ -226,23 +185,21 @@ export function HabitMonthView({
           <div key={`blank-${i}`} />
         ))}
         {cells.map(({ day, key, kind }) => {
-          const isInteractive = key <= today && !isNegative;
+          // Until the month has loaded, the current mark of other days is unknown.
+          const isInteractive = key <= today && Boolean(logs || habit.weeklyMarks?.[key]);
           return (
             <button
               type="button"
               key={key}
-              disabled={!isInteractive || isPending}
-              onClick={() => handleToggleDate(key)}
-              title={
-                isInteractive
-                  ? `${format(day, "dd/MM/yyyy")}: ${cellTitle(kind) ?? ""} (Bấm để check-in bù/hủy)`
-                  : cellTitle(kind)
-              }
-              className={`aspect-square max-h-9 w-full mx-auto rounded-full border flex items-center justify-center text-[10px] font-extrabold select-none transition-transform active:scale-90 ${CELL_STYLES[kind]} ${
+              disabled={!isInteractive}
+              onClick={() => onMark(key, markOf(key), nextMark(markOf(key)))}
+              aria-label={`${format(day, "dd/MM/yyyy")}: ${cellTitle(kind) ?? t("notDone")}`}
+              title={cellTitle(kind)}
+              className={`aspect-square max-h-9 w-full mx-auto rounded-lg touch-manipulation border flex items-center justify-center text-[10px] font-extrabold select-none transition-transform active:scale-90 ${CELL_STYLES[kind]} ${
                 key === today ? "outline outline-2 outline-offset-1 outline-amber-400" : ""
               } ${isInteractive ? "cursor-pointer hover:opacity-85 hover:scale-105" : "cursor-default"}`}
             >
-              {kind === "failed" || kind === "violated" ? "✕" : format(day, "d")}
+              {kind === "failed" || kind === "violated" ? "✕" : kind === "done" || kind === "kept" ? "✓" : format(day, "d")}
             </button>
           );
         })}
@@ -264,11 +221,7 @@ export function HabitMonthView({
               </span>
             ) : null}
           </div>
-          {!isNegative && (
-            <p className="mt-1.5 text-center text-[10px] text-theme-text/40 font-medium">
-              💡 Bấm vào bất kỳ ngày nào trong quá khứ để check-in bù nếu hôm đó bạn quên tích nhé!
-            </p>
-          )}
+          <p className="mt-1.5 text-center text-xs font-medium text-theme-text/60">{t("markHint")}</p>
         </>
       )}
     </div>

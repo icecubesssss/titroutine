@@ -1,6 +1,7 @@
 import type { Worn } from "./wardrobe";
 import type { CharacterId } from "./characters";
 import type { CoopKind } from "./coop";
+import type { HabitMark } from "./habit_mark";
 
 export type FrequencyType = "daily" | "specific_days" | "x_times_a_week";
 
@@ -35,6 +36,8 @@ export interface HabitWithLog {
   isPrivate?: boolean;
   weeklyLogs?: Record<string, boolean>; // map of date YYYY-MM-DD to completion status
   weeklyFailed?: Record<string, boolean>; // map of date YYYY-MM-DD to failed status
+  /** Box (empty, ✓, ✗) of each logged day of the week. For a negative habit ✗ = slipped. */
+  weeklyMarks?: Record<string, HabitMark>;
   /** Days in a row — or weeks in a row for an x_times_a_week habit. */
   streak?: number;
   /** Habit strength 0..100 (Loop-style moving average, see lib/habit_strength.ts). */

@@ -53,7 +53,6 @@
     "restoreBoard": "Restore, show the room",
     "maximizeHabits": "Maximize habit list",
     "restoreHabits": "Restore, show the room",
-    "undoFail": "Unmark fail",
     "failedText": "Failed ✕",
     "notDone": "Not completed",
     "completedText": "Completed",
@@ -90,8 +89,6 @@
     "addHabit": "Add a habit",
     "emptyHint": "Start with something tiny you can finish in a few minutes.",
     "moreActions": "More actions for {title}",
-    "cannotToday": "Can't do it today",
-    "cannotTodayHint": "Recorded as missed, no coins lost",
     "makePrivate": "Only visible to me",
     "makePublic": "Let neighbors see it",
     "nowPrivate": "Hidden from neighbors",
@@ -117,7 +114,12 @@
       "care": "Self-care",
       "fun": "Fun",
       "you": "You"
-    }
+    },
+    "keptText": "Stayed clean",
+    "toastKept": "Marked as stayed clean: {title}",
+    "toastSlipped": "Marked as slipped: {title}",
+    "decrement": "Take back 1",
+    "markHint": "Tap a box once for ✓, twice for ✗, three times to clear it."
   },
   "HabitModal": {
     "newTitle": "New Habit",
@@ -391,6 +393,10 @@
     "close": "Close",
     "gotIt": "Got it, let's go!",
     "items": {
+      "tickBoxes": {
+        "title": "Tick habits faster",
+        "body": "Tap a box once for ✓, twice for ✗, three times to clear it. Boxes of earlier days work too. Timed habits still have ▶ next to the box."
+      },
       "simplePhone": {
         "title": "Simpler on your phone",
         "body": "The bottom bar has 4 buttons, and everything else is under “More”. Finish a habit or a task by tapping its circle."
@@ -398,10 +404,6 @@
       "fairStreak": {
         "title": "Fairer streaks",
         "body": "Days with nothing scheduled no longer break a streak. Fill in a day you forgot to tick, or repair up to 3 missed days with coins."
-      },
-      "kindTimer": {
-        "title": "A kinder focus timer",
-        "body": "Leaving the app for under 30 seconds is fine. After that, Normal mode pauses and waits for you."
       },
       "feedback": {
         "title": "Chat with the developer",
@@ -678,8 +680,8 @@
     "finish": "Enter the room",
     "tour": {
       "tick": {
-        "title": "Finished? Tap “Done”",
-        "body": "Your next habit is always on the main screen. If you tap by mistake, you can undo it."
+        "title": "Tap the box: once for ✓, twice for ✗",
+        "body": "✓ means done, ✗ means you couldn't. A third tap clears it. You can tap earlier days too, to fill them in."
       },
       "streak": {
         "title": "One habit a day keeps your streak",
@@ -718,10 +720,10 @@
         "title": "Habits",
         "purpose": "The things you want to do regularly.",
         "s1": "Tap + to add one. There are 4 types: daily, timed, counted, and things you want to quit.",
-        "s2": "When you finish, tap the circle (or “Done”), “Start” (timed) or + (counted). Each habit finished today earns 10 coins.",
-        "s3": "Tap ⋯ on a card to edit it, see its history, mark that you can't do it today, or hide it from neighbors.",
-        "s4": "For something you want to quit, tap “Slipped” only if you did it. It costs 10 coins and resets your streak.",
-        "tip": "Forgot to tick a past day? Tap that day in the week bar. Past days don't earn coins."
+        "s2": "Tap the box: once for ✓ done, twice for ✗ couldn't do it, three times to clear it. Each ✓ today earns 10 coins, and changing it gives them back.",
+        "s3": "Timed habits also have ▶ to run the timer, and counted ones have + to add up. Tap ⋯ to edit, see the history, take back 1, or hide it from neighbors.",
+        "s4": "For something you want to quit, ✓ means you stayed clean today and ✗ means you slipped. A slip today costs 10 coins and resets your streak.",
+        "tip": "Forgot to tick a past day? Tap that day's box in the week row or the month view (under ⋯ on a phone). Past days don't earn coins."
       },
       "streak": {
         "title": "Streak",

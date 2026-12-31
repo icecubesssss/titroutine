@@ -6,3 +6,6 @@ node_modules
 .env.local
 .env
 .vercel
+
+# Reference videos made by other people
+docs/references/

@@ -53,7 +53,6 @@
     "restoreBoard": "Thu nhỏ, hiện lại phòng",
     "maximizeHabits": "Phóng to danh sách thói quen",
     "restoreHabits": "Thu nhỏ, hiện lại phòng",
-    "undoFail": "Bỏ đánh dấu fail",
     "failedText": "Fail ✕",
     "notDone": "Chưa làm",
     "completedText": "Đã hoàn thành",
@@ -90,8 +89,6 @@
     "addHabit": "Thêm thói quen",
     "emptyHint": "Bắt đầu với một việc thật nhỏ, làm xong trong vài phút.",
     "moreActions": "Thao tác khác cho {title}",
-    "cannotToday": "Hôm nay không làm được",
-    "cannotTodayHint": "Ghi lại là đã lỡ, không bị trừ xu",
     "makePrivate": "Chỉ mình tôi xem",
     "makePublic": "Cho hàng xóm xem",
     "nowPrivate": "Đang ẩn với hàng xóm",
@@ -117,7 +114,12 @@
       "care": "Chăm sóc bản thân",
       "fun": "Vui chơi",
       "you": "Của bạn"
-    }
+    },
+    "keptText": "Giữ được",
+    "toastKept": "Đã ghi là giữ được: {title}",
+    "toastSlipped": "Đã ghi là vi phạm: {title}",
+    "decrement": "Bớt 1 lần",
+    "markHint": "Chạm ô: 1 lần là ✓, 2 lần là ✗, 3 lần để xoá."
   },
   "HabitModal": {
     "newTitle": "Thói quen mới",
@@ -391,6 +393,10 @@
     "close": "Đóng",
     "gotIt": "Đã hiểu, vào chơi thôi!",
     "items": {
+      "tickBoxes": {
+        "title": "Tích ô thói quen cho lẹ",
+        "body": "Chạm ô 1 lần là ✓, 2 lần là ✗, 3 lần để xoá. Ô của các ngày trước cũng chạm được. Hẹn giờ vẫn có nút ▶ bên cạnh."
+      },
       "simplePhone": {
         "title": "Gọn hơn trên điện thoại",
         "body": "Thanh dưới còn 4 nút, mọi thứ khác nằm trong “Thêm”. Thói quen và công việc chỉ cần chạm vòng tròn là xong."
@@ -398,10 +404,6 @@
       "fairStreak": {
         "title": "Chuỗi ngày công bằng hơn",
         "body": "Ngày không có lịch không làm đứt chuỗi. Quên đánh dấu thì ghi bù được, lỡ tối đa 3 ngày thì nối lại được bằng xu."
-      },
-      "kindTimer": {
-        "title": "Đồng hồ dễ chịu hơn",
-        "body": "Rời ứng dụng dưới 30 giây không sao. Lâu hơn thì chế độ Thường tạm dừng chờ bạn."
       },
       "feedback": {
         "title": "Chat góp ý với nhà phát triển",
@@ -678,8 +680,8 @@
     "finish": "Vào phòng",
     "tour": {
       "tick": {
-        "title": "Làm xong thì bấm “Xong”",
-        "body": "Việc tiếp theo luôn nằm ngay trên màn hình chính. Bấm nhầm thì có nút hoàn tác."
+        "title": "Chạm ô: 1 lần ✓, 2 lần ✗",
+        "body": "✓ là đã làm, ✗ là không làm được, chạm lần thứ ba để xoá. Các ô ngày trước cũng chạm được để ghi bù."
       },
       "streak": {
         "title": "Mỗi ngày một việc là giữ được chuỗi",
@@ -718,10 +720,10 @@
         "title": "Thói quen",
         "purpose": "Những việc bạn muốn làm đều đặn.",
         "s1": "Bấm + để thêm. Có 4 loại: hằng ngày, hẹn giờ, đếm số lần, và việc muốn bỏ.",
-        "s2": "Làm xong thì chạm vòng tròn (hoặc “Xong”), “Bắt đầu” (hẹn giờ) hay + (đếm). Mỗi thói quen xong hôm nay được 10 xu.",
-        "s3": "Bấm ⋯ trên thẻ để sửa, xem lịch sử, ghi là hôm nay không làm được, hoặc ẩn với hàng xóm.",
-        "s4": "Với việc muốn bỏ, chỉ bấm “Vi phạm” khi lỡ làm. Bạn bị trừ 10 xu và chuỗi về 0.",
-        "tip": "Quên đánh dấu hôm trước? Bấm vào ngày đó trên thanh tuần để ghi bù. Ghi bù không được xu."
+        "s2": "Chạm ô vuông: 1 lần là ✓ đã làm, 2 lần là ✗ không làm được, 3 lần để xoá. Mỗi ✓ của hôm nay được 10 xu, đổi sang ✗ hoặc xoá thì trả lại.",
+        "s3": "Hẹn giờ thì có thêm nút ▶ để chạy đồng hồ, đếm số lần thì có nút + để cộng dần. Bấm ⋯ để sửa, xem lịch sử, bớt 1 lần hoặc ẩn với hàng xóm.",
+        "s4": "Với việc muốn bỏ, ✓ là hôm nay giữ được, ✗ là lỡ vi phạm. Vi phạm hôm nay bị trừ 10 xu và chuỗi về 0.",
+        "tip": "Quên đánh dấu hôm trước? Chạm ô của ngày đó trong hàng tuần hoặc lịch tháng (bấm ⋯ để mở trên điện thoại). Ghi bù không được xu."
       },
       "streak": {
         "title": "Chuỗi ngày",

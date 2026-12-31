@@ -88,7 +88,7 @@ modal routing) and renders the companion's room inline.
   used daily live in `MoreSheet.tsx` (phone: "More" tab, desktop: the room's ☰).
 - Mobile: the room is the base screen; the habits/tasks panel is an overlay
   (`isMobilePanelOpen`). Phones get a deliberately reduced UI: 4 bottom tabs, one
-  circle to tick a habit or task, calendar tools behind the 📅 button (`isSimple` in
+  tap to mark a habit (box) or task (circle), calendar tools behind the 📅 button (`isSimple` in
   HabitsPanel). Don't add a control there without taking one away.
 
 ### Component Map (by feature)
@@ -104,6 +104,7 @@ modal routing) and renders the companion's room inline.
 | Component | File | Purpose |
 |---|---|---|
 | HabitModal | `components/home/HabitModal.tsx` | Create/edit habit form |
+| HabitMarkBox | `components/home/HabitMarkBox.tsx` | The box to tap, for today and for each day of the week |
 | TimerModal | `components/home/TimerModal.tsx` | Focus timer for timer-type habits |
 | CelebrationModal | `components/home/CelebrationModal.tsx` | Completion celebration |
 
@@ -171,6 +172,7 @@ modal routing) and renders the companion's room inline.
 | Lib | File | Key Exports |
 |---|---|---|
 | game.ts | `lib/game.ts` | `ratchetStage`, `effectiveStreak` (neighbours only), `evaluateFreezeMilestones`, `STAGE_STREAK_THRESHOLDS` |
+| habit_mark.ts | `lib/habit_mark.ts` | Box rules: `nextMark` (✓ → ✗ → empty), `readMark` / `logForMark` (storage), `markCoins` |
 | characters.ts | `lib/characters.ts` | Companion registry: `CHARACTERS`, `resolveSheet`, `hasSheet`, `characterDisplayName` |
 | coop.ts | `lib/coop.ts` | Co-op kinds, rewards, daily caps, affection gates (`coopBlockReason`) |
 | coop_server.ts | `lib/coop_server.ts` | `countCoopsSentToday` — server-only, shared by loader + actions |
@@ -182,6 +184,7 @@ modal routing) and renders the companion's room inline.
 | useIsPhone | `hooks/useIsPhone.ts` | Phone-width layout (below `md`); `useIsMobile` = touch device |
 | useSound | `hooks/useSound.ts` | Sound effects (lazy-loaded, failure-tolerant) |
 | useAutoHideToolbars | `components/home/hooks/useAutoHideToolbars.ts` | Hide toolbars on scroll-down |
+| useHabitMarks | `components/home/hooks/useHabitMarks.ts` | Optimistic habit marks: merges quick taps, saves the last one |
 | useCaptureTimezone | `components/home/hooks/useCaptureTimezone.ts` | Persist real IANA tz once |
 
 ### i18n
@@ -231,7 +234,7 @@ historical — grep the action name.
 | `addHabitAction` | 77 | Create new habit |
 | `updateHabitAction` | 112 | Edit habit details |
 | `archiveHabitAction` | 151 | Soft-delete habit |
-| `toggleHabitAction` | 170 | Mark habit done (awards coins, updates streak) |
+| `setHabitMarkAction` | — | Set a habit's box for a day: `none` / `done` / `failed` (coins, streak) |
 | `incrementCounterHabitAction` | 290 | Increment counter-type habit |
 | `claimDailyCheckinAction` | 367 | Daily check-in bonus |
 | `recordYesterdayAction` | — | Tick yesterday's forgotten habits (no coins) |
@@ -271,6 +274,9 @@ historical — grep the action name.
 - Server Actions return `{ error?: string }` and call `revalidatePath('/', 'layout')`.
 - Habit types: `boolean` (daily), `timer` (`config.target_time` in seconds),
   `counter` (`config.target_count`), `negative` (track bad habits).
+- Habit box: 1 tap ✓, 2 taps ✗, 3 taps empty. For `negative` habits `is_completed` means
+  **slipped** (✗); ✓ ("stayed clean") is `value = 1`. Never read these columns directly for
+  display, use `readMark` / `currentMark`.
 - Pet stage thresholds: `[0, 7, 21, 42, 70, 105, 120]` days of streak.
 - Pet evolution NEVER reverses. Use `ratchetStage()`.
 - Tasks: completing a task awards `focus_duration` focus tokens; un-completing takes them back.

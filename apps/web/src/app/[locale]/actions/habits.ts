@@ -7,6 +7,7 @@ import {
 } from "@/lib/game";
 import { checkpointStreak, settleStreak } from "@/lib/streak_server";
 import { sanitizeFrequency } from "@/lib/habit_schedule";
+import { isHabitMark, logForMark, markCoins, readMark, type HabitMark } from "@/lib/habit_mark";
 import type { HabitType } from "@/lib/types";
 import { getUserId, type ActionResult } from "./_shared";
 
@@ -127,127 +128,71 @@ export async function archiveHabitAction(id: string): Promise<ActionResult> {
 }
 
 /**
- * Toggle today's completion for a habit and reconcile all derived gamification
- * state: coins, EXP, pet stage and the daily streak.
+ * Set a habit's box for one day to empty, ✓ or ✗ (see lib/habit_mark.ts) and bring
+ * coins and the streak in line. Takes the wanted state, not "toggle", so repeating
+ * or merging taps can't end up in the wrong place.
  */
-export async function toggleHabitAction(input: {
+export async function setHabitMarkAction(input: {
   habitId: string;
-  value?: number;
+  mark: HabitMark;
   date?: string;
+  /** Seconds, when a timer finished. */
+  value?: number;
 }): Promise<ActionResult> {
   const { supabase, userId } = await getUserId();
   if (!userId) return { error: "unauthorized" };
+  if (!isHabitMark(input.mark)) return { error: "invalid_mark" };
 
-  // Profile and habit type are independent reads — was previously two separate
-  // sequential round-trips (plus a third for the log below) on the app's most
-  // frequently invoked action.
-  const [{ data: profile, error: profileError }, { data: habitData }] = await Promise.all([
-    supabase
-      .from("profiles")
-      .select("timezone, coins")
-      .eq("id", userId)
-      .maybeSingle(),
-    supabase.from("habits").select("type").eq("id", input.habitId).single(),
+  const [{ data: profile, error: profileError }, { data: habit }] = await Promise.all([
+    supabase.from("profiles").select("timezone, coins").eq("id", userId).maybeSingle(),
+    supabase.from("habits").select("type, config").eq("id", input.habitId).eq("user_id", userId).maybeSingle(),
   ]);
   if (profileError) return { error: profileError.message };
-  const isNegative = habitData?.type === "negative";
+  if (!habit) return { error: "habit_not_found" };
+  const type = (habit.type ?? "boolean") as HabitType;
 
-  const timezone = profile?.timezone || "UTC";
-  const today = todayInTimezone(timezone);
+  const today = todayInTimezone(profile?.timezone || "UTC");
   const targetDate = input.date || today;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(targetDate) || targetDate > today) return { error: "invalid_date" };
 
-  // Current state of targetDate's log for this habit.
-  const { data: existing } = await supabase
+  const { data: existing, error: readError } = await supabase
     .from("habit_logs")
-    .select("id, is_completed")
+    .select("is_completed, is_failed, value")
     .eq("habit_id", input.habitId)
     .eq("date", targetDate)
     .maybeSingle();
+  if (readError) return { error: readError.message };
 
-  const willComplete = !existing?.is_completed;
+  const before = readMark(type, existing);
+  if (before === input.mark && input.value === undefined) return {};
 
-  // Upsert today's log (UNIQUE(habit_id, date) makes this idempotent).
+  const targetCount = (habit.config as { target_count?: number } | null)?.target_count;
   const { error: logError } = await supabase.from("habit_logs").upsert(
     {
       habit_id: input.habitId,
       user_id: userId,
       date: targetDate,
-      is_completed: willComplete,
-      value: willComplete ? input.value ?? null : null,
+      ...logForMark(type, input.mark, input.value ?? existing?.value ?? null, targetCount),
     },
     { onConflict: "habit_id,date" }
   );
   if (logError) return { error: logError.message };
 
-  // Reconcile profile economy + streak. Habits award COINS ONLY now — pet growth
-  // EXP comes from feeding, not tasks. Coins are also only granted/removed for
-  // *today's* completions, never backfilled past days (prevents coin farming by
-  // toggling historical dates — those still log/display, just don't pay out).
-  const sign = isNegative ? -1 : 1;
-  const delta = (willComplete ? 1 : -1) * sign;
-  const coins =
-    targetDate === today
-      ? Math.max(0, (profile?.coins ?? 0) + delta * COINS_PER_HABIT)
-      : (profile?.coins ?? 0);
-
-  if (coins !== (profile?.coins ?? 0)) {
+  // Only today pays: filling in past days must not be a way to farm coins.
+  const delta = targetDate === today ? markCoins(type, input.mark) - markCoins(type, before) : 0;
+  if (delta !== 0) {
     const { error: updateError } = await supabase
       .from("profiles")
-      .update({ coins, updated_at: new Date().toISOString() })
+      .update({ coins: Math.max(0, (profile?.coins ?? 0) + delta), updated_at: new Date().toISOString() })
       .eq("id", userId);
     if (updateError) return { error: updateError.message };
   }
 
   // Slipping today ends the streak, un-marking it brings the streak back. A slip
-  // recorded for a past day is only a record.
-  await settleStreak(supabase, userId, {
-    slippedToday: isNegative && targetDate === today ? willComplete : undefined,
-  });
-
-  revalidatePath("/", "layout");
-  return {};
-}
-
-/**
- * Toggle the "failed" mark on a habit for a day. Purely a record: no coins,
- * energy or streak change (not completing already earns nothing). A completed
- * day can't be failed — undo the completion first. Counter progress (`value`)
- * is left untouched so un-failing restores it.
- */
-export async function failHabitAction(input: {
-  habitId: string;
-  date?: string;
-}): Promise<ActionResult> {
-  const { supabase, userId } = await getUserId();
-  if (!userId) return { error: "unauthorized" };
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("timezone")
-    .eq("id", userId)
-    .maybeSingle();
-  const targetDate = input.date || todayInTimezone(profile?.timezone || "UTC");
-
-  const { data: existing, error: readError } = await supabase
-    .from("habit_logs")
-    .select("id, is_completed, is_failed")
-    .eq("habit_id", input.habitId)
-    .eq("date", targetDate)
-    .maybeSingle();
-  if (readError) return { error: readError.message };
-  if (existing?.is_completed) return { error: "already_completed" };
-
-  const { error: logError } = await supabase.from("habit_logs").upsert(
-    {
-      habit_id: input.habitId,
-      user_id: userId,
-      date: targetDate,
-      is_completed: false,
-      is_failed: !existing?.is_failed,
-    },
-    { onConflict: "habit_id,date" }
-  );
-  if (logError) return { error: logError.message };
+  // recorded for a past day is only a record. Other "don't" habits may have slipped
+  // today too, so ✓ on this one must not clear their slip.
+  const slipChanged = type === "negative" && targetDate === today && (before === "failed") !== (input.mark === "failed");
+  await settleStreak(supabase, userId, { slippedToday: slipChanged ? input.mark === "failed" : undefined });
 
   revalidatePath("/", "layout");
   return {};
@@ -315,33 +260,33 @@ export async function incrementCounterHabitAction(input: {
 }
 
 /**
- * Completed / failed dates of one habit in one calendar month ("YYYY-MM"), for
- * the per-habit month view. Read-only, so no revalidation.
+ * Marks of one habit in one calendar month ("YYYY-MM"), for the per-habit month
+ * view. Read-only, so no revalidation.
  */
 export async function getHabitMonthAction(
   habitId: string,
   month: string
-): Promise<{ completed: string[]; failed: string[]; error?: string }> {
+): Promise<{ marks: Record<string, HabitMark>; error?: string }> {
   const { supabase, userId } = await getUserId();
-  if (!userId) return { completed: [], failed: [], error: "unauthorized" };
-  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return { completed: [], failed: [], error: "invalid_month" };
+  if (!userId) return { marks: {}, error: "unauthorized" };
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return { marks: {}, error: "invalid_month" };
 
   const [year, mon] = month.split("-").map(Number);
   const lastDay = new Date(Date.UTC(year, mon, 0)).getUTCDate();
 
-  const { data, error } = await supabase
-    .from("habit_logs")
-    // "*" so this keeps working on a DB without migration 14 (is_failed).
-    .select("*")
-    .eq("user_id", userId)
-    .eq("habit_id", habitId)
-    .gte("date", `${month}-01`)
-    .lte("date", `${month}-${String(lastDay).padStart(2, "0")}`);
-  if (error) return { completed: [], failed: [], error: error.message };
+  const [{ data: habit, error: habitError }, { data, error }] = await Promise.all([
+    supabase.from("habits").select("type").eq("id", habitId).eq("user_id", userId).maybeSingle(),
+    supabase
+      .from("habit_logs")
+      .select("date, is_completed, is_failed, value")
+      .eq("user_id", userId)
+      .eq("habit_id", habitId)
+      .gte("date", `${month}-01`)
+      .lte("date", `${month}-${String(lastDay).padStart(2, "0")}`),
+  ]);
+  const failure = habitError ?? error;
+  if (failure) return { marks: {}, error: failure.message };
 
-  const rows = (data ?? []) as { date: string; is_completed: boolean | null; is_failed?: boolean | null }[];
-  return {
-    completed: rows.filter((r) => r.is_completed).map((r) => r.date),
-    failed: rows.filter((r) => r.is_failed && !r.is_completed).map((r) => r.date),
-  };
+  const type = (habit?.type ?? "boolean") as HabitType;
+  return { marks: Object.fromEntries((data ?? []).map((row) => [row.date as string, readMark(type, row)])) };
 }

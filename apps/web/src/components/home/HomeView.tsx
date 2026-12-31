@@ -16,10 +16,9 @@ import { HabitsPanel } from "@/components/home/HabitsPanel";
 import type { ActiveOverlay } from "@/components/home/overlayTypes";
 import { useAutoHideToolbars } from "@/components/home/hooks/useAutoHideToolbars";
 import { useCaptureTimezone } from "@/components/home/hooks/useCaptureTimezone";
+import { useHabitMarks, type MarkChange } from "@/components/home/hooks/useHabitMarks";
 import { useSound } from "@/hooks/useSound";
 import {
-  toggleHabitAction,
-  failHabitAction,
   claimDailyCheckinAction,
   incrementCounterHabitAction,
   setVacationModeAction,
@@ -42,6 +41,7 @@ import { VisitLayer } from "@/components/social/VisitLayer";
 import { COOP_KINDS, type CoopKind } from "@/lib/coop";
 import { getBadge, eligibleBadgeKeys, nextUncelebratedBadge } from "@/lib/badges";
 import { COINS_PER_HABIT, STREAK_FREEZE_COST } from "@/lib/game";
+import { currentMark, markCoins } from "@/lib/habit_mark";
 import { RoomBadge } from "@/components/home/RoomBadge";
 import { FeedbackChat } from "@/components/feedback/FeedbackChat";
 import { WhatsNewModal } from "@/components/home/WhatsNewModal";
@@ -87,7 +87,7 @@ export function HomeView({
   const { currentAction } = usePandaAction();
 
   // Server data is the source of truth; mirror it locally for optimistic UI.
-  const [habits, setHabits] = useState(data.habits);
+  const [savedHabits, setHabits] = useState(data.habits);
   const [coins, setCoins] = useState(data.profile.coins);
   const [focusTokens, setFocusTokens] = useState(data.profile.focusTokens ?? 0);
   const [streakFreezes, setStreakFreezes] = useState(data.profile.streakFreezes ?? 0);
@@ -409,7 +409,7 @@ export function HomeView({
 
   const [openGuide, setOpenGuide] = useState<GuideId | "center" | null>(null);
   // A "don't do this" habit about to be recorded as slipped (resets the streak).
-  const [slipHabit, setSlipHabit] = useState<HabitWithLog | null>(null);
+  const [slip, setSlip] = useState<MarkChange | null>(null);
 
   // Other pages link here with ?open=… / ?tab=…: act on it once, then clean the
   // URL so a reload does not reopen it.
@@ -518,7 +518,18 @@ export function HomeView({
   // Capture the user's real timezone once so streaks roll over on their local day.
   useCaptureTimezone(data.profile.timezone, () => router.refresh());
 
-  const completedCount = habits.filter((h) => h.isCompleted).length;
+  const { habits, setMark, pending: pendingMarks, overrides: markOverrides } = useHabitMarks({
+    data,
+    habits: savedHabits,
+    onSaved: (change) => toastMarked(change),
+    onFailed: ({ habit, date, from, to }) => {
+      if (date === data.today) setCoins((c) => Math.max(0, c + markCoins(habit.type, from) - markCoins(habit.type, to)));
+      showToast({ message: tHome("saveFailed"), tone: "error" });
+    },
+    onIdle: () => router.refresh(),
+  });
+
+  const completedCount = habits.filter((h) => currentMark(h) === "done").length;
   const totalCount = habits.length;
 
   useEffect(() => {
@@ -545,76 +556,35 @@ export function HomeView({
     setHabits((prev) => prev.map((h) => (h.id === id ? { ...h, ...patch } : h)));
 
   /** Confirmation with an undo, instead of a popup to dismiss after every tick. */
-  const toastCompleted = (habit: HabitWithLog, paysCoins: boolean) =>
-    showToast({
-      message: tHome(paysCoins ? "toastDoneCoins" : "toastDone", { title: habit.title, count: COINS_PER_HABIT }),
-      action: { label: tHome("undo"), onClick: () => commitToggle({ ...habit, isCompleted: true }) },
-    });
-
-  const commitToggle = (habit: HabitWithLog, value?: number) => {
-    const targetDate = data.currentDate;
-    const actionKey = `${habit.id}:${targetDate}`;
-    if (inFlight.current.has(actionKey)) return; // ignore re-entrant taps
-    inFlight.current.add(actionKey);
-    setPendingIds((prev) => new Set(prev).add(actionKey));
-
-    const willComplete = !habit.isCompleted;
+  const toastMarked = ({ habit, date, from, to }: MarkChange) => {
+    if (to === "none") return;
     const isNegative = habit.type === "negative";
-    const paysCoins = targetDate === data.today;
-    const delta = paysCoins ? (willComplete ? 1 : -1) * (isNegative ? -1 : 1) * COINS_PER_HABIT : 0;
-
-    // Optimistic update.
-    patchHabit(habit.id, { isCompleted: willComplete, value: value ?? null });
-    setCoins((c) => Math.max(0, c + delta));
-    if (willComplete && !isNegative) playTing();
-
-    startTransition(async () => {
-      try {
-        const res = await toggleHabitAction({ habitId: habit.id, value, date: targetDate });
-        if (res?.error) throw new Error(res.error);
-        if (willComplete && !isNegative) toastCompleted(habit, paysCoins);
-      } catch {
-        patchHabit(habit.id, { isCompleted: habit.isCompleted, value: habit.value });
-        setCoins((c) => Math.max(0, c - delta));
-        showToast({ message: tHome("saveFailed"), tone: "error" });
-      } finally {
-        releaseHabit(actionKey);
-        router.refresh();
-      }
+    const paysCoins = date === data.today;
+    const key =
+      to === "failed"
+        ? isNegative ? "toastSlipped" : "toastFailed"
+        : isNegative ? "toastKept" : paysCoins ? "toastDoneCoins" : "toastDone";
+    showToast({
+      message: tHome(key, { title: habit.title, count: COINS_PER_HABIT }),
+      action: { label: tHome("undo"), onClick: () => commitMark({ habit, date, from: to, to: from }) },
     });
   };
 
-  // Mark/unmark the habit as failed for the viewed day. No economy effect, so
-  // the optimistic update is just the flag; rolled back if the server refuses.
-  const commitFail = (habit: HabitWithLog) => {
-    const targetDate = data.currentDate;
-    const actionKey = `${habit.id}:${targetDate}`;
-    if (inFlight.current.has(actionKey)) return;
-    inFlight.current.add(actionKey);
-    setPendingIds((prev) => new Set(prev).add(actionKey));
+  const commitMark = (change: MarkChange) => {
+    const { habit, date, from, to } = change;
+    if (date === data.today) setCoins((c) => Math.max(0, c + markCoins(habit.type, to) - markCoins(habit.type, from)));
+    if (to === "done") playTing();
+    else playSwoosh();
+    setMark(change);
+  };
 
-    const willFail = !habit.isFailed;
-    patchHabit(habit.id, { isFailed: willFail });
-    playSwoosh();
-
-    startTransition(async () => {
-      try {
-        const res = await failHabitAction({ habitId: habit.id, date: targetDate });
-        if (res?.error) throw new Error(res.error);
-        if (willFail) {
-          showToast({
-            message: tHome("toastFailed", { title: habit.title }),
-            action: { label: tHome("undo"), onClick: () => commitFail({ ...habit, isFailed: true }) },
-          });
-        }
-      } catch {
-        patchHabit(habit.id, { isFailed: !willFail });
-        showToast({ message: tHome("saveFailed"), tone: "error" });
-      } finally {
-        releaseHabit(actionKey);
-        router.refresh();
-      }
-    });
+  const handleMark = (change: MarkChange) => {
+    // Only today's slip costs coins and the streak; past days are just a record.
+    if (change.habit.type === "negative" && change.to === "failed" && change.date === data.today) {
+      setSlip(change);
+      return;
+    }
+    commitMark(change);
   };
 
   const handleIncrementCounter = (habit: HabitWithLog, amount: number) => {
@@ -642,7 +612,7 @@ export function HomeView({
           date: targetDate,
         });
         if (res?.error) throw new Error(res.error);
-        if (completes) toastCompleted(habit, targetDate === data.today);
+        if (completes) toastMarked({ habit, date: targetDate, from: "none", to: "done" });
       } catch {
         patchHabit(habit.id, { value: habit.value, isCompleted: habit.isCompleted });
         showToast({ message: tHome("saveFailed"), tone: "error" });
@@ -678,12 +648,7 @@ export function HomeView({
       setTimerHabit(habit);
       return;
     }
-    // Only today's slip costs coins and the streak; past days are just a record.
-    if (habit.type === "negative" && data.isToday) {
-      setSlipHabit(habit);
-      return;
-    }
-    commitToggle(habit);
+    handleMark({ habit, date: data.currentDate, from: currentMark(habit), to: "done" });
   };
 
   // Bật/tắt chế độ đi nghỉ — optimistic, rollback khi server lỗi.
@@ -712,7 +677,7 @@ export function HomeView({
 
   const isEvolved = data.profile.petStage >= 1;
   const pendingHabitIds = new Set(
-    Array.from(pendingIds)
+    [...pendingIds, ...Object.keys(pendingMarks)]
       .filter((k) => k.endsWith(`:${data.currentDate}`))
       .map((k) => k.split(":")[0])
   );
@@ -1043,10 +1008,10 @@ export function HomeView({
           onToday={() => startNavigation(() => router.push(`/${locale}`))}
           onRefresh={() => router.refresh()}
           onEditHabit={setEditingHabit}
-          onToggle={commitToggle}
+          onMark={handleMark}
+          markOverrides={markOverrides}
           onDoIt={handleDoIt}
           onIncrement={handleIncrementCounter}
-          onFail={commitFail}
           isMaximized={isPanelMaximized}
           onToggleMaximized={togglePanelMaximized}
           preferences={preferences}
@@ -1118,7 +1083,7 @@ export function HomeView({
           defaultFocusMode={timerHabit.config.focus_mode}
           onClose={() => setTimerHabit(null)}
           onComplete={(seconds) => {
-            commitToggle(timerHabit, seconds);
+            commitMark({ habit: timerHabit, date: data.currentDate, from: currentMark(timerHabit), to: "done", value: seconds });
             setTimerHabit(null);
           }}
         />
@@ -1259,16 +1224,16 @@ export function HomeView({
       )}
       {openGuide === "center" && <GuideCenter onClose={() => setOpenGuide(null)} />}
       {openGuide && openGuide !== "center" && <GuideDialog id={openGuide} onClose={() => setOpenGuide(null)} />}
-      {slipHabit && (
+      {slip && (
         <ConfirmDialog
-          title={tHome("slipTitle", { title: slipHabit.title })}
+          title={tHome("slipTitle", { title: slip.habit.title })}
           body={tHome("slipBody", { coins: COINS_PER_HABIT, streak: data.profile.currentStreak })}
           confirmLabel={tHome("slipConfirm")}
           cancelLabel={tHome("slipCancel")}
-          onCancel={() => setSlipHabit(null)}
+          onCancel={() => setSlip(null)}
           onConfirm={() => {
-            commitToggle(slipHabit);
-            setSlipHabit(null);
+            commitMark(slip);
+            setSlip(null);
           }}
         />
       )}

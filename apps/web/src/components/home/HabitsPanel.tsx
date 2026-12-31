@@ -4,12 +4,15 @@ import { useState, useEffect, type RefObject } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { format, parseISO, subWeeks, addWeeks } from "date-fns";
-import { CalendarDays, ChevronLeft, ChevronRight, ChevronDown, Pencil, CheckCircle, XCircle, MoreHorizontal, Lock, Maximize2, Minimize2 } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, ChevronDown, Pencil, MoreHorizontal, Lock, Play, Maximize2, Minimize2 } from "lucide-react";
 import { DuoButton } from "@/components/ui/DuoButton";
 import { HabitActionsSheet } from "@/components/home/HabitActionsSheet";
+import { HabitMarkBox } from "@/components/home/HabitMarkBox";
+import type { MarkChange } from "@/components/home/hooks/useHabitMarks";
 import { GuideButton } from "@/components/guide/GuideButton";
 import { HabitMonthView } from "@/components/home/HabitMonthView";
 import { MonthOverviewCalendar } from "@/components/home/MonthOverviewCalendar";
+import { currentMark, type HabitMark } from "@/lib/habit_mark";
 import { weeklyTarget } from "@/lib/habit_schedule";
 import { TaskBoard } from "@/components/tasks/TaskBoard";
 import { useIsPhone } from "@/hooks/useIsPhone";
@@ -34,10 +37,10 @@ export function HabitsPanel({
   onToday,
   onRefresh,
   onEditHabit,
-  onToggle,
+  onMark,
+  markOverrides,
   onDoIt,
   onIncrement,
-  onFail,
   isMaximized,
   onToggleMaximized,
   preferences,
@@ -59,11 +62,12 @@ export function HabitsPanel({
   onToday: () => void;
   onRefresh: () => void;
   onEditHabit: (habit: HabitWithLog) => void;
-  onToggle: (habit: HabitWithLog) => void;
+  /** Set the box of a habit for a day: empty, ✓ or ✗. */
+  onMark: (change: MarkChange) => void;
+  /** Marks set in this session, by `habitId:date`. */
+  markOverrides: Record<string, HabitMark>;
   onDoIt: (habit: HabitWithLog) => void;
   onIncrement: (habit: HabitWithLog, amount: number) => void;
-  /** Toggle the "failed" mark for the viewed day. */
-  onFail: (habit: HabitWithLog) => void;
   /** Desktop only: the active tab takes the whole workspace, hiding the pet room. */
   isMaximized: boolean;
   onToggleMaximized: () => void;
@@ -496,14 +500,16 @@ export function HabitsPanel({
                   </h3>
                   {/* Maximized (desktop): the extra width becomes a card grid. */}
                   <div className={isMaximized ? "space-y-3 md:space-y-0 md:grid md:grid-cols-2 2xl:grid-cols-3 md:gap-3" : "space-y-3"}>
-                  {section.items.map((habit) => (
+                  {section.items.map((habit) => {
+                    const mark = currentMark(habit);
+                    return (
                     <div
                       key={habit.id}
                       className={`bg-theme-card-bg px-4 py-2.5 md:p-4 rounded-3xl border flex flex-col transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 ${
-                        habit.isCompleted
-                          ? "border-theme-card-border opacity-60"
-                          : habit.isFailed
-                          ? "border-red-200 bg-red-50/40 opacity-70"
+                        mark === "done"
+                          ? "border-theme-card-border opacity-70"
+                          : mark === "failed"
+                          ? "border-red-200 bg-red-50/40 opacity-80"
                           : habit.type === "negative"
                           ? "border-red-200 bg-red-50/50"
                           : "border-theme-card-border"
@@ -531,7 +537,7 @@ export function HabitsPanel({
                           <div className="flex items-center gap-1.5">
                             <h3
                               className={`font-bold break-words md:truncate ${
-                                habit.isCompleted ? "line-through text-gray-400" : habit.isFailed ? "line-through text-red-400" : habit.type === "negative" ? "text-red-600" : "text-earth-text"
+                                mark === "done" ? "line-through text-gray-400" : mark === "failed" ? "line-through text-red-400" : habit.type === "negative" ? "text-red-600" : "text-earth-text"
                               }`}
                             >
                               {habit.title}
@@ -578,85 +584,41 @@ export function HabitsPanel({
                       </div>
 
                       <div className="flex items-center gap-1 shrink-0">
-                      {habit.isCompleted ? (
-                        <button
-                          type="button"
-                          aria-label={t("undo")}
-                          title={t("undo")}
-                          disabled={pendingIds.has(habit.id)}
-                          onClick={() => onToggle(habit)}
-                          className="flex h-11 w-11 shrink-0 items-center justify-center disabled:opacity-50"
-                        >
-                          <CheckCircle className={`w-8 h-8 ${habit.type === "negative" ? "text-red-500" : "text-green-500"}`} />
-                        </button>
-                      ) : habit.isFailed ? (
-                        <button
-                          type="button"
-                          aria-label={t("undoFail")}
-                          title={t("undoFail")}
-                          disabled={pendingIds.has(habit.id)}
-                          onClick={() => onFail(habit)}
-                          className="flex h-11 w-11 shrink-0 items-center justify-center disabled:opacity-50"
-                        >
-                          <XCircle className="w-8 h-8 text-red-500" />
-                        </button>
-                      ) : (
-                      <div className="flex items-center gap-2 shrink-0">
-                      {habit.type === "counter" ? (
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            disabled={pendingIds.has(habit.id)}
-                            onClick={() => onIncrement(habit, -1)}
-                            className={`${habit.value ? "" : "invisible md:visible"} w-10 h-10 md:w-8 md:h-8 rounded-full bg-gray-100 flex items-center justify-center font-bold hover:bg-gray-200 text-gray-600 disabled:opacity-50`}
-                          >
-                            -
-                          </button>
-                          <span className="font-bold tabular-nums min-w-[2.5rem] text-center text-earth-text">
+                      {mark === "none" && data.currentDate <= data.today && habit.type === "counter" && (
+                        <>
+                          <span className="min-w-[2.5rem] text-center font-bold tabular-nums text-earth-text">
                             {habit.value || 0}/{habit.config.target_count || 1}
                           </span>
                           <button
                             type="button"
+                            aria-label={`${habit.title}: +1`}
                             disabled={pendingIds.has(habit.id)}
                             onClick={() => onIncrement(habit, 1)}
-                            className="w-10 h-10 md:w-8 md:h-8 rounded-full bg-fire-orange flex items-center justify-center font-bold text-white hover:bg-orange-600 shadow-sm disabled:opacity-50"
+                            className="flex h-10 w-10 items-center justify-center rounded-full bg-theme-accent-light text-lg font-bold text-theme-text hover:brightness-95 disabled:opacity-50"
                           >
                             +
                           </button>
-                        </div>
-                      ) : habit.type === "negative" ? (
+                        </>
+                      )}
+                      {mark === "none" && data.currentDate <= data.today && habit.type === "timer" && (
                         <button
                           type="button"
+                          aria-label={`${t("startTimer")}: ${habit.title}`}
+                          title={t("startTimer")}
                           disabled={pendingIds.has(habit.id)}
                           onClick={() => onDoIt(habit)}
-                          className="shrink-0 bg-red-100 text-red-600 border-2 border-red-200 hover:bg-red-200 font-bold px-4 py-2 rounded-xl transition-colors disabled:opacity-50"
+                          className="flex h-10 w-10 items-center justify-center rounded-full bg-theme-accent-light text-theme-text hover:brightness-95 disabled:opacity-50"
                         >
-                          {t("violate")}
+                          <Play className="h-4 w-4 fill-current" aria-hidden />
                         </button>
-                      ) : isPhone && habit.type === "boolean" ? (
-                        // Same spot and size as the green tick it turns into.
-                        <button
-                          type="button"
-                          aria-label={`${t("markDone")}: ${habit.title}`}
-                          disabled={pendingIds.has(habit.id)}
-                          onClick={() => onDoIt(habit)}
-                          className="flex h-11 w-11 shrink-0 items-center justify-center disabled:opacity-50"
-                        >
-                          <span className="h-8 w-8 rounded-full border-[3px] border-theme-text/30" />
-                        </button>
-                      ) : (
-                        <DuoButton
-                          variant="primary"
-                          size="sm"
-                          className="shrink-0"
-                          disabled={pendingIds.has(habit.id)}
-                          onClick={() => onDoIt(habit)}
-                        >
-                          {t(habit.type === "timer" ? "startTimer" : "markDone")}
-                        </DuoButton>
                       )}
-                      </div>
-                      )}
+                      <HabitMarkBox
+                        mark={mark}
+                        title={habit.title}
+                        isNegative={habit.type === "negative"}
+                        disabled={data.currentDate > data.today}
+                        onMark={(to) => onMark({ habit, date: data.currentDate, from: mark, to })}
+                      />
                       <button
                         type="button"
                         onClick={() => setMenuHabit(habit)}
@@ -672,39 +634,21 @@ export function HabitsPanel({
                       {/* Mini Weekly Beans Progress */}
                       {data.weekDates && (!isPhone || expandedIds.has(habit.id)) && (
                         <div className="mt-3 pt-2.5 border-t border-black/[0.03] flex items-center justify-between gap-2">
-                          <span className="min-w-0 truncate text-[10px] font-bold text-theme-text/40 uppercase tracking-wider">{t("weeklyPerformance")}</span>
-                          <div className="flex shrink-0 items-center gap-1.5">
+                          <span className="hidden min-w-0 truncate text-[10px] font-bold text-theme-text/40 uppercase tracking-wider md:block">{t("weeklyPerformance")}</span>
+                          <div className="flex flex-1 shrink-0 items-center justify-between gap-0.5 md:flex-none md:justify-end">
                             {data.weekDates.map((dateStr, i) => {
-                              const isPast = dateStr < data.today;
-                              const completed = habit.weeklyLogs?.[dateStr];
-                              const failed = habit.weeklyFailed?.[dateStr];
-                              const dayNames = t("weekdaysShort").split(",");
-
-                              let bgClass = "bg-black/[0.04]";
-                              let textClass = "text-theme-text/30";
-                              let tooltipText = `${dayNames[i]}: ${t("notDone")}`;
-
-                              if (completed) {
-                                bgClass = "bg-theme-accent";
-                                textClass = "text-white";
-                                tooltipText = `${dayNames[i]}: ${t("completedText")} 🎉`;
-                              } else if (failed) {
-                                bgClass = "bg-red-400";
-                                textClass = "text-white";
-                                tooltipText = `${dayNames[i]}: ${t("failedText")}`;
-                              } else if (isPast) {
-                                bgClass = "bg-black/[0.12]";
-                                textClass = "text-theme-text/50";
-                              }
-
+                              const dayMark = habit.weeklyMarks?.[dateStr] ?? "none";
                               return (
-                                <div
+                                <HabitMarkBox
                                   key={dateStr}
-                                  className={`w-7 h-7 rounded-full flex items-center justify-center text-[9px] font-extrabold transition-all duration-200 hover:scale-105 select-none shadow-sm border border-black/[0.03] ${bgClass} ${textClass}`}
-                                  title={tooltipText}
-                                >
-                                  {dayNames[i]}
-                                </div>
+                                  size="sm"
+                                  mark={dayMark}
+                                  title={habit.title}
+                                  day={t("weekdaysShort").split(",")[i]}
+                                  isNegative={habit.type === "negative"}
+                                  disabled={dateStr > data.today}
+                                  onMark={(to) => onMark({ habit, date: dateStr, from: dayMark, to })}
+                                />
                               );
                             })}
                             <button
@@ -726,11 +670,13 @@ export function HabitsPanel({
                           habit={habit}
                           today={data.today}
                           currentDate={data.currentDate}
-                          onRefresh={onRefresh}
+                          overrides={markOverrides}
+                          onMark={(date, from, to) => onMark({ habit, date, from, to })}
                         />
                       )}
                     </div>
-                  ))}
+                    );
+                  })}
                   </div>
                 </div>
               );
@@ -763,10 +709,10 @@ export function HabitsPanel({
           isPrivate={localPrivate[menuHabit.id] ?? menuHabit.isPrivate ?? false}
           onClose={() => setMenuHabit(null)}
           onEdit={() => onEditHabit(menuHabit)}
-          onFail={
-            menuHabit.type === "negative" || menuHabit.isCompleted || menuHabit.isFailed
-              ? undefined
-              : () => onFail(menuHabit)
+          onDecrement={
+            menuHabit.type === "counter" && currentMark(menuHabit) === "none" && (menuHabit.value ?? 0) > 0
+              ? () => onIncrement(menuHabit, -1)
+              : undefined
           }
           onHistory={isPhone ? () => toggleExpanded(menuHabit.id) : undefined}
           isHistoryOpen={expandedIds.has(menuHabit.id)}

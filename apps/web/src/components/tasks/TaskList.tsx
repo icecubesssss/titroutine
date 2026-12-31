@@ -6,14 +6,10 @@ import { parseISO } from "date-fns";
 import { Check, Play, Plus, Undo2 } from "lucide-react";
 import { periodRange } from "@/lib/goals";
 import type { Task } from "@/lib/types";
+import { TaskFacts } from "./TaskFacts";
 
-/** How many finished tasks are listed at most. */
+/** How many finished tasks are listed at first. */
 const DONE_LIMIT = 20;
-const PRIORITY_STYLES = {
-  low: "bg-blue-50 text-blue-700",
-  medium: "bg-orange-50 text-orange-700",
-  high: "bg-red-50 text-red-700",
-};
 
 interface Subtask {
   id: string;
@@ -59,7 +55,7 @@ export function TaskList({
   onStart,
   onUpdateNotes,
 }: {
-  /** Computer: every row also shows its subtasks, priority, focus time and who does it. */
+  /** Computer: every row also shows its subtasks and TaskFacts. */
   isDetailed?: boolean;
   tasks: Task[];
   today: string;
@@ -73,8 +69,8 @@ export function TaskList({
   const t = useTranslations("TaskList");
   const locale = useLocale();
   const tGoals = useTranslations("TaskGoals");
-  const tTasks = useTranslations("Tasks");
   const [tab, setTab] = useState<Task["status"]>("todo");
+  const [doneLimit, setDoneLimit] = useState(DONE_LIMIT);
   const due = (task: Task) => task.deadline?.slice(0, 10) ?? null;
   const byDue = (status: Task["status"]) =>
     tasks.filter((task) => task.status === status).sort((a, b) => (due(a) ?? "9999").localeCompare(due(b) ?? "9999"));
@@ -105,7 +101,7 @@ export function TaskList({
     const goalLabel = goalLabelKey(task, today);
     const details = [
       goalLabel && tGoals(goalLabel),
-      !isDone && day && (isLate ? t("late", { date: dayMonth(day, locale) }) : day === today ? t("dueToday") : t("due", { date: dayMonth(day, locale) })),
+      !isDetailed && !isDone && day && (isLate ? t("late", { date: dayMonth(day, locale) }) : day === today ? t("dueToday") : t("due", { date: dayMonth(day, locale) })),
       !isDetailed && !isDone && task.priority === "high" && t("urgent"),
       progress && t("steps", { progress }),
     ].filter(Boolean);
@@ -133,7 +129,7 @@ export function TaskList({
             {task.title}
           </span>
           {details.length > 0 && (
-            <span className={`mt-0.5 block text-xs font-semibold ${isLate ? "text-red-700" : "text-theme-text/70"}`}>
+            <span className={`mt-0.5 block text-xs font-semibold ${isLate && !isDetailed ? "text-red-700" : "text-theme-text/70"}`}>
               {details.join(", ")}
             </span>
           )}
@@ -164,12 +160,18 @@ export function TaskList({
         </div>
         {isDetailed && (
           <div className={`space-y-2.5 pb-3.5 pr-4 ${task.status === "todo" ? "pl-4" : "pl-14"}`}>
-            <div className="flex flex-wrap gap-1.5 text-xs font-bold">
-              <span className={`rounded-lg px-2 py-1 ${PRIORITY_STYLES[task.priority]}`}>{tTasks(`priority.${task.priority}`)}</span>
-              <span className="rounded-lg bg-stone-100 px-2 py-1 text-stone-600">⏱ {tTasks("minutes", { count: task.focusDuration })}</span>
-              <span className="rounded-lg bg-stone-100 px-2 py-1 text-stone-600">{tTasks(task.assigneeType === "self" ? "self" : "pet")}</span>
-            </div>
+            <TaskFacts task={task} today={today} onEdit={() => onEdit(task)} />
             {text && <p className="whitespace-pre-wrap break-words text-sm text-theme-text/75">{text}</p>}
+            {steps.length === 0 && !text && !isDone && (
+              <button type="button" onClick={() => onEdit(task)} className="flex min-h-8 items-center gap-1.5 text-sm font-semibold text-theme-accent">
+                <Plus className="h-4 w-4" aria-hidden /> {t("addSteps")}
+              </button>
+            )}
+            {steps.length > 0 && (
+              <div className="h-1.5 overflow-hidden rounded-full bg-stone-200" aria-hidden>
+                <div className="h-full rounded-full bg-green-600" style={{ width: `${(steps.filter((s) => s.completed).length / steps.length) * 100}%` }} />
+              </div>
+            )}
             {steps.length > 0 && (
               <ul className="grid gap-x-6 lg:grid-cols-2">
                 {steps.map((step) => (
@@ -241,7 +243,16 @@ export function TaskList({
                 </section>
               )
           )
-        : shown.length > 0 && <ul className="space-y-2">{shown.slice(0, tab === "done" ? DONE_LIMIT : undefined).map(row)}</ul>}
+        : shown.length > 0 && <ul className="space-y-2">{shown.slice(0, tab === "done" ? doneLimit : undefined).map(row)}</ul>}
+      {isDetailed && tab === "done" && done.length > doneLimit && (
+        <button
+          type="button"
+          onClick={() => setDoneLimit((n) => n + DONE_LIMIT)}
+          className="min-h-11 w-full rounded-2xl border border-theme-card-border bg-theme-card-bg text-sm font-bold text-theme-accent"
+        >
+          {t("showMore", { count: done.length - doneLimit })}
+        </button>
+      )}
     </div>
   );
 }

@@ -521,6 +521,7 @@ export async function getDashboard(targetDateStr?: string): Promise<DashboardDat
       period: t.period,
       createdAt: t.created_at,
       updatedAt: t.updated_at,
+      completedAt: t.completed_at,
     })),
     activeVisit,
     pendingCoops: (coopRows ?? []).flatMap((c) => {

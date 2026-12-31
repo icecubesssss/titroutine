@@ -169,6 +169,8 @@ export interface Task {
   period?: "week" | "month" | null;
   createdAt: string;
   updatedAt: string;
+  /** Undefined until migration 24 has been run, and right after an optimistic change. */
+  completedAt?: string | null;
 }
 
 export interface InventorySummary {

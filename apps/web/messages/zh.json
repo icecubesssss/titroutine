@@ -911,7 +911,21 @@
     "status": "任务状态",
     "start": "开始做：{title}",
     "backToPending": "移回待办：{title}",
-    "finish": "标记为完成：{title}"
+    "finish": "标记为完成：{title}",
+    "facts": {
+      "due": "截止日期",
+      "noDue": "无",
+      "setDue": "设置",
+      "focus": "专注时间",
+      "priority": "优先级",
+      "assignee": "执行者",
+      "created": "创建于",
+      "updated": "最近更新",
+      "completed": "完成于",
+      "reward": "奖励 🎯 +{count}"
+    },
+    "addSteps": "添加子任务",
+    "showMore": "显示更多（还有 {count} 项）"
   },
   "YearReview": {
     "title": "{year} 年度回顾",

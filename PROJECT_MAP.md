@@ -578,7 +578,10 @@ Paths are relative to `apps/web/src`; the number is the line count.
 **TaskDrawer.tsx** (523)
 - `TaskDrawer`
 
-**TaskList.tsx** (254)
+**TaskFacts.tsx** (66)
+- `TaskFacts()`: Computer only: everything known about a task, as labelled facts across the row.
+
+**TaskList.tsx** (265)
 - `goalLabelKey()`: `TaskGoals` key of the label for a step of a yearly goal, or null for other tasks.
 - `TaskList()`: The task board as a list, for phones and as a view on a computer: its three columns as tabs.
 - `dayMonth()`: Day and month of a YYYY-MM-DD date, in the page's language: 31/12, Dec 31, 12/31.
@@ -693,7 +696,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 **coop_server.ts** (39): Server-side co-op queries shared by the dashboard loader and the visit actions.
 - `countCoopsSentToday()`: How many times the user already sent each co-op kind today, counted in their own timezone.
 
-**data.ts** (547)
+**data.ts** (548)
 - `calendarDateIn()`: YYYY-MM-DD of a timestamp as seen in the given IANA timezone.
 - `calculateStreak()`
 - `getDashboard()`: Loads everything the home screen needs for the signed-in user, scoped to "today" in their own timezone.
@@ -897,7 +900,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `setStreakPause()`: Starts or ends a vacation.
 - types: `StreakSummary`
 
-**types.ts** (254)
+**types.ts** (256)
 - types: `FrequencyType`, `HabitType`, `TimeOfDay`, `HabitFrequency`, `HabitConfig`, `HabitWithLog`, `ProfileSummary`, `UserPreferences`, `VisitPrivacy`, `VisitParticipant`, `ActiveVisit`, `PendingCoop`, `FeedbackMessage`, `FeedbackThreadSummary`, `Task`, `InventorySummary`, `OwnedBadge`, `SocialVibe`, `StreakRepair`, `DashboardData`, `NeighborSummary`, `NeighborData`
 
 **vision_upload.ts** (112)

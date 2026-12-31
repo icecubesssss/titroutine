@@ -911,7 +911,21 @@
     "status": "Trạng thái công việc",
     "start": "Bắt đầu làm: {title}",
     "backToPending": "Chuyển về chưa làm: {title}",
-    "finish": "Đánh dấu xong: {title}"
+    "finish": "Đánh dấu xong: {title}",
+    "facts": {
+      "due": "Hạn chót",
+      "noDue": "Không có hạn",
+      "setDue": "Đặt hạn",
+      "focus": "Thời gian tập trung",
+      "priority": "Độ ưu tiên",
+      "assignee": "Người làm",
+      "created": "Tạo lúc",
+      "updated": "Cập nhật lần cuối",
+      "completed": "Hoàn thành lúc",
+      "reward": "Thưởng 🎯 +{count}"
+    },
+    "addSteps": "Thêm việc con",
+    "showMore": "Xem thêm (còn {count} việc)"
   },
   "YearReview": {
     "title": "Nhìn lại năm {year}",

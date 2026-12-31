@@ -911,7 +911,21 @@
     "status": "Task status",
     "start": "Start: {title}",
     "backToPending": "Back to pending: {title}",
-    "finish": "Mark as done: {title}"
+    "finish": "Mark as done: {title}",
+    "facts": {
+      "due": "Deadline",
+      "noDue": "None",
+      "setDue": "Set one",
+      "focus": "Focus time",
+      "priority": "Priority",
+      "assignee": "Who",
+      "created": "Created",
+      "updated": "Last updated",
+      "completed": "Finished",
+      "reward": "Earns 🎯 +{count}"
+    },
+    "addSteps": "Add subtasks",
+    "showMore": "Show more ({count} left)"
   },
   "YearReview": {
     "title": "Year in review {year}",

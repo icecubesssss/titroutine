@@ -1,0 +1,77 @@
+{
+  "description": {
+    "message": "Tick habits and see today's tasks right from the browser toolbar."
+  },
+  "open": {
+    "message": "Open app"
+  },
+  "pin": {
+    "message": "Pin"
+  },
+  "pinHint": {
+    "message": "Open as its own small window"
+  },
+  "streak": {
+    "message": "🔥 $1-day streak"
+  },
+  "habits": {
+    "message": "Today's habits"
+  },
+  "tasks": {
+    "message": "Tasks due"
+  },
+  "late": {
+    "message": "Late"
+  },
+  "none": {
+    "message": "not marked"
+  },
+  "done": {
+    "message": "done"
+  },
+  "empty": {
+    "message": "Nothing to do today."
+  },
+  "loading": {
+    "message": "Loading…"
+  },
+  "saveFailed": {
+    "message": "That wasn't saved. This is the latest data."
+  },
+  "signedOut": {
+    "message": "You're not signed in to Titroutine in this browser."
+  },
+  "signIn": {
+    "message": "Sign in"
+  },
+  "noAddress": {
+    "message": "Enter the app's address first."
+  },
+  "unreachable": {
+    "message": "Can't reach the app. Check your connection and the address."
+  },
+  "setUp": {
+    "message": "Connect to the app"
+  },
+  "setUpTitle": {
+    "message": "Connect Titroutine"
+  },
+  "address": {
+    "message": "Address of your Titroutine"
+  },
+  "connect": {
+    "message": "Connect"
+  },
+  "badAddress": {
+    "message": "The address must start with https://"
+  },
+  "notAllowed": {
+    "message": "The extension needs your permission for this address."
+  },
+  "connected": {
+    "message": "Connected. Click the Titroutine icon in the browser toolbar."
+  },
+  "failed": {
+    "message": "missed"
+  }
+}

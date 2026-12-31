@@ -48,7 +48,7 @@ async function fetchAll<T>(
   }
 }
 
-async function loadGoals(supabase: Supabase, userId: string, year: number, timezone: string): Promise<Goal[]> {
+export async function loadGoals(supabase: Supabase, userId: string, year: number, timezone: string): Promise<Goal[]> {
   const { data: rows, error } = await supabase
     .from("goals")
     .select("*")

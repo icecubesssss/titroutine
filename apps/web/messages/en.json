@@ -402,10 +402,6 @@
         "title": "Simpler on your phone",
         "body": "The bottom bar has 4 buttons, and everything else is under “More”. Finish a habit or a task by tapping its circle."
       },
-      "fairStreak": {
-        "title": "Fairer streaks",
-        "body": "Days with nothing scheduled no longer break a streak. Fill in a day you forgot to tick, or repair up to 3 missed days with coins."
-      },
       "goals": {
         "title": "Yearly goals and a vision board",
         "body": "Pin photos for the new year, split big goals by month or week, and see how far you've come. Find it under “More” or in the left bar."
@@ -413,6 +409,10 @@
       "vinyl": {
         "title": "A record while you focus",
         "body": "The focus timer is now a vinyl record. It spins while you work and stops when you rest."
+      },
+      "push": {
+        "title": "Reminders",
+        "body": "Hear about habits, tasks due and visiting neighbours, even when the app is closed. Turn it on in Settings."
       }
     }
   },
@@ -827,6 +827,15 @@
         "s3": "Write the steps, one per line, and spread them over the months or weeks. A month step can be split further. Steps also show up in Tasks.",
         "s4": "The progress bar tells you if you are on pace for the time that has passed. Look back at the whole year in Statistics.",
         "tip": "Already have a task for the whole year? Open it and tap “Turn into a yearly goal”. Neighbors can see your goals and vision board."
+      },
+      "notifications": {
+        "title": "Notifications",
+        "purpose": "Get reminded at the right time, even when the app is closed.",
+        "s1": "Turn them on in Settings, on each device. An iPhone needs the app on its home screen first.",
+        "s2": "Choose when to be reminded of habits and of tasks due. Nothing is sent once all habits are marked. If your streak is about to end, you get one more reminder at 21:00.",
+        "s3": "You hear when a neighbour sends a vibe, visits or does something together with you.",
+        "s4": "On a computer there is also a browser extension: click its icon to tick habits without opening the app.",
+        "tip": "In vacation mode there are no habit or task reminders."
       }
     }
   },
@@ -1136,5 +1145,120 @@
     "home": "Home",
     "community": "Community",
     "fun": "Fun"
+  },
+  "Push": {
+    "section": "Notifications",
+    "device": "Notifications on this device",
+    "habits": "Habit reminder",
+    "habitsHour": "Time of the habit reminder",
+    "tasks": "Tasks and goals due",
+    "tasksHour": "Time of the due tasks notice",
+    "neighbours": "Neighbours",
+    "focus": "Focus time is over",
+    "test": "Send a test notification",
+    "testSent": "Sent. It will show up in a moment.",
+    "error": "That didn't work, please try again.",
+    "state": {
+      "loading": "Checking…",
+      "off": "Turn on to be reminded even when the app is closed.",
+      "on": "On, even when the app is closed.",
+      "denied": "The browser is blocking notifications. Allow them in the browser's settings for this site.",
+      "install_first": "On iPhone and iPad: open in Safari, tap Share, choose “Add to Home Screen”, then open the app from there to turn this on.",
+      "unsupported": "This browser doesn't support notifications.",
+      "not_ready": "The server isn't set up to send notifications yet."
+    },
+    "someone": "A neighbour",
+    "habitsTitle": "{count, plural, one {# habit} other {# habits}} left today",
+    "streakTitle": "Keep your {count}-day streak",
+    "habitsBody": "Not marked yet: {titles}",
+    "tasksTitle": "{count, plural, one {# task} other {# tasks}} due today",
+    "weekTitle": "New week, quick look back",
+    "lateTasks": "{count, plural, one {# task is} other {# tasks are}} late",
+    "goalsBehind": "{count, plural, one {# goal is} other {# goals are}} behind",
+    "vibeTitle": "{name} sent you a vibe",
+    "vibeBody": "Open the app to collect it.",
+    "visitTitle": "{name} is visiting",
+    "visitBody": "They are in your room right now.",
+    "inviteTitle": "{name} invited you over",
+    "inviteBody": "Your companion is in their room.",
+    "coopTitle": "{name} did something together with you",
+    "coopBody": "Open the app to collect your reward.",
+    "testTitle": "Notifications work",
+    "testBody": "Titroutine will remind you here.",
+    "focusEndTitle": "Focus time is over",
+    "focusEndBody": "Take a short break.",
+    "breakEndTitle": "Break is over",
+    "breakEndBody": "Press start when you're ready.",
+    "nudge": {
+      "text": "Turn on notifications so you don't forget your habits?",
+      "open": "Turn on",
+      "later": "Later"
+    },
+    "check": {
+      "home": "App is on the home screen",
+      "browser": "Browser supports notifications",
+      "server": "Server is ready to send",
+      "permission": "Browser allows them",
+      "device": "This device is registered",
+      "extension": "Browser extension",
+      "state": {
+        "yes": "done",
+        "no": "not done",
+        "optional": "optional"
+      },
+      "fix": {
+        "home": "Add the app to the home screen, then open it from that icon.",
+        "browser": "Update it, or use Chrome, Cốc Cốc, Edge or Safari.",
+        "server": "The app's administrator needs to set up sending.",
+        "permission": "Use the switch above and choose Allow.",
+        "device": "Use the “Notifications on this device” switch.",
+        "extension": "A handy extra: tick habits right from the browser toolbar."
+      }
+    },
+    "help": {
+      "toggle": "Check and set-up help",
+      "missing": "{count, plural, one {# step} other {# steps}} left",
+      "allSet": "All set",
+      "how": "How to set up on",
+      "download": "Download the extension (.zip)",
+      "ios": {
+        "name": "iPhone, iPad",
+        "s1": "Open {address} in Safari.",
+        "s2": "Tap Share and choose “Add to Home Screen”.",
+        "s3": "Open Titroutine from its new icon on the home screen and sign in.",
+        "s4": "Go to More → Settings → Notifications, turn it on and choose Allow.",
+        "tip": "Needs iOS 16.4 or later. Nothing showing up? Check the phone's Settings → Notifications → Titroutine, and your Focus mode."
+      },
+      "android": {
+        "name": "Android phone",
+        "s1": "Open {address} in Chrome.",
+        "s2": "Go to More → Settings → Notifications, turn it on and choose Allow.",
+        "s3": "Recommended: open Chrome's ⋮ menu and choose “Add to Home screen” to use it like an app.",
+        "tip": "Nothing showing up? Check the phone's Settings → Apps → Chrome → Notifications, and turn off battery saving for Chrome."
+      },
+      "desktop": {
+        "name": "Computer: Chrome, Cốc Cốc, Edge",
+        "s1": "Open {address}.",
+        "s2": "Go to Settings → Notifications, turn it on and choose Allow.",
+        "s3": "Press “Send a test notification” to check.",
+        "tip": "The browser has to be running, minimised is fine. Nothing showing up? Allow the browser's notifications in Windows or macOS settings."
+      },
+      "safari": {
+        "name": "Mac: Safari",
+        "s1": "Open {address} in Safari.",
+        "s2": "Go to Settings → Notifications, turn it on and choose Allow.",
+        "s3": "Press “Send a test notification” to check.",
+        "tip": "Needs macOS 13 or later. Nothing showing up? Turn on Titroutine in System Settings → Notifications."
+      },
+      "extension": {
+        "name": "Extension for Chrome, Cốc Cốc, Edge",
+        "s1": "Download the .zip above and unpack it. Keep the folder somewhere permanent: deleting it removes the extension.",
+        "s2": "Type chrome://extensions in the address bar (Edge: edge://extensions, Cốc Cốc: coccoc://extensions).",
+        "s3": "Turn on “Developer mode”, press “Load unpacked” and choose the folder named extension.",
+        "s4": "On the page that opens, enter {address}, press Connect and choose Allow.",
+        "s5": "Pin the Titroutine icon to the toolbar. Click it to tick habits, or press “Pin” to open it as a small window.",
+        "tip": "You need to be signed in to Titroutine in the same browser. Safari can't use this extension yet."
+      }
+    }
   }
 }

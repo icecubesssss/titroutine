@@ -17,6 +17,7 @@ export const GUIDES = {
   health: { emoji: "⚖️", steps: ["📏", "⚖️", "📈", "🪙"] },
   sos: { emoji: "🛟", steps: ["📝", "📈", "🤝", "💬"] },
   analytics: { emoji: "📊", steps: ["🗓️", "🔥", "💪", "🟩"] },
+  notifications: { emoji: "🔔", steps: ["📲", "⏰", "🏡", "🧩"] },
   chibi: { emoji: "🪄", steps: ["👕", "🎨", "💾"] },
 } as const satisfies Record<string, { emoji: string; steps: readonly string[] }>;
 

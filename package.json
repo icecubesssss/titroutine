@@ -11,6 +11,8 @@
     "build": "turbo run build",
     "dev": "turbo run dev",
     "lint": "turbo run lint",
+    "extension:zip": "rm -f apps/web/public/titroutine-extension.zip && zip -qrX apps/web/public/titroutine-extension.zip extension -x '*.DS_Store'",
+    "push:keys": "node scripts/push-keys.mjs",
     "map": "node scripts/repomap.mjs"
   },
   "devDependencies": {

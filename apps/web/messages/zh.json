@@ -402,10 +402,6 @@
         "title": "手机上更简洁",
         "body": "底部只有 4 个按钮，其他功能都在“更多”里。点圆圈就能完成习惯或任务。"
       },
-      "fairStreak": {
-        "title": "更公平的连续天数",
-        "body": "没有安排的日子不再中断连续记录。忘记标记可以补记，错过不超过 3 天可以用金币恢复。"
-      },
       "goals": {
         "title": "年度目标和愿景板",
         "body": "为新的一年贴上照片，把大目标分到每月每周，看看走了多远。在“更多”或左侧栏里。"
@@ -413,6 +409,10 @@
       "vinyl": {
         "title": "专注时的黑胶唱片",
         "body": "专注计时现在是一张黑胶唱片，工作时转动，休息时停下。"
+      },
+      "push": {
+        "title": "通知提醒",
+        "body": "习惯、到期任务和邻居来访都会提醒你，关闭应用也有效。在设置中开启。"
       }
     }
   },
@@ -827,6 +827,15 @@
         "s3": "每行写一个步骤，再平均分到各月或各周。月步骤还能继续拆分。步骤也会出现在任务里。",
         "s4": "进度条会告诉你和已过去的时间相比是否跟得上。年底在统计里回顾全年。",
         "tip": "已有一个全年任务？打开它，点“转为年度目标”。邻居可以看到你的目标和愿景板。"
+      },
+      "notifications": {
+        "title": "通知",
+        "purpose": "在合适的时候提醒你，关闭应用也有效。",
+        "s1": "在每台设备的设置中开启。iPhone 需要先把应用添加到主屏幕。",
+        "s2": "选择习惯提醒和到期任务提醒的时间。全部习惯标记后不再提醒。如果连续记录快要中断，21 点会再提醒一次。",
+        "s3": "邻居打招呼、来串门或和你一起活动时，你会收到通知。",
+        "s4": "电脑上还有浏览器扩展：点图标即可标记习惯，无需打开应用。",
+        "tip": "度假模式下不会有习惯和任务提醒。"
       }
     }
   },
@@ -1136,5 +1145,120 @@
     "home": "居家",
     "community": "社区",
     "fun": "乐趣"
+  },
+  "Push": {
+    "section": "通知",
+    "device": "此设备的通知",
+    "habits": "习惯提醒",
+    "habitsHour": "习惯提醒时间",
+    "tasks": "到期的任务和目标",
+    "tasksHour": "到期任务提醒时间",
+    "neighbours": "邻居互动",
+    "focus": "专注时间结束",
+    "test": "发送测试通知",
+    "testSent": "已发送，稍后会显示。",
+    "error": "操作未成功，请重试。",
+    "state": {
+      "loading": "正在检查…",
+      "off": "开启后，关闭应用也能收到提醒。",
+      "on": "已开启，关闭应用也会提醒。",
+      "denied": "浏览器屏蔽了通知。请在浏览器中此网站的设置里允许通知。",
+      "install_first": "在 iPhone 和 iPad 上：用 Safari 打开，点“分享”，选择“添加到主屏幕”，再从主屏幕打开应用来开启。",
+      "unsupported": "此浏览器不支持通知。",
+      "not_ready": "服务器尚未设置好通知功能。"
+    },
+    "someone": "邻居",
+    "habitsTitle": "今天还有 {count} 个习惯",
+    "streakTitle": "保持 {count} 天连续记录",
+    "habitsBody": "尚未标记：{titles}",
+    "tasksTitle": "今天有 {count} 个任务到期",
+    "weekTitle": "新的一周，回顾一下",
+    "lateTasks": "{count} 个任务已逾期",
+    "goalsBehind": "{count} 个目标进度落后",
+    "vibeTitle": "{name} 向你打了个招呼",
+    "vibeBody": "打开应用领取。",
+    "visitTitle": "{name} 来串门了",
+    "visitBody": "TA 正在你的房间里。",
+    "inviteTitle": "{name} 邀请你去串门",
+    "inviteBody": "你的伙伴正在 TA 的房间里。",
+    "coopTitle": "{name} 刚和你一起做了活动",
+    "coopBody": "打开应用领取奖励。",
+    "testTitle": "通知已生效",
+    "testBody": "Titroutine 会在这里提醒你。",
+    "focusEndTitle": "专注时间结束",
+    "focusEndBody": "休息一下吧。",
+    "breakEndTitle": "休息结束",
+    "breakEndBody": "准备好后点开始。",
+    "nudge": {
+      "text": "开启通知，不再忘记习惯？",
+      "open": "开启",
+      "later": "以后再说"
+    },
+    "check": {
+      "home": "应用已在主屏幕",
+      "browser": "浏览器支持通知",
+      "server": "服务器可以发送",
+      "permission": "浏览器已允许",
+      "device": "此设备已注册",
+      "extension": "浏览器扩展",
+      "state": {
+        "yes": "已完成",
+        "no": "未完成",
+        "optional": "可选"
+      },
+      "fix": {
+        "home": "将应用添加到主屏幕，再从该图标打开。",
+        "browser": "请更新浏览器，或使用 Chrome、Cốc Cốc、Edge、Safari。",
+        "server": "需要应用管理员设置发送功能。",
+        "permission": "打开上方开关并选择允许。",
+        "device": "打开“此设备的通知”开关。",
+        "extension": "可选的便利功能：直接在浏览器工具栏标记习惯。"
+      }
+    },
+    "help": {
+      "toggle": "检查与安装指南",
+      "missing": "还差 {count} 步",
+      "allSet": "已就绪",
+      "how": "安装方法",
+      "download": "下载扩展 (.zip)",
+      "ios": {
+        "name": "iPhone、iPad",
+        "s1": "用 Safari 打开 {address}。",
+        "s2": "点“分享”，选择“添加到主屏幕”。",
+        "s3": "从主屏幕的新图标打开 Titroutine 并登录。",
+        "s4": "进入 更多 → 设置 → 通知，打开开关并选择允许。",
+        "tip": "需要 iOS 16.4 或更高版本。收不到通知时，请检查手机的 设置 → 通知 → Titroutine 以及专注模式。"
+      },
+      "android": {
+        "name": "安卓手机",
+        "s1": "用 Chrome 打开 {address}。",
+        "s2": "进入 更多 → 设置 → 通知，打开开关并选择允许。",
+        "s3": "建议：打开 Chrome 的 ⋮ 菜单，选择“添加到主屏幕”，像应用一样使用。",
+        "tip": "收不到通知时，请检查手机的 设置 → 应用 → Chrome → 通知，并关闭对 Chrome 的省电限制。"
+      },
+      "desktop": {
+        "name": "电脑：Chrome、Cốc Cốc、Edge",
+        "s1": "打开 {address}。",
+        "s2": "进入 设置 → 通知，打开开关并选择允许。",
+        "s3": "点“发送测试通知”进行检查。",
+        "tip": "浏览器需要保持运行，最小化也可以。看不到通知时，请在 Windows 或 macOS 设置中允许浏览器发送通知。"
+      },
+      "safari": {
+        "name": "Mac：Safari",
+        "s1": "用 Safari 打开 {address}。",
+        "s2": "进入 设置 → 通知，打开开关并选择允许。",
+        "s3": "点“发送测试通知”进行检查。",
+        "tip": "需要 macOS 13 或更高版本。看不到通知时，请在 系统设置 → 通知 中为 Titroutine 开启。"
+      },
+      "extension": {
+        "name": "Chrome、Cốc Cốc、Edge 扩展",
+        "s1": "下载上方的 .zip 并解压。请把文件夹放在固定位置，删除后扩展会失效。",
+        "s2": "在地址栏输入 chrome://extensions（Edge：edge://extensions，Cốc Cốc：coccoc://extensions）。",
+        "s3": "打开“开发者模式”，点“加载已解压的扩展程序”，选择 extension 文件夹。",
+        "s4": "在打开的页面输入 {address}，点连接并选择允许。",
+        "s5": "将 Titroutine 图标固定到工具栏。点击即可标记习惯，点“固定”可打开为小窗口。",
+        "tip": "需要在同一浏览器登录 Titroutine。Safari 暂不支持此扩展。"
+      }
+    }
   }
 }

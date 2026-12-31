@@ -402,10 +402,6 @@
         "title": "Gọn hơn trên điện thoại",
         "body": "Thanh dưới còn 4 nút, mọi thứ khác nằm trong “Thêm”. Thói quen và công việc chỉ cần chạm vòng tròn là xong."
       },
-      "fairStreak": {
-        "title": "Chuỗi ngày công bằng hơn",
-        "body": "Ngày không có lịch không làm đứt chuỗi. Quên đánh dấu thì ghi bù được, lỡ tối đa 3 ngày thì nối lại được bằng xu."
-      },
       "goals": {
         "title": "Mục tiêu năm và vision board",
         "body": "Dán ảnh cho năm mới, chia mục tiêu lớn theo tháng, theo tuần và xem đã đi được bao xa. Có trong “Thêm” hoặc thanh bên trái."
@@ -413,6 +409,10 @@
       "vinyl": {
         "title": "Đĩa than khi tập trung",
         "body": "Đồng hồ tập trung giờ là một chiếc đĩa than, quay khi bạn làm và dừng khi bạn nghỉ."
+      },
+      "push": {
+        "title": "Thông báo nhắc nhở",
+        "body": "Được nhắc thói quen, việc đến hạn và khi hàng xóm sang chơi, kể cả khi đã đóng app. Bật trong Cài đặt."
       }
     }
   },
@@ -827,6 +827,15 @@
         "s3": "Viết các bước, mỗi dòng một bước, rồi chia đều theo tháng hoặc tuần. Bước tháng chia nhỏ thêm được. Các bước cũng hiện trong Công việc.",
         "s4": "Thanh tiến độ cho biết bạn đang đúng nhịp hay chậm so với thời gian đã qua. Cuối năm xem lại tất cả trong Thống kê.",
         "tip": "Có sẵn một công việc cho cả năm? Mở việc đó và bấm “Chuyển thành mục tiêu năm”. Hàng xóm xem được mục tiêu và vision board của bạn."
+      },
+      "notifications": {
+        "title": "Thông báo",
+        "purpose": "Được nhắc đúng lúc, kể cả khi đã đóng app.",
+        "s1": "Bật trong Cài đặt, trên từng máy. iPhone cần thêm app vào màn hình chính trước.",
+        "s2": "Chọn giờ nhắc thói quen và giờ báo việc đến hạn. Thói quen đã đánh dấu hết thì không nhắc. Nếu chuỗi ngày sắp đứt, bạn được nhắc thêm lúc 21 giờ.",
+        "s3": "Bạn được báo khi hàng xóm gửi lời chào, sang chơi hoặc làm hoạt động chung.",
+        "s4": "Trên máy tính có thêm tiện ích trình duyệt: bấm biểu tượng để tích thói quen mà không cần mở app.",
+        "tip": "Đang ở Chế độ đi nghỉ thì không có nhắc thói quen và việc."
       }
     }
   },
@@ -1136,5 +1145,120 @@
     "home": "Nhà cửa",
     "community": "Cộng đồng",
     "fun": "Niềm vui"
+  },
+  "Push": {
+    "section": "Thông báo",
+    "device": "Thông báo trên máy này",
+    "habits": "Nhắc thói quen",
+    "habitsHour": "Giờ nhắc thói quen",
+    "tasks": "Việc và mục tiêu đến hạn",
+    "tasksHour": "Giờ báo việc đến hạn",
+    "neighbours": "Hàng xóm tương tác",
+    "focus": "Hết giờ tập trung",
+    "test": "Gửi thử một thông báo",
+    "testSent": "Đã gửi. Thông báo sẽ hiện trong giây lát.",
+    "error": "Chưa làm được, bạn thử lại nhé.",
+    "state": {
+      "loading": "Đang kiểm tra…",
+      "off": "Bật để được nhắc cả khi đã đóng app.",
+      "on": "Đang bật, kể cả khi đã đóng app.",
+      "denied": "Trình duyệt đang chặn thông báo. Hãy mở cài đặt của trang web này trong trình duyệt và cho phép.",
+      "install_first": "Trên iPhone, iPad: mở bằng Safari, bấm Chia sẻ, chọn “Thêm vào MH chính”, rồi mở app từ đó để bật.",
+      "unsupported": "Trình duyệt này không hỗ trợ thông báo.",
+      "not_ready": "Máy chủ chưa được cài đặt để gửi thông báo."
+    },
+    "someone": "Hàng xóm",
+    "habitsTitle": "Còn {count} thói quen hôm nay",
+    "streakTitle": "Giữ chuỗi {count} ngày nhé",
+    "habitsBody": "Chưa đánh dấu: {titles}",
+    "tasksTitle": "Hôm nay có {count} việc đến hạn",
+    "weekTitle": "Tuần mới, xem lại một chút",
+    "lateTasks": "{count} việc đã trễ hạn",
+    "goalsBehind": "{count} mục tiêu đang chậm tiến độ",
+    "vibeTitle": "{name} gửi bạn một lời chào",
+    "vibeBody": "Mở app để nhận nhé.",
+    "visitTitle": "{name} đang sang chơi",
+    "visitBody": "Bạn ấy đang ở trong phòng của bạn.",
+    "inviteTitle": "{name} mời bạn sang chơi",
+    "inviteBody": "Bạn đồng hành của bạn đang ở phòng bạn ấy.",
+    "coopTitle": "{name} vừa làm một hoạt động cùng bạn",
+    "coopBody": "Mở app để nhận phần thưởng.",
+    "testTitle": "Thông báo đã hoạt động",
+    "testBody": "Titroutine sẽ nhắc bạn ở đây.",
+    "focusEndTitle": "Hết giờ tập trung",
+    "focusEndBody": "Nghỉ một chút nhé.",
+    "breakEndTitle": "Hết giờ nghỉ",
+    "breakEndBody": "Bấm chạy khi bạn sẵn sàng.",
+    "nudge": {
+      "text": "Bật thông báo để không quên thói quen nhé?",
+      "open": "Bật",
+      "later": "Để sau"
+    },
+    "check": {
+      "home": "App đã ở màn hình chính",
+      "browser": "Trình duyệt hỗ trợ thông báo",
+      "server": "Máy chủ sẵn sàng gửi",
+      "permission": "Trình duyệt đã cho phép",
+      "device": "Máy này đã đăng ký nhận",
+      "extension": "Tiện ích trình duyệt",
+      "state": {
+        "yes": "đã xong",
+        "no": "chưa xong",
+        "optional": "không bắt buộc"
+      },
+      "fix": {
+        "home": "Thêm app vào màn hình chính, rồi mở từ biểu tượng đó.",
+        "browser": "Hãy cập nhật, hoặc dùng Chrome, Cốc Cốc, Edge, Safari.",
+        "server": "Người quản trị app cần cài đặt phần gửi thông báo.",
+        "permission": "Gạt nút ở trên rồi chọn Cho phép.",
+        "device": "Gạt nút “Thông báo trên máy này”.",
+        "extension": "Có thêm cũng tiện: tích thói quen ngay trên thanh trình duyệt."
+      }
+    },
+    "help": {
+      "toggle": "Kiểm tra và hướng dẫn cài",
+      "missing": "Còn {count} bước",
+      "allSet": "Đã đủ",
+      "how": "Cách cài trên",
+      "download": "Tải tiện ích (.zip)",
+      "ios": {
+        "name": "iPhone, iPad",
+        "s1": "Mở {address} bằng Safari.",
+        "s2": "Bấm nút Chia sẻ, chọn “Thêm vào MH chính”.",
+        "s3": "Mở Titroutine từ biểu tượng mới trên màn hình chính và đăng nhập.",
+        "s4": "Vào Thêm → Cài đặt → Thông báo, gạt bật rồi chọn Cho phép.",
+        "tip": "Cần iOS 16.4 trở lên. Không thấy thông báo thì vào Cài đặt của máy → Thông báo → Titroutine và kiểm tra chế độ Tập trung."
+      },
+      "android": {
+        "name": "Điện thoại Android",
+        "s1": "Mở {address} bằng Chrome.",
+        "s2": "Vào Thêm → Cài đặt → Thông báo, gạt bật rồi chọn Cho phép.",
+        "s3": "Nên làm thêm: mở menu ⋮ của Chrome, chọn “Thêm vào màn hình chính” để mở như một app.",
+        "tip": "Không thấy thông báo thì kiểm tra Cài đặt của máy → Ứng dụng → Chrome → Thông báo, và tắt tiết kiệm pin cho Chrome."
+      },
+      "desktop": {
+        "name": "Máy tính: Chrome, Cốc Cốc, Edge",
+        "s1": "Mở {address}.",
+        "s2": "Vào Cài đặt → Thông báo, gạt bật rồi chọn Cho phép.",
+        "s3": "Bấm “Gửi thử một thông báo” để kiểm tra.",
+        "tip": "Trình duyệt cần đang chạy, có thể thu nhỏ. Không thấy gì thì cho phép trình duyệt gửi thông báo trong cài đặt của Windows hoặc macOS."
+      },
+      "safari": {
+        "name": "Máy Mac: Safari",
+        "s1": "Mở {address} bằng Safari.",
+        "s2": "Vào Cài đặt → Thông báo, gạt bật rồi chọn Cho phép.",
+        "s3": "Bấm “Gửi thử một thông báo” để kiểm tra.",
+        "tip": "Cần macOS 13 trở lên. Không thấy gì thì vào Cài đặt hệ thống → Thông báo và bật cho Titroutine."
+      },
+      "extension": {
+        "name": "Tiện ích cho Chrome, Cốc Cốc, Edge",
+        "s1": "Tải tệp .zip ở trên rồi giải nén. Để thư mục ở chỗ cố định, xoá đi là tiện ích mất.",
+        "s2": "Gõ chrome://extensions vào thanh địa chỉ (Edge: edge://extensions, Cốc Cốc: coccoc://extensions).",
+        "s3": "Bật “Chế độ dành cho nhà phát triển”, bấm “Tải tiện ích đã giải nén” rồi chọn thư mục extension.",
+        "s4": "Ở trang vừa mở, nhập {address}, bấm Kết nối rồi chọn Cho phép.",
+        "s5": "Ghim biểu tượng Titroutine lên thanh trình duyệt. Bấm vào để tích thói quen, bấm “Ghim” để mở thành cửa sổ nhỏ.",
+        "tip": "Bạn cần đăng nhập Titroutine trên cùng trình duyệt. Safari chưa dùng được tiện ích này."
+      }
+    }
   }
 }

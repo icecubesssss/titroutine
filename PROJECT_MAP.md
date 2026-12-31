@@ -15,18 +15,21 @@ Paths are relative to `apps/web/src`; the number is the line count.
 | `feedback_messages` | app/[locale]/actions/feedback.ts |
 | `goal_logs` | app/[locale]/actions/goals.ts, lib/goals_server.ts |
 | `goals` | app/[locale]/actions/goals.ts, lib/goals_server.ts |
-| `habit_logs` | app/[locale]/actions/habits.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/streak.ts, lib/analytics.ts, lib/data.ts, lib/goals_server.ts, lib/streak_server.ts |
-| `habits` | app/[locale]/actions/goals.ts, app/[locale]/actions/habits.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/streak.ts, lib/analytics.ts, lib/data.ts, lib/goals_server.ts, lib/streak_server.ts |
+| `habit_logs` | app/[locale]/actions/habits.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/streak.ts, lib/analytics.ts, lib/data.ts, lib/goals_server.ts, lib/push_server.ts, lib/streak_server.ts |
+| `habits` | app/[locale]/actions/goals.ts, app/[locale]/actions/habits.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/streak.ts, lib/analytics.ts, lib/data.ts, lib/goals_server.ts, lib/push_server.ts, lib/streak_server.ts |
 | `health_goals` | app/[locale]/actions/health.ts, lib/health_server.ts |
 | `inventory` | app/[locale]/actions/memories.ts, app/[locale]/actions/shop.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/wardrobe.ts, lib/data.ts, lib/meditation.ts |
 | `meditation_sessions` | app/[locale]/actions/meditation.ts, lib/meditation.ts, lib/streak_server.ts |
-| `profiles` | app/[locale]/actions/badges.ts, app/[locale]/actions/character.ts, app/[locale]/actions/feedback.ts, app/[locale]/actions/goals.ts, app/[locale]/actions/guides.ts, app/[locale]/actions/habits.ts, app/[locale]/actions/health.ts, app/[locale]/actions/meditation.ts, app/[locale]/actions/profile.ts, app/[locale]/actions/shop.ts, app/[locale]/actions/social.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/sos.ts, app/[locale]/actions/streak.ts, app/[locale]/actions/tasks.ts, app/[locale]/actions/visits.ts, app/[locale]/actions/wardrobe.ts, app/api/sos/reminder/route.ts, lib/analytics.ts, lib/data.ts, lib/goals_server.ts, lib/health_server.ts, lib/meditation.ts, lib/sos_server.ts, lib/streak_server.ts |
+| `profiles` | app/[locale]/actions/badges.ts, app/[locale]/actions/character.ts, app/[locale]/actions/feedback.ts, app/[locale]/actions/goals.ts, app/[locale]/actions/guides.ts, app/[locale]/actions/habits.ts, app/[locale]/actions/health.ts, app/[locale]/actions/meditation.ts, app/[locale]/actions/profile.ts, app/[locale]/actions/shop.ts, app/[locale]/actions/social.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/sos.ts, app/[locale]/actions/streak.ts, app/[locale]/actions/tasks.ts, app/[locale]/actions/visits.ts, app/[locale]/actions/wardrobe.ts, app/api/sos/reminder/route.ts, lib/analytics.ts, lib/data.ts, lib/goals_server.ts, lib/health_server.ts, lib/meditation.ts, lib/push_server.ts, lib/sos_server.ts, lib/streak_server.ts |
+| `push_sent` | lib/push_server.ts |
+| `push_settings` | app/[locale]/actions/push.ts, lib/push_server.ts |
+| `push_subscriptions` | app/[locale]/actions/push.ts, lib/push_server.ts |
 | `social_vibes` | app/[locale]/actions/social.ts, lib/data.ts |
 | `sos_clean_days` | app/[locale]/actions/sos.ts, app/api/sos/reminder/route.ts, lib/sos_server.ts |
 | `sos_course_completions` | app/[locale]/actions/sos.ts, lib/sos_server.ts |
 | `sos_incidents` | app/[locale]/actions/sos.ts, app/api/sos/reminder/route.ts, lib/sos_server.ts |
 | `sos_profiles` | app/[locale]/actions/sos.ts, app/api/sos/reminder/route.ts, lib/sos_server.ts |
-| `tasks` | app/[locale]/actions/goals.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/tasks.ts, lib/analytics.ts, lib/data.ts, lib/goals_server.ts |
+| `tasks` | app/[locale]/actions/goals.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/tasks.ts, lib/analytics.ts, lib/data.ts, lib/goals_server.ts, lib/push_server.ts |
 | `vision_boards` | app/[locale]/actions/vision.ts, lib/goals_server.ts |
 | `vision_images` | app/[locale]/actions/vision.ts, lib/goals_server.ts |
 | `visit_sessions` | app/[locale]/actions/visits.ts, lib/data.ts |
@@ -39,7 +42,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 
 ## app/[locale]
 
-**actions.ts** (23)
+**actions.ts** (24)
 
 ## app/[locale]/actions
 
@@ -110,10 +113,17 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `updateUserPreferencesAction()`: Update user preferences (active tab, calendar view, task view, freeze milestones).
 - `updateUsernameAction()`: Update the user's display username.
 
+**push.ts** (66)
+- `getPushSettingsAction()`: `publicKey` is null while the server has no push keys or migration 25 is missing.
+- `savePushSettingsAction()`
+- `registerPushAction()`: Remember this browser.
+- `removePushAction()`
+- `sendTestPushAction()`
+
 **shop.ts** (76)
 - `buyFocusUnlockAction()`: Unlocks a Focus Shop item (Pomodoro theme or Ambient sound pack) using Focus Tokens.
 
-**social.ts** (58)
+**social.ts** (61)
 - `sendVibeAction()`
 - `claimVibeAction()`
 
@@ -149,7 +159,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `reorderVisionImagesAction()`
 - `deleteVisionImageAction()`
 
-**visits.ts** (227)
+**visits.ts** (231)
 - `startVisitAction()`: Open a visit session with a neighbour.
 - `endVisitAction()`: Close the visit the user is currently in, from either side.
 - `sendCoopAction()`: Do something together with whoever is currently in the room.
@@ -186,7 +196,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 
 ## app/[locale]
 
-**layout.tsx** (60)
+**layout.tsx** (62)
 - `metadata`
 - `viewport`
 - `RootLayout()`
@@ -233,6 +243,12 @@ Paths are relative to `apps/web/src`; the number is the line count.
 **route.ts** (53)
 - `GET()`: Polled by the Titroutine Focus Guard Chrome extension (extensions/chrome).
 
+## app/api/push/cron
+
+**route.ts** (25)
+- `maxDuration`
+- `POST()`: Called every 15 minutes by pg_cron in Supabase (see `npm run push:keys`).
+
 ## app/api/send-report
 
 **route.ts** (72)
@@ -247,6 +263,12 @@ Paths are relative to `apps/web/src`; the number is the line count.
 
 **route.ts** (68)
 - `GET()`: Polled by SosReminder: only counts, never any detail of what was logged.
+
+## app/api/widget
+
+**route.ts** (47)
+- `GET()`
+- `POST()`
 
 ## app
 
@@ -283,7 +305,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 
 ## components/focus
 
-**FloatingPomodoro.tsx** (1167)
+**FloatingPomodoro.tsx** (1174)
 - `FloatingPomodoro`
 - types: `FloatingPomodoroProps`
 
@@ -386,7 +408,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 **HabitsPanel.tsx** (725)
 - `HabitsPanel()`: Bottom half of the home screen (scrolls internally).
 
-**HomeView.tsx** (1281)
+**HomeView.tsx** (1283)
 - `HomeView()`
 
 **MonthOverviewCalendar.tsx** (263)
@@ -402,7 +424,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 **RoomBadge.tsx** (116)
 - `RoomBadge`: One purchased streak badge hanging in the room.
 
-**SettingsModal.tsx** (663)
+**SettingsModal.tsx** (673)
 - `SettingsModal`
 
 **ShopModal.tsx** (653)
@@ -460,6 +482,20 @@ Paths are relative to `apps/web/src`; the number is the line count.
 **CharacterCompanion.tsx** (122)
 - `CharacterCompanion`: Sprite-sheet renderer driven entirely by `lib/characters.ts`.
 - types: `CharacterCompanionProps`
+
+## components/push
+
+**PushNudge.tsx** (66)
+- `PushNudge()`: Offers notifications to a device that doesn't have them yet; "later" hides it for two weeks.
+
+**PushSettings.tsx** (186)
+- `PushSettings()`: Notifications part of the settings: this device on or off, and what to be told about.
+
+**PushSetupHelp.tsx** (126)
+- `PushSetupHelp()`: "Is it set up?" for this device, and how to do it on every kind of device.
+
+**PushSync.tsx** (15)
+- `PushSync()`: Keeps the server's copy of this device's push subscription right.
 
 ## components/room
 
@@ -678,11 +714,12 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - types: `GoalArea`, `GoalKind`, `GoalPeriod`, `GoalStep`, `GoalLog`, `Goal`, `GoalStatus`, `GoalProgress`, `GoalSlice`, `VisionImage`, `VisionBoardData`, `YearReviewData`
 
 **goals_server.ts** (271)
+- `loadGoals()`
 - `getGoalsPage()`: The goals page: one's own, or a neighbour's when `ownerId` is given.
 - `getYearReview()`: The year at a glance for the statistics page.
 - types: `GoalsPageData`
 
-**guides.ts** (30): In-app guides: one short "how to use this" sheet per feature.
+**guides.ts** (31): In-app guides: one short "how to use this" sheet per feature.
 - `GUIDES`
 - `GUIDE_IDS`
 - `isGuideId()`
@@ -744,6 +781,41 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `SHOP_POMODORO_THEMES`
 - `getPomodoroTheme()`
 - types: `PomodoroThemeId`, `PomodoroTheme`
+
+**push_client.ts** (106): Browser side of push notifications: this device's subscription and permission.
+- `pushSupport()`
+- `detectPlatform()`
+- `isHomeScreenApp`
+- `hasExtension`: The extension leaves this cookie behind whenever it asks for data (api/widget).
+- `currentSubscription()`: Without waiting for a service worker that may never come (`serviceWorker.ready` would).
+- `enablePush()`: Must be called from a click: browsers only then show the permission question.
+- `disablePush()`
+- `syncPush()`: Once per tab and language: keeps the server's copy of this device right.
+- `isFocusNotifyOn()`
+- `setFocusNotify()`
+- `notifyFocusEnd()`: The focus timer ended while the user is looking elsewhere.
+- types: `PushSupport`, `Platform`
+
+**push_server.ts** (215)
+- `pushConfig()`: Keys of `npm run push:keys`, or null while they are not set.
+- `pushAdmin()`: Bypasses row level security: never hand it a user id the caller has not verified.
+- `toSettings()`
+- `sendPush()`: Sends to every browser of the user, each in its own language.
+- `notifyNeighbour()`: Tells a neighbour what `actorId` just did.
+- `runReminders()`: One run of the schedule: everyone with a registered browser.
+
+**reminders.ts** (133): When to send a push reminder and about what.
+- `DEFAULT_PUSH_SETTINGS`
+- `MIN_REMINDER_HOUR`
+- `MAX_REMINDER_HOUR`
+- `STREAK_HOUR`: Last call of the day, when nothing was ticked and a streak is about to end.
+- `isReminderHour`
+- `hourIn()`: Hour of the day (0-23) in `timezone`.
+- `openHabits()`: Habits to do that are still empty today.
+- `habitReminder()`
+- `taskReminder()`: Tasks (goal steps included) due today.
+- `isPushEndpoint()`: Push services of the browsers.
+- types: `PushSettings`, `ReminderKind`, `ReminderHabit`, `ReminderLog`, `ReminderTask`
 
 **sos.ts** (532)
 - `SOS_BACKFILL_WINDOW_DAYS`: How far back missed days can be declared (and are nagged about).

@@ -1,0 +1,28 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: #fdfbf7; color: #5c4033; font: 600 14px/1.4 system-ui, sans-serif; }
+body.popup { width: 340px; min-height: 200px; }
+/* Pinned as its own window it follows the size of that window. */
+body.popup.pinned { width: auto; }
+header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px; padding: 12px 14px; background: #fdfbf7; border-bottom: 2px solid #ebdcc5; }
+header h1 { flex: 1; margin: 0; font-size: 16px; font-weight: 800; }
+main { padding: 6px 14px 14px; }
+h2 { margin: 12px 0 4px; font-size: 13px; font-weight: 800; }
+ul { margin: 0; padding: 0; list-style: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid #ea580c; outline-offset: 2px; }
+.row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px; border: 0; border-radius: 12px; background: none; text-align: left; }
+.row:hover { background: #f5ede0; }
+.row .title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.box { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border: 2px solid #a8957a; border-radius: 8px; background: #fff; color: #fff; font-weight: 800; }
+.row[data-mark="done"] .box { border-color: #047857; background: #047857; }
+.row[data-mark="failed"] .box { border-color: #b91c1c; background: #b91c1c; }
+.row[data-mark="done"] .title { opacity: .7; text-decoration: line-through; }
+.late { color: #b91c1c; font-size: 12px; }
+.icon, .main, .soft { min-height: 40px; border-radius: 12px; border: 2px solid #ebdcc5; background: #fff; padding: 0 12px; font-weight: 800; }
+.main { min-height: 44px; border-color: #c2410c; background: #c2410c; color: #fff; }
+.note { margin: 12px 0; }
+.error { color: #b91c1c; }
+form { display: grid; gap: 12px; }
+input { min-height: 44px; border: 2px solid #ebdcc5; border-radius: 12px; padding: 0 12px; font: inherit; width: 100%; }
+body.options main { max-width: 480px; margin: 48px auto; }

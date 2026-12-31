@@ -1,0 +1,77 @@
+{
+  "description": {
+    "message": "在浏览器工具栏中标记习惯、查看今天的任务。"
+  },
+  "open": {
+    "message": "打开应用"
+  },
+  "pin": {
+    "message": "固定"
+  },
+  "pinHint": {
+    "message": "在单独的小窗口中打开"
+  },
+  "streak": {
+    "message": "🔥 $1 天"
+  },
+  "habits": {
+    "message": "今天的习惯"
+  },
+  "tasks": {
+    "message": "到期任务"
+  },
+  "late": {
+    "message": "逾期"
+  },
+  "none": {
+    "message": "未标记"
+  },
+  "done": {
+    "message": "已完成"
+  },
+  "empty": {
+    "message": "今天没有要做的事。"
+  },
+  "loading": {
+    "message": "正在加载…"
+  },
+  "saveFailed": {
+    "message": "未能保存，以下是最新数据。"
+  },
+  "signedOut": {
+    "message": "你尚未在此浏览器登录 Titroutine。"
+  },
+  "signIn": {
+    "message": "登录"
+  },
+  "noAddress": {
+    "message": "请先输入应用地址。"
+  },
+  "unreachable": {
+    "message": "无法连接应用，请检查网络和地址。"
+  },
+  "setUp": {
+    "message": "连接应用"
+  },
+  "setUpTitle": {
+    "message": "连接 Titroutine"
+  },
+  "address": {
+    "message": "你的 Titroutine 网址"
+  },
+  "connect": {
+    "message": "连接"
+  },
+  "badAddress": {
+    "message": "网址需以 https:// 开头"
+  },
+  "notAllowed": {
+    "message": "需要允许扩展访问此网址。"
+  },
+  "connected": {
+    "message": "已连接。点击浏览器工具栏中的 Titroutine 图标即可使用。"
+  },
+  "failed": {
+    "message": "未做到"
+  }
+}

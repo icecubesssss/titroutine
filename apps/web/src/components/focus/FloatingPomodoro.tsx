@@ -47,6 +47,8 @@ import {
   isPomodoroThemeUnlocked,
   type PomodoroThemeId,
 } from "@/lib/pomodoroThemes";
+import { useTranslations } from "next-intl";
+import { notifyFocusEnd } from "@/lib/push_client";
 
 type PomodoroMode = "focus" | "short_break" | "long_break";
 type AudioTab = "youtube" | "ambient";
@@ -169,6 +171,7 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
     [inProgressTasks, activeTaskId]
   );
 
+  const tPush = useTranslations("Push");
   const [isMinimized, setIsMinimized] = useState(false);
   const [mode, setMode] = useState<PomodoroMode>("focus");
   const [themeId, setThemeId] = useState<PomodoroThemeId>("cozy_cream");
@@ -342,6 +345,10 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
         setIsRunning(false);
         endTimeRef.current = null;
         ensureEngine().playChime();
+        void notifyFocusEnd(
+          tPush(mode === "focus" ? "focusEndTitle" : "breakEndTitle"),
+          tPush(mode === "focus" ? "focusEndBody" : "breakEndBody")
+        ).catch(() => {});
         if (mode === "focus") {
           setSessionsDone((prev) => {
             const next = prev + 1;
@@ -358,7 +365,7 @@ export const FloatingPomodoro: React.FC<FloatingPomodoroProps> = ({
     tick();
     const id = window.setInterval(tick, 500);
     return () => window.clearInterval(id);
-  }, [isRunning, mode, ensureEngine, switchMode, remaining]);
+  }, [isRunning, mode, ensureEngine, switchMode, remaining, tPush]);
 
   const startRun = () => {
     const secs = remaining > 0 ? remaining : modeDuration;

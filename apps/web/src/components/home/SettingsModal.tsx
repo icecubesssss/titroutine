@@ -7,6 +7,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { Howl } from "howler";
 import { DuoButton } from "../ui/DuoButton";
 import { ModalShell } from "@/components/ui/ModalShell";
+import { PushSettings } from "@/components/push/PushSettings";
+import { disablePush } from "@/lib/push_client";
 import { signOut } from "@/app/[locale]/login/actions";
 import {
   renameCharacterAction,
@@ -253,6 +255,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <span className="block text-xs text-theme-text/60">{t("guidesSub")}</span>
             </span>
           </button>
+
+          <PushSettings />
 
           {/* User Profile — display username */}
           <div className="space-y-4">
@@ -648,7 +652,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             {email && <p className="text-sm font-medium text-gray-500 truncate">{email}</p>}
             <button
               type="button"
-              onClick={() => startSignOut(() => signOut(locale))}
+              onClick={() =>
+                startSignOut(async () => {
+                  // Or this device would keep getting this account's reminders.
+                  await disablePush().catch(() => {});
+                  await signOut(locale);
+                })
+              }
               disabled={isSigningOut}
               className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl border-2 border-gray-200 font-bold text-red-500 hover:bg-red-50 transition-colors disabled:opacity-50"
             >

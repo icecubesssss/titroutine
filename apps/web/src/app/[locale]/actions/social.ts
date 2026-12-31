@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { notifyNeighbour } from "@/lib/push_server";
 import { getUserId, type ActionResult } from "./_shared";
 
 export async function sendVibeAction(friendId: string, vibeType: string): Promise<ActionResult> {
@@ -16,6 +18,7 @@ export async function sendVibeAction(friendId: string, vibeType: string): Promis
     });
 
   if (error) return { error: error.message };
+  after(() => notifyNeighbour(friendId, userId, "vibe"));
   return {};
 }
 

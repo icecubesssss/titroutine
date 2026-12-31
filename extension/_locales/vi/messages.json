@@ -1,0 +1,77 @@
+{
+  "description": {
+    "message": "Tích thói quen và xem việc hôm nay ngay trên thanh trình duyệt."
+  },
+  "open": {
+    "message": "Mở app"
+  },
+  "pin": {
+    "message": "Ghim"
+  },
+  "pinHint": {
+    "message": "Mở thành cửa sổ nhỏ riêng"
+  },
+  "streak": {
+    "message": "🔥 $1 ngày"
+  },
+  "habits": {
+    "message": "Thói quen hôm nay"
+  },
+  "tasks": {
+    "message": "Việc đến hạn"
+  },
+  "late": {
+    "message": "Trễ"
+  },
+  "none": {
+    "message": "chưa đánh dấu"
+  },
+  "done": {
+    "message": "đã xong"
+  },
+  "empty": {
+    "message": "Hôm nay không có gì cần làm."
+  },
+  "loading": {
+    "message": "Đang tải…"
+  },
+  "saveFailed": {
+    "message": "Chưa lưu được, đây là dữ liệu mới nhất."
+  },
+  "signedOut": {
+    "message": "Bạn chưa đăng nhập Titroutine trên trình duyệt này."
+  },
+  "signIn": {
+    "message": "Đăng nhập"
+  },
+  "noAddress": {
+    "message": "Cần nhập địa chỉ app trước."
+  },
+  "unreachable": {
+    "message": "Không kết nối được với app. Hãy kiểm tra mạng và địa chỉ."
+  },
+  "setUp": {
+    "message": "Kết nối với app"
+  },
+  "setUpTitle": {
+    "message": "Kết nối Titroutine"
+  },
+  "address": {
+    "message": "Địa chỉ web Titroutine của bạn"
+  },
+  "connect": {
+    "message": "Kết nối"
+  },
+  "badAddress": {
+    "message": "Địa chỉ cần bắt đầu bằng https://"
+  },
+  "notAllowed": {
+    "message": "Bạn cần cho phép tiện ích truy cập địa chỉ này."
+  },
+  "connected": {
+    "message": "Đã kết nối. Bấm biểu tượng Titroutine trên thanh trình duyệt để dùng."
+  },
+  "failed": {
+    "message": "không làm"
+  }
+}

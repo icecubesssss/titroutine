@@ -1,9 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { AFFECTION_MAX } from "@/lib/game";
 import { COOP_KINDS, coopBlockReason, isCoopKind } from "@/lib/coop";
 import { countCoopsSentToday } from "@/lib/coop_server";
+import { notifyNeighbour } from "@/lib/push_server";
 import { getUserId, type ActionResult, type Supabase } from "./_shared";
 
 /**
@@ -82,6 +84,7 @@ export async function startVisitAction(
     if (error.code === "23505") return { error: "neighbor_busy" };
     return { error: error.message };
   }
+  after(() => notifyNeighbour(neighborId, userId, mode === "go_over" ? "visit" : "invite"));
 
   revalidatePath("/", "layout");
   return {};
@@ -158,6 +161,7 @@ export async function sendCoopAction(kind: string): Promise<ActionResult> {
       kind,
     });
     if (insertError) return { error: insertError.message };
+    after(() => notifyNeighbour(targetId, userId, "coop"));
   }
 
   const { error: profileError } = await supabase

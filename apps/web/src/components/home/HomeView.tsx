@@ -50,6 +50,7 @@ import type { PomodoroThemeId } from "@/lib/pomodoroThemes";
 import { WHATS_NEW_VERSION } from "@/lib/announcements";
 import { TodayCard } from "@/components/home/TodayCard";
 import { MoreSheet, type MoreItem } from "@/components/home/MoreSheet";
+import { PushNudge } from "@/components/push/PushNudge";
 import { WelcomeBack } from "@/components/home/WelcomeBack";
 import { Onboarding } from "@/components/home/Onboarding";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -1237,6 +1238,7 @@ export function HomeView({
           }}
         />
       )}
+      {canAutoGuide && <PushNudge onOpen={() => setActiveOverlay("settings")} />}
       <Toaster />
 
       {/* On phones it is opened from "More" or from a task. */}

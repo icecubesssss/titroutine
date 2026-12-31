@@ -23,7 +23,8 @@ export interface ChibiOutfit {
 export const CHIBI_OUTFITS = [
   { id: "tiger", emoji: "🐯", prompt: "an orange tiger-stripe hoodie with a tiger-ear hood worn up, black shorts and white sneakers" },
   { id: "panda", emoji: "🐼", prompt: "a black and white panda hoodie with a panda-ear hood worn up, soft grey joggers and white sneakers" },
-  { id: "bunny", emoji: "🐰", prompt: "a cream bunny hoodie with long floppy rabbit ears on the hood, beige joggers and pink sneakers" },
+  { id: "cat", emoji: "🐱", prompt: "a taupe tabby-cat hoodie with pointed pink-lined cat ears on the hood worn up, dark brown shorts and white sneakers" },
+  { id: "lion", emoji: "🦁", prompt: "a golden lion hoodie with a fluffy brown mane around the hood worn up, charcoal shorts and white sneakers" },
   { id: "trench", cardId: "char_003", emoji: "🧥", prompt: "a khaki camel double-breasted trench coat, burgundy turtleneck, charcoal trousers and brown loafers" },
   { id: "shearling", cardId: "char_885", emoji: "🧸", prompt: "a deep brown shearling coat, cream crewneck top, camel wide-leg wool trousers and suede Chelsea boots" },
   { id: "tech", cardId: "char_745", emoji: "🎒", prompt: "a charcoal multi-pocket tech jacket, military green hooded layer, charcoal cargo pants and chunky boots" },

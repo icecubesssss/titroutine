@@ -530,7 +530,7 @@
     "referenceHint": "Thẻ trang phục này sẽ được gửi kèm cho AI làm ảnh mẫu.",
     "headRatio": "Tỉ lệ {ratio} đầu",
     "noteLabel": "Chi tiết thêm (tuỳ chọn)",
-    "notePlaceholder": "VD: đeo kính tròn, ôm một củ cà rốt",
+    "notePlaceholder": "VD: đeo kính tròn, ôm một chú gấu bông",
     "poseReferenceHint": "Dáng mẫu này sẽ được gửi kèm để AI đặt tay chân cho đúng.",
     "credit": "Thẻ trang phục và dáng mẫu lấy từ",
     "modes": {
@@ -559,7 +559,8 @@
     "outfits": {
       "tiger": "Hoodie hổ",
       "panda": "Hoodie gấu trúc",
-      "bunny": "Hoodie thỏ",
+      "cat": "Hoodie mèo",
+      "lion": "Hoodie sư tử",
       "trench": "Trench coat",
       "shearling": "Áo khoác lông cừu",
       "tech": "Techwear",

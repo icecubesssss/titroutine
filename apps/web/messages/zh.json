@@ -530,7 +530,7 @@
     "referenceHint": "这张服装卡会作为参考图发送给 AI。",
     "headRatio": "{ratio} 头身",
     "noteLabel": "更多细节（可选）",
-    "notePlaceholder": "例如：戴圆框眼镜，抱着胡萝卜",
+    "notePlaceholder": "例如：戴圆框眼镜，抱着泰迪熊",
     "poseReferenceHint": "这张人偶图会一并发送，帮助 AI 摆好四肢。",
     "credit": "服装卡和姿势人偶来自",
     "modes": {
@@ -559,7 +559,8 @@
     "outfits": {
       "tiger": "老虎卫衣",
       "panda": "熊猫卫衣",
-      "bunny": "兔子卫衣",
+      "cat": "猫咪卫衣",
+      "lion": "狮子卫衣",
       "trench": "风衣",
       "shearling": "羊羔毛大衣",
       "tech": "机能风",

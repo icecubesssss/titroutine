@@ -530,7 +530,7 @@
     "referenceHint": "This outfit card is sent to the AI as a reference image.",
     "headRatio": "{ratio} heads tall",
     "noteLabel": "Extra details (optional)",
-    "notePlaceholder": "E.g. round glasses, hugging a carrot",
+    "notePlaceholder": "E.g. round glasses, hugging a teddy bear",
     "poseReferenceHint": "This mannequin is sent along so the AI places the limbs correctly.",
     "credit": "Outfit cards and pose mannequins from",
     "modes": {
@@ -559,7 +559,8 @@
     "outfits": {
       "tiger": "Tiger hoodie",
       "panda": "Panda hoodie",
-      "bunny": "Bunny hoodie",
+      "cat": "Cat hoodie",
+      "lion": "Lion hoodie",
       "trench": "Trench coat",
       "shearling": "Shearling coat",
       "tech": "Techwear",

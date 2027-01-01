@@ -2,7 +2,7 @@
 // WHATS_NEW_VERSION and replace the items whenever there's a new batch of
 // changes to announce; the text lives in i18n under `WhatsNew.items.<key>`.
 
-export const WHATS_NEW_VERSION = "2027-01-01e";
+export const WHATS_NEW_VERSION = "2027-01-01f";
 
 export interface WhatsNewItem {
   /** i18n key under `WhatsNew.items` (has `title` + `body`). */

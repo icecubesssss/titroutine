@@ -352,5 +352,14 @@
   },
   "sitNotSaved": {
     "message": "未能保存。请在 chrome://extensions 重新加载扩展后再试。"
+  },
+  "addTask": {
+    "message": "添加任务"
+  },
+  "dueToday": {
+    "message": "今天截止"
+  },
+  "taskNotAdded": {
+    "message": "未能添加，请重试。"
   }
 }

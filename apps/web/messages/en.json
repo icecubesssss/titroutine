@@ -418,8 +418,8 @@
     "gotIt": "Got it, let's go!",
     "items": {
       "extension": {
-        "title": "The browser extension does more",
-        "body": "Check in, meditate, log SOS (if you show it) and see a clock on every task in progress. Get version 1.3 in Settings."
+        "title": "Extension and widget do more",
+        "body": "Add tasks from the browser extension and the iPhone widget. The extension also checks in, runs meditation, logs SOS (if shown) and times each task. Get the new extension and a new widget code in Settings."
       },
       "tickBoxes": {
         "title": "Tick habits faster",
@@ -2054,7 +2054,7 @@
     "copyFailed": "Couldn’t copy. Tap the code and choose Copy.",
     "removed": "Turned off. Existing widgets can no longer see your data.",
     "error": "That didn’t work. Please try again.",
-    "tip": "Tap a row on the widget to tick it right there, without opening an app (needs Scriptable 1.8 or later; older versions open Scriptable to save). A task you just finished stays for about 10 minutes: tap it again to untick it. If you added the widget earlier, create a new code and paste it over the old one, on both iPhone and iPad. iPhone and iPad share one code. Creating a new code stops the old one. Anyone with this code can see and tick your habits and tasks, so don’t share it.",
+    "tip": "Tap + to add a task (on the small size, tap the widget to open the list). Tap a row on the widget to tick it right there, without opening an app (needs Scriptable 1.8 or later; older versions open Scriptable to save). A task you just finished stays for about 10 minutes: tap it again to untick it. If you added the widget earlier, create a new code and paste it over the old one, on both iPhone and iPad. iPhone and iPad share one code. Creating a new code stops the old one. Anyone with this code can see, tick and add to your habits and tasks, so don’t share it.",
     "remove": "Turn off the widget on all devices",
     "script": {
       "streak": "day streak",
@@ -2063,7 +2063,12 @@
       "allDone": "All done",
       "failed": "Can’t connect. Please try again.",
       "signIn": "This widget code no longer works. Create a new one in Titroutine’s settings.",
-      "openApp": "Open Titroutine"
+      "openApp": "Open Titroutine",
+      "addTask": "Add a task",
+      "taskName": "Task name",
+      "add": "Add",
+      "addToday": "Add, due today",
+      "cancel": "Cancel"
     }
   }
 }

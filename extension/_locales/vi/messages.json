@@ -352,5 +352,14 @@
   },
   "sitNotSaved": {
     "message": "Chưa lưu được. Hãy tải lại tiện ích ở chrome://extensions rồi thử lại."
+  },
+  "addTask": {
+    "message": "Thêm việc"
+  },
+  "dueToday": {
+    "message": "Hạn hôm nay"
+  },
+  "taskNotAdded": {
+    "message": "Chưa thêm được. Hãy thử lại."
   }
 }

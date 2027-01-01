@@ -18,6 +18,10 @@
       <p class="note" id="note" role="status" hidden></p>
       <button class="main" id="fix" type="button" hidden></button>
       <button class="main" id="checkin" type="button" hidden></button>
+      <form id="addTask" class="card" hidden>
+        <div class="adding"><input id="taskTitle" maxlength="200" autocomplete="off" required /><button class="main" id="addButton">+</button></div>
+        <label><input id="taskToday" type="checkbox" /><span id="taskTodayLabel"></span></label>
+      </form>
       <section id="focus" class="card" hidden>
         <h2 id="focusTitle"></h2>
         <div id="ring" class="ring" hidden><span id="plant" aria-hidden="true"></span><p id="clock" class="clock"></p></div>

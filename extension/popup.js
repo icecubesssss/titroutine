@@ -155,6 +155,7 @@ function render() {
   $("more").hidden = showAll || todo.length <= SHOWN;
   $("more").textContent = text("showAll", todo.length);
   if (Date.now() > answerUntil) say(data.habits.length + data.tasks.length === 0 ? text("empty") : "");
+  $("addTask").hidden = false;
   renderCheckin();
   renderSitting();
   renderSos();
@@ -238,6 +239,31 @@ function setStatus(task, status) {
   render();
   save({ taskId: task.id, status });
 }
+
+// New task
+
+$("taskTitle").placeholder = text("addTask");
+$("taskTitle").setAttribute("aria-label", text("addTask"));
+$("addButton").setAttribute("aria-label", text("addTask"));
+$("taskTodayLabel").textContent = text("dueToday");
+$("addTask").onsubmit = async (event) => {
+  event.preventDefault();
+  const title = $("taskTitle").value.trim();
+  if (!title || $("addButton").disabled) return;
+  $("addButton").disabled = true;
+  try {
+    await call({ action: "addTask", title, isToday: $("taskToday").checked });
+    $("taskTitle").value = "";
+    // One without a deadline comes last: don't hide it behind "Show all".
+    showAll = true;
+    await load();
+  } catch {
+    reply(text("taskNotAdded"), true);
+  } finally {
+    $("addButton").disabled = false;
+    $("taskTitle").focus();
+  }
+};
 
 // Daily check-in
 
@@ -409,7 +435,7 @@ async function load(failure = null) {
     if (data && error.message === "failed") return say(text("saveFailed"), true);
     const isSignedOut = error.message === "unauthorized";
     data = null;
-    for (const id of ["checkin", "doing", "habits", "sos", "todo"]) $(id).hidden = true;
+    for (const id of ["checkin", "addTask", "doing", "habits", "sos", "todo"]) $(id).hidden = true;
     renderSitting();
     void remember(null);
     say(text(isSignedOut ? "signedOut" : error.message === "no_address" ? "noAddress" : "unreachable"), !isSignedOut);

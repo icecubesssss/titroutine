@@ -262,7 +262,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 
 ## app/api/widget
 
-**route.ts** (99)
+**route.ts** (123)
 - `GET()`
 - `POST()`
 
@@ -595,7 +595,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 
 ## components/widget
 
-**PhoneWidget.tsx** (113)
+**PhoneWidget.tsx** (118)
 - `PhoneWidget()`: Settings: the script for an iPhone/iPad home screen widget, and how to put it there.
 
 ## hooks
@@ -905,7 +905,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `OUTFIT_ANCHORS`: Overrides for outfits that replace the hoodie.
 - types: `HeadAnchor`
 
-**widget_script.ts** (256): The iPhone/iPad widget: a script for the free app Scriptable, which the user copies from Settings.
+**widget_script.ts** (299): The iPhone/iPad widget: a script for the free app Scriptable, which the user copies from Settings.
 - `widgetScript()`
 - types: `WidgetTexts`
 
@@ -927,7 +927,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 
 ## .
 
-**middleware.ts** (74)
+**middleware.ts** (76)
 - `middleware()`
 - `config`
 

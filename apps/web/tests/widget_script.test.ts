@@ -3,10 +3,10 @@ import { test } from "node:test";
 import { widgetScript } from "../src/lib/widget_script";
 
 // Runs the script the way Scriptable does, with stand-ins for its globals.
-const texts = { streak: "ngày \"liên tiếp\"", habits: "H", tasks: "T", allDone: "ok", failed: "lỗi", signIn: "mã", openApp: "mở" };
+const texts = { streak: "ngày \"liên tiếp\"", habits: "H", tasks: "T", allDone: "ok", failed: "lỗi", signIn: "mã", openApp: "mở", addTask: "+", taskName: "tên", add: "thêm", addToday: "hôm nay", cancel: "huỷ" };
 const source = widgetScript({ origin: "https://app.test", key: "u.k", texts });
 
-async function run(o: { family?: string; query?: Record<string, string>; status?: number; tap?: number; action?: string; isOld?: boolean; saved?: Map<string, string> }) {
+async function run(o: { family?: string; query?: Record<string, string>; status?: number; tap?: number; action?: string; isOld?: boolean; typed?: string; choice?: number; saved?: Map<string, string> }) {
   const calls: { body: unknown; auth: string }[] = [];
   const urls: string[] = [];
   const actions: string[] = [];
@@ -31,7 +31,7 @@ async function run(o: { family?: string; query?: Record<string, string>; status?
     }
   }
   class UITable { rows = rows; addRow(r: object) { rows.push(r); } removeAllRows() { rows.length = 0; } reload() {} async present() { if (o.tap !== undefined) { rows[o.tap].onSelect!(); await new Promise((r) => setTimeout(r, 5)); } } }
-  class Alert { message = ""; addCancelAction() {} async present() { alerts.push(this.message); } }
+  class Alert { message = ""; addCancelAction() {} addAction() {} addTextField() {} textFieldValue() { return o.typed ?? ""; } async presentAlert() { return o.choice ?? -1; } async present() { alerts.push(this.message); } }
   const Color = Object.assign(class {}, { dynamic: () => ({}) });
   const font = () => ({});
   const globals = {
@@ -93,4 +93,14 @@ test("the list ticks habits, and a don't-habit never becomes a slip", async () =
 test("a removed key is explained", async () => {
   assert.ok((await run({ family: "medium", status: 401 })).words.includes("mã"));
   assert.deepEqual((await run({ status: 401 })).alerts, ["mã"]);
+});
+
+test("the + asks for a task and adds it", async () => {
+  assert.ok((await run({ family: "medium" })).urls.includes("scriptable:///run/x?add=1"));
+  assert.ok(!(await run({ family: "small" })).urls.includes("scriptable:///run/x?add=1"));
+  const query = { add: "1" };
+  assert.deepEqual((await run({ query, typed: " Mua sữa ", choice: 0 })).calls[0].body, { action: "addTask", title: "Mua sữa", isToday: false });
+  assert.deepEqual((await run({ query, typed: "Mua sữa", choice: 1 })).calls[0].body, { action: "addTask", title: "Mua sữa", isToday: true });
+  assert.equal((await run({ query, typed: "Mua sữa", choice: -1 })).calls[0].body, undefined);
+  assert.equal((await run({ query, typed: "  ", choice: 0 })).calls[0].body, undefined);
 });

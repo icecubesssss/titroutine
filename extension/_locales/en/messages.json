@@ -352,5 +352,14 @@
   },
   "sitNotSaved": {
     "message": "Not saved. Reload the extension at chrome://extensions and try again."
+  },
+  "addTask": {
+    "message": "Add a task"
+  },
+  "dueToday": {
+    "message": "Due today"
+  },
+  "taskNotAdded": {
+    "message": "Not added. Please try again."
   }
 }

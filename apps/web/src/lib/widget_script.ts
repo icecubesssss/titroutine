@@ -9,6 +9,11 @@ export interface WidgetTexts {
   failed: string;
   signIn: string;
   openApp: string;
+  addTask: string;
+  taskName: string;
+  add: string;
+  addToday: string;
+  cancel: string;
 }
 
 export function widgetScript(config: { origin: string; key: string; texts: WidgetTexts }): string {
@@ -130,6 +135,15 @@ function buildWidget(data, error) {
   const count = head.addText(isDone + "/" + data.habits.length);
   count.font = Font.boldSystemFont(14);
   count.textColor = GREEN;
+  // Typing needs the script itself: a widget can't take text. A small one has a single link.
+  if (family !== "small") {
+    head.addSpacer(10);
+    const add = head.addStack();
+    add.url = linkTo("add=1");
+    const plus = add.addImage(SFSymbol.named("plus.circle.fill").image);
+    plus.imageSize = new Size(20, 20);
+    plus.tintColor = ORANGE;
+  }
   widget.addSpacer(8);
 
   // What is still empty comes first: there may not be room for everything.
@@ -203,6 +217,19 @@ async function showList(data) {
       });
     }
     addHeading(T.tasks);
+    const adding = new UITableRow();
+    adding.dismissOnSelect = false;
+    adding.addText("➕ " + T.addTask);
+    adding.onSelect = async () => {
+      try {
+        if (!(await askTask())) return;
+        data.tasks = (await call()).tasks;
+        draw();
+      } catch (error) {
+        await say(error.message);
+      }
+    };
+    table.addRow(adding);
     for (const t of tasksOf(data)) {
       const isDone = t.status === "done";
       addItem(isDone ? "done" : "none", (doing(t) ? "▶ " : "") + t.title, t.isLate ? RED : INK, () => {
@@ -218,6 +245,21 @@ async function showList(data) {
   };
   draw();
   await table.present();
+}
+
+// Asks for a new task and saves it. False when nothing was entered.
+async function askTask() {
+  const alert = new Alert();
+  alert.title = T.addTask;
+  alert.addTextField(T.taskName, "");
+  alert.addAction(T.add);
+  alert.addAction(T.addToday);
+  alert.addCancelAction(T.cancel);
+  const choice = await alert.presentAlert();
+  const title = alert.textFieldValue(0).trim();
+  if (choice === -1 || !title) return false;
+  await call({ action: "addTask", title, isToday: choice === 1 });
+  return true;
 }
 
 async function say(message) {
@@ -241,9 +283,10 @@ if (config.runsInWidget || args.widgetAction) {
   try {
     // A tap on a row of the widget lands here. The mark is in the link, so an old widget
     // can't tick something twice.
-    const { habit, mark, task } = args.queryParameters;
+    const { habit, mark, task, add } = args.queryParameters;
     if (habit) await call({ habitId: habit, mark });
     if (task) await call({ taskId: task, status: "done" });
+    if (add) await askTask();
     const data = await call();
     await showList(data);
     Script.setWidget(buildWidget(await call()));

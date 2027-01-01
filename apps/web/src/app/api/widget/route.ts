@@ -3,6 +3,7 @@ import {
   backfillSosDaysAction,
   claimDailyCheckinAction,
   completeMeditationSessionAction,
+  createTaskAction,
   logSosIncidentAction,
   setHabitMarkAction,
   updateTaskStatusAction,
@@ -27,6 +28,29 @@ async function asUser(request: Request, work: (hasKey: boolean) => Promise<NextR
   return user ? actingUser.run(user, () => work(true)) : fail("unauthorized", 401);
 }
 
+/** The user's day, where they live. */
+async function today(): Promise<string | null> {
+  const { supabase, userId } = await getUserId();
+  if (!userId) return null;
+  const { data } = await supabase.from("profiles").select("timezone").eq("id", userId).maybeSingle();
+  return todayInTimezone(data?.timezone || "Asia/Ho_Chi_Minh");
+}
+
+/** { action: "addTask", title, isToday }. */
+async function addTask(body: Record<string, unknown>): Promise<{ error?: string }> {
+  const title = typeof body.title === "string" ? body.title.trim().slice(0, 200) : "";
+  if (!title) return { error: "title_required" };
+  const day = await today();
+  if (!day) return { error: "unauthorized" };
+  return createTaskAction({
+    title,
+    priority: "medium",
+    assigneeType: "self",
+    focusDuration: 25,
+    deadline: body.isToday === true ? `${day}T12:00:00.000Z` : null,
+  });
+}
+
 /** What the extension saves besides habits and tasks: { action, ... }. */
 async function extensionAction(body: Record<string, unknown>): Promise<{ error?: string }> {
   switch (body.action) {
@@ -42,10 +66,8 @@ async function extensionAction(body: Record<string, unknown>): Promise<{ error?:
         bellSound: "none",
       });
     case "sosClean": {
-      const { supabase, userId } = await getUserId();
-      if (!userId) return { error: "unauthorized" };
-      const { data } = await supabase.from("profiles").select("timezone").eq("id", userId).maybeSingle();
-      return backfillSosDaysAction([{ date: todayInTimezone(data?.timezone || "Asia/Ho_Chi_Minh"), status: "clean" }]);
+      const date = await today();
+      return date ? backfillSosDaysAction([{ date, status: "clean" }]) : { error: "unauthorized" };
     }
     case "sosLog": {
       const { occurredAt, localDate, localHour, wasResisted, note } = body;
@@ -90,6 +112,8 @@ export async function POST(request: Request) {
       result = await setHabitMarkAction({ habitId: body.habitId, mark: body.mark });
     } else if (typeof body?.taskId === "string" && (status === "todo" || status === "in_progress" || status === "done")) {
       result = await updateTaskStatusAction(body.taskId, status);
+    } else if (body?.action === "addTask") {
+      result = await addTask(body);
     } else if (body && !hasKey) {
       result = await extensionAction(body);
     }

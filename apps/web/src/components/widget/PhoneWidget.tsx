@@ -35,6 +35,11 @@ export function PhoneWidget() {
             failed: word("failed"),
             signIn: word("signIn"),
             openApp: word("openApp"),
+            addTask: word("addTask"),
+            taskName: word("taskName"),
+            add: word("add"),
+            addToday: word("addToday"),
+            cancel: word("cancel"),
           },
         })
       );

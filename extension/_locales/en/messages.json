@@ -361,5 +361,11 @@
   },
   "taskNotAdded": {
     "message": "Not added. Please try again."
+  },
+  "bellLeft": {
+    "message": "$1 tasks and $2 habits left."
+  },
+  "bellNone": {
+    "message": "All done!"
   }
 }

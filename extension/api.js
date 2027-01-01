@@ -28,10 +28,17 @@ export async function call(body) {
   return response.json();
 }
 
-/** Number on the icon: habits still empty and tasks due. Also remembers the task in progress, for blocking. */
+/** What is left: habits still empty and tasks not done. */
+export const unfinished = (data) => ({
+  habits: (data?.habits ?? []).filter((h) => !h.isNegative && h.mark === "none").length,
+  tasks: (data?.tasks ?? []).filter((t) => t.status !== "done").length,
+});
+
+/** Number on the icon, the same as on the bell. Also remembers the task in progress, for blocking. */
 export async function remember(data) {
   const tasks = data?.tasks ?? [];
-  const count = (data?.habits ?? []).filter((h) => !h.isNegative && h.mark === "none").length + tasks.filter((t) => t.isDue && t.status !== "done").length;
+  const left = unfinished(data);
+  const count = left.habits + left.tasks;
   await chrome.storage.local.set({ activeTask: tasks.find((t) => t.status === "in_progress")?.title ?? null, ...(data?.companion && { companion: data.companion }) });
   await chrome.action.setBadgeBackgroundColor({ color: "#ea580c" });
   await chrome.action.setBadgeText({ text: count > 0 ? String(count) : "" });

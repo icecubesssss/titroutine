@@ -1,4 +1,4 @@
-import { appUrl, call, remember, text } from "./api.js";
+import { appUrl, call, remember, text, unfinished } from "./api.js";
 import { allowedSites, clock, clockText, elapsed, progress, readFocus, startFocus, stopFocus } from "./focus.js";
 import { endsAt, readSitting, startSitting } from "./sitting.js";
 import { burst, followTheme, mountScene, nextTheme } from "./scene.js";
@@ -156,6 +156,7 @@ function render() {
   $("more").textContent = text("showAll", todo.length);
   if (Date.now() > answerUntil) say(data.habits.length + data.tasks.length === 0 ? text("empty") : "");
   $("addTask").hidden = false;
+  renderBell();
   renderCheckin();
   renderSitting();
   renderSos();
@@ -195,7 +196,8 @@ async function renderFocus() {
 
 $("lengths").append(
   ...LENGTHS.map((minutes) => {
-    const button = element("button", "soft", text("minutes", minutes));
+    const button = element("button", "soft", `${minutes}′`);
+    button.setAttribute("aria-label", text("minutes", minutes));
     button.onclick = () => void startFocus({ minutes });
     return button;
   })
@@ -239,6 +241,22 @@ function setStatus(task, status) {
   render();
   save({ taskId: task.id, status });
 }
+
+// The bell: how much is left today
+
+function renderBell() {
+  const left = unfinished(data);
+  const count = left.habits + left.tasks;
+  $("bellCount").hidden = count === 0;
+  $("bellCount").textContent = count > 99 ? "99+" : count;
+  $("bell").title = count === 0 ? text("bellNone") : text("bellLeft", left.tasks, left.habits);
+  $("bell").setAttribute("aria-label", $("bell").title);
+}
+$("bell").onclick = () => {
+  const next = ["doing", "todo", "habits"].find((id) => !$(id).hidden && $(id).querySelector('[data-mark="none"]'));
+  if (next) $(next).scrollIntoView({ behavior: "smooth" });
+  else reply($("bell").title);
+};
 
 // New task
 
@@ -440,6 +458,7 @@ async function load(failure = null) {
     void remember(null);
     say(text(isSignedOut ? "signedOut" : error.message === "no_address" ? "noAddress" : "unreachable"), !isSignedOut);
     $("fix").textContent = text(isSignedOut ? "signIn" : "setUp");
+    $("bellCount").hidden = true;
     $("fix").hidden = false;
     $("fix").onclick = () => void (isSignedOut ? openApp("login") : chrome.runtime.openOptionsPage());
   }

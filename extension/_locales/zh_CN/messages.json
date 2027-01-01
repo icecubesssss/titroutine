@@ -361,5 +361,11 @@
   },
   "taskNotAdded": {
     "message": "未能添加，请重试。"
+  },
+  "bellLeft": {
+    "message": "还有 $1 个任务和 $2 个习惯未完成。"
+  },
+  "bellNone": {
+    "message": "全部完成！"
   }
 }

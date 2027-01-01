@@ -361,5 +361,11 @@
   },
   "taskNotAdded": {
     "message": "Chưa thêm được. Hãy thử lại."
+  },
+  "bellLeft": {
+    "message": "Còn $1 việc và $2 thói quen chưa làm."
+  },
+  "bellNone": {
+    "message": "Xong hết rồi!"
   }
 }

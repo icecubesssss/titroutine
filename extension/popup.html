@@ -7,9 +7,19 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body class="popup">
-    <div id="scene"></div>
+    <div class="stage">
+      <div id="scene"></div>
+      <section id="focus" class="card" hidden>
+        <h2 id="focusTitle"></h2>
+        <div id="ring" class="ring" hidden><span id="plant" aria-hidden="true"></span><p id="clock" class="clock"></p></div>
+        <div id="lengths" class="buttons"></div>
+        <button class="soft" id="stop" type="button" hidden></button>
+        <button class="link" id="blocking" type="button"></button>
+      </section>
+    </div>
     <header>
       <h1 id="streak">Titroutine</h1>
+      <button class="icon" id="bell" type="button"><span aria-hidden="true">🔔</span><b id="bellCount" aria-hidden="true" hidden></b></button>
       <button class="icon" id="theme" type="button">🎨</button>
       <button class="icon" id="pin" type="button"></button>
       <button class="icon" id="open" type="button"></button>
@@ -22,14 +32,8 @@
         <div class="adding"><input id="taskTitle" maxlength="200" autocomplete="off" required /><button class="main" id="addButton">+</button></div>
         <label><input id="taskToday" type="checkbox" /><span id="taskTodayLabel"></span></label>
       </form>
-      <section id="focus" class="card" hidden>
-        <h2 id="focusTitle"></h2>
-        <div id="ring" class="ring" hidden><span id="plant" aria-hidden="true"></span><p id="clock" class="clock"></p></div>
-        <div id="lengths" class="buttons"></div>
-        <button class="soft" id="stop" type="button" hidden></button>
-        <button class="link" id="blocking" type="button"></button>
-      </section>
       <section id="doing" class="card" hidden><h2></h2><ul></ul></section>
+      <section id="todo" class="card" hidden><h2></h2><ul></ul><button class="link" id="more" type="button" hidden></button></section>
       <section id="habits" class="card" hidden><h2></h2><ul></ul></section>
       <section id="sit" class="card" hidden>
         <h2 id="sitTitle"></h2>
@@ -52,7 +56,6 @@
           <div class="buttons two"><button class="main" id="sosSave"></button><button class="soft" id="sosCancel" type="button"></button></div>
         </form>
       </section>
-      <section id="todo" class="card" hidden><h2></h2><ul></ul><button class="link" id="more" type="button" hidden></button></section>
     </main>
     <script type="module" src="popup.js"></script>
   </body>

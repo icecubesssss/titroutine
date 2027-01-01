@@ -19,16 +19,16 @@ Paths are relative to `apps/web/src`; the number is the line count.
 | `habits` | app/[locale]/actions/goals.ts, app/[locale]/actions/habits.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/streak.ts, lib/analytics.ts, lib/data.ts, lib/goals_server.ts, lib/push_server.ts, lib/streak_server.ts, lib/widget_server.ts |
 | `health_goals` | app/[locale]/actions/health.ts, lib/health_server.ts |
 | `inventory` | app/[locale]/actions/memories.ts, app/[locale]/actions/shop.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/wardrobe.ts, lib/data.ts, lib/meditation.ts, lib/widget_server.ts |
-| `meditation_sessions` | app/[locale]/actions/meditation.ts, lib/meditation.ts, lib/streak_server.ts |
-| `profiles` | app/[locale]/(pages)/layout.tsx, app/[locale]/actions/badges.ts, app/[locale]/actions/character.ts, app/[locale]/actions/feedback.ts, app/[locale]/actions/goals.ts, app/[locale]/actions/guides.ts, app/[locale]/actions/habits.ts, app/[locale]/actions/health.ts, app/[locale]/actions/meditation.ts, app/[locale]/actions/profile.ts, app/[locale]/actions/shop.ts, app/[locale]/actions/social.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/sos.ts, app/[locale]/actions/streak.ts, app/[locale]/actions/tasks.ts, app/[locale]/actions/visits.ts, app/[locale]/actions/wardrobe.ts, app/[locale]/actions/widget.ts, app/api/sos/reminder/route.ts, lib/analytics.ts, lib/data.ts, lib/goals_server.ts, lib/health_server.ts, lib/meditation.ts, lib/push_server.ts, lib/sos_server.ts, lib/streak_server.ts, lib/widget_server.ts |
+| `meditation_sessions` | app/[locale]/actions/meditation.ts, lib/meditation.ts, lib/streak_server.ts, lib/widget_server.ts |
+| `profiles` | app/[locale]/(pages)/layout.tsx, app/[locale]/actions/badges.ts, app/[locale]/actions/character.ts, app/[locale]/actions/feedback.ts, app/[locale]/actions/goals.ts, app/[locale]/actions/guides.ts, app/[locale]/actions/habits.ts, app/[locale]/actions/health.ts, app/[locale]/actions/meditation.ts, app/[locale]/actions/profile.ts, app/[locale]/actions/shop.ts, app/[locale]/actions/social.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/sos.ts, app/[locale]/actions/streak.ts, app/[locale]/actions/tasks.ts, app/[locale]/actions/visits.ts, app/[locale]/actions/wardrobe.ts, app/[locale]/actions/widget.ts, app/api/sos/reminder/route.ts, app/api/widget/route.ts, lib/analytics.ts, lib/data.ts, lib/goals_server.ts, lib/health_server.ts, lib/meditation.ts, lib/push_server.ts, lib/sos_server.ts, lib/streak_server.ts, lib/widget_server.ts |
 | `push_sent` | lib/push_server.ts |
 | `push_settings` | app/[locale]/actions/push.ts, lib/push_server.ts |
 | `push_subscriptions` | app/[locale]/actions/push.ts, lib/push_server.ts |
 | `social_vibes` | app/[locale]/actions/social.ts, lib/data.ts |
-| `sos_clean_days` | app/[locale]/actions/sos.ts, app/api/sos/reminder/route.ts, lib/sos_server.ts |
+| `sos_clean_days` | app/[locale]/actions/sos.ts, app/api/sos/reminder/route.ts, lib/sos_server.ts, lib/widget_server.ts |
 | `sos_course_completions` | app/[locale]/actions/sos.ts, lib/sos_server.ts |
-| `sos_incidents` | app/[locale]/actions/sos.ts, app/api/sos/reminder/route.ts, lib/sos_server.ts |
-| `sos_profiles` | app/[locale]/actions/sos.ts, app/api/sos/reminder/route.ts, lib/sos_server.ts |
+| `sos_incidents` | app/[locale]/actions/sos.ts, app/api/sos/reminder/route.ts, lib/sos_server.ts, lib/widget_server.ts |
+| `sos_profiles` | app/[locale]/actions/sos.ts, app/api/sos/reminder/route.ts, lib/sos_server.ts, lib/widget_server.ts |
 | `tasks` | app/[locale]/actions/goals.ts, app/[locale]/actions/social_neighbors.ts, app/[locale]/actions/tasks.ts, lib/analytics.ts, lib/data.ts, lib/goals_server.ts, lib/push_server.ts, lib/widget_server.ts |
 | `vision_boards` | app/[locale]/actions/vision.ts, lib/goals_server.ts |
 | `vision_images` | app/[locale]/actions/vision.ts, lib/goals_server.ts |
@@ -262,7 +262,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 
 ## app/api/widget
 
-**route.ts** (50)
+**route.ts** (99)
 - `GET()`
 - `POST()`
 
@@ -557,7 +557,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 **NeighborTaskCard.tsx** (172)
 - `NeighborTaskCard`
 
-**TaskBoard.tsx** (881)
+**TaskBoard.tsx** (867)
 - `TaskBoard`
 
 **TaskCalendarView.tsx** (1281)
@@ -634,7 +634,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `getAnalyticsData()`
 - types: `HabitStat`, `MoodInsight`, `WeekRecap`, `AnalyticsData`
 
-**announcements.ts** (22): "What's new" popup (WhatsNewModal), shown once per user per version.
+**announcements.ts** (23): "What's new" popup (WhatsNewModal), shown once per user per version.
 - `WHATS_NEW_VERSION`
 - `WHATS_NEW_ITEMS`
 - types: `WhatsNewItem`
@@ -659,6 +659,9 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `normalizeCharacterName()`: Shared by the rename form and the server action so both agree on what's valid.
 - types: `CharacterId`, `CharacterAction`, `SpriteSheetConfig`, `CharacterConfig`
 
+**clock_text.ts** (7): Seconds as a running clock: 05:09, or 1:05:09 from an hour on.
+- `clockText()`: Seconds as a running clock: 05:09, or 1:05:09 from an hour on.
+
 **coop.ts** (151): Co-op interactions — the pure rules for what two companions can do together while one is visiting the other (migration 11, `coop_interactions`).
 - `COOP_KINDS`
 - `COOP_KIND_ORDER`: Display/menu order — gentlest first, so the dock reads as a progression.
@@ -671,7 +674,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 **coop_server.ts** (39): Server-side co-op queries shared by the dashboard loader and the visit actions.
 - `countCoopsSentToday()`: How many times the user already sent each co-op kind today, counted in their own timezone.
 
-**data.ts** (548)
+**data.ts** (549)
 - `calendarDateIn()`: YYYY-MM-DD of a timestamp as seen in the given IANA timezone.
 - `calculateStreak()`
 - `getDashboard()`: Loads everything the home screen needs for the signed-in user, scoped to "today" in their own timezone.
@@ -828,7 +831,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `isPushEndpoint()`: Push services of the browsers.
 - types: `PushSettings`, `ReminderKind`, `ReminderHabit`, `ReminderLog`, `ReminderTask`
 
-**sos.ts** (465)
+**sos.ts** (471)
 - `SOS_BACKFILL_WINDOW_DAYS`: How far back missed days can be declared (and are nagged about).
 - `SOS_RANKS`
 - `SOS_COURSES`
@@ -840,6 +843,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `SOS_UNKNOWN`: Stored when a mood or reason is missing.
 - `SOS_BACKFILL_REASON`: Stored as the reason of a relapse declared afterwards.
 - `sosOptionId()`: Message id of a stored mood or reason; null for anything else.
+- `sosStoredOption()`: The stored mood or reason behind a message id; null for an unknown id.
 - `SOS_DISTRACTION_CHECKLIST`: Labels: Sos.checklist.<id>
 - `shiftDateStr()`
 - `dateInTimezone()`
@@ -875,7 +879,7 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `setStreakPause()`: Starts or ends a vacation.
 - types: `StreakSummary`
 
-**types.ts** (256)
+**types.ts** (258)
 - types: `FrequencyType`, `HabitType`, `TimeOfDay`, `HabitFrequency`, `HabitConfig`, `HabitWithLog`, `ProfileSummary`, `UserPreferences`, `VisitPrivacy`, `VisitParticipant`, `ActiveVisit`, `PendingCoop`, `FeedbackMessage`, `FeedbackThreadSummary`, `Task`, `InventorySummary`, `OwnedBadge`, `SocialVibe`, `StreakRepair`, `DashboardData`, `NeighborSummary`, `NeighborData`
 
 **vision_upload.ts** (112)
@@ -905,10 +909,11 @@ Paths are relative to `apps/web/src`; the number is the line count.
 - `widgetScript()`
 - types: `WidgetTexts`
 
-**widget_server.ts** (85)
+**widget_server.ts** (158)
 - `newWidgetKey()`
 - `userOfWidgetKey()`: The user a key belongs to, with a client that bypasses row level security.
 - `loadWidget()`: Every query filters by user id: `supabase` may bypass row level security.
+- `loadExtensionExtras()`: What only the browser extension shows: the daily check-in, sitting and the SOS log, the last two when the user keeps them in the menu (Settings).
 
 **youtube.ts** (182): YouTube URL parser & curated study/lofi presets for background playback.
 - `DEMO_YOUTUBE_PRESET`

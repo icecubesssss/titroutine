@@ -1,9 +1,39 @@
 import { appUrl, call, patternOf, remember, text } from "./api.js";
 import { allowedSites, isOn, readFocus, stopFocus } from "./focus.js";
+import { endSitting, endsAt, readSitting, saveSittings } from "./sitting.js";
 
 const BLOCKED = chrome.runtime.getURL("blocked.html");
 
-const refresh = async () => remember(await call().catch(() => null));
+async function refresh() {
+  await sittingSoon(saveSittings);
+  await remember(await call().catch(() => null));
+}
+
+/** One at a time, so that a sit is never ended or saved twice. */
+let sittingQueue = Promise.resolve();
+const sittingSoon = (work) => (sittingQueue = sittingQueue.then(work).catch(console.error));
+
+/** Wakes up when a timed sit is over. */
+async function watchSitting() {
+  const sitting = await readSitting();
+  const end = sitting && endsAt(sitting);
+  if (end) await chrome.alarms.create("sittingEnd", { when: Math.max(end, Date.now()) });
+  else await chrome.alarms.clear("sittingEnd");
+}
+
+async function sittingOver() {
+  const sitting = await readSitting();
+  // Another sit was started since, or the alarm is early: wait for the right time.
+  if (!sitting?.minutes || endsAt(sitting) > Date.now() + 1000) return watchSitting();
+  const result = await endSitting(true);
+  if (!result) return;
+  await chrome.notifications.create("sittingEnd", {
+    type: "basic",
+    iconUrl: "icon.png",
+    title: text("sitEnded"),
+    message: text(result.isSaved ? "sitSaved" : "sitSaveLater"),
+  });
+}
 
 /** Blocks or opens the sites, whichever fits the timer and the settings now. */
 async function apply() {
@@ -53,6 +83,7 @@ async function connectApp() {
 
 async function start() {
   await applySoon();
+  await watchSitting();
   await connectApp();
   await refresh();
 }
@@ -76,10 +107,17 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
   void start();
 });
 chrome.runtime.onStartup.addListener(() => void start());
-chrome.alarms.onAlarm.addListener(({ name }) => void (name === "focusEnd" ? endFocus() : refresh()));
+chrome.alarms.onAlarm.addListener(({ name }) => void (name === "focusEnd" ? endFocus() : name === "sittingEnd" ? sittingSoon(sittingOver) : refresh()));
 chrome.permissions.onAdded.addListener(() => void applySoon());
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
   if (changes.appUrl) void connectApp();
+  if (changes.sitting) void watchSitting();
   if (["focus", "appFocus", "activeTask", "blockWhen", "sites", "appUrl"].some((key) => key in changes)) void applySoon();
+});
+// The popup may close right after the click, so the sit is saved here.
+chrome.runtime.onMessage.addListener((message, _sender, answer) => {
+  if (message?.type !== "endSitting") return;
+  void sittingSoon(async () => answer(await endSitting(message.isKept)));
+  return true;
 });

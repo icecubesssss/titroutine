@@ -54,7 +54,12 @@ export function toSite(input) {
 /** Share of the timer that is over, 0 to 1. The app's own timer does not say how long it is. */
 export const progress = ({ endsAt, minutes }) => (minutes ? Math.min(1, Math.max(0, 1 - (endsAt - Date.now()) / (minutes * 60_000))) : 1);
 
-export function clock(endsAt) {
-  const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
-  return `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`;
+/** Seconds as 05:09, or 1:05:09 from an hour on. */
+export function clockText(seconds) {
+  const pad = (n) => String(n).padStart(2, "0");
+  const minutes = `${pad(Math.floor(seconds / 60) % 60)}:${pad(seconds % 60)}`;
+  return seconds >= 3600 ? `${Math.floor(seconds / 3600)}:${minutes}` : minutes;
 }
+export const clock = (endsAt) => clockText(Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)));
+/** Counts up. */
+export const elapsed = (since) => clockText(Math.max(0, Math.floor((Date.now() - since) / 1000)));

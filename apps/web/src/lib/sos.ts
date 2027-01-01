@@ -160,6 +160,12 @@ export function sosOptionId(stored: string): string | null {
   return OPTION_IDS.get(stored) ?? null;
 }
 
+/** The stored mood or reason behind a message id; null for an unknown id. */
+export function sosStoredOption(id: unknown): string | null {
+  for (const [stored, optionId] of OPTION_IDS) if (optionId === id) return stored;
+  return null;
+}
+
 /** Labels: Sos.checklist.<id> */
 export const SOS_DISTRACTION_CHECKLIST = [
   { id: "water", emoji: "💧" },

@@ -1,6 +1,6 @@
 {
   "description": {
-    "message": "Tick habits, work on tasks and time your focus from the browser toolbar, with distracting sites blocked."
+    "message": "Check in, tick habits, work on tasks, meditate and time your focus from the toolbar, and block distracting sites."
   },
   "open": {
     "message": "Open app"
@@ -214,5 +214,137 @@
   },
   "verse_blocked_2": {
     "message": "“Just one minute,” said the stream,\nand took the evening like a dream."
+  },
+  "checkin": {
+    "message": "🎁 Check in today (+15 coins)"
+  },
+  "checkedIn": {
+    "message": "✓ Checked in today"
+  },
+  "checkinInApp": {
+    "message": "🎁 Open the app to check in and review yesterday"
+  },
+  "sit": {
+    "message": "Meditation"
+  },
+  "sitToday": {
+    "message": "$1 min today"
+  },
+  "sitOpen": {
+    "message": "Open sit"
+  },
+  "sitKeep": {
+    "message": "Done, save it"
+  },
+  "sitDrop": {
+    "message": "Discard"
+  },
+  "sitEnded": {
+    "message": "Meditation is over"
+  },
+  "sitSaved": {
+    "message": "Your session is saved."
+  },
+  "sitSaveLater": {
+    "message": "No connection. Your session will be saved once you are back online."
+  },
+  "sosStart": {
+    "message": "Open the app to begin"
+  },
+  "sosClean": {
+    "message": "Clean today"
+  },
+  "sosResisted": {
+    "message": "I resisted"
+  },
+  "sosSlip": {
+    "message": "Log a slip"
+  },
+  "sosDay_clean": {
+    "message": "✓ Today is confirmed clean"
+  },
+  "sosDay_slipped": {
+    "message": "Today has a slip logged"
+  },
+  "sosWhen": {
+    "message": "When"
+  },
+  "sosBefore": {
+    "message": "Mood before"
+  },
+  "sosAfter": {
+    "message": "Mood after"
+  },
+  "sosTrigger": {
+    "message": "Cause"
+  },
+  "sosNote": {
+    "message": "Note (optional)"
+  },
+  "sosSave": {
+    "message": "Save"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "sosSaved": {
+    "message": "Saved."
+  },
+  "sosFailed": {
+    "message": "Not saved. Please try again."
+  },
+  "sos": {
+    "message": "SOS"
+  },
+  "sos_lonely": {
+    "message": "Lonely, but organised about it"
+  },
+  "sos_idle": {
+    "message": "Too much free time"
+  },
+  "sos_stressed": {
+    "message": "Tense / stressed"
+  },
+  "sos_bored": {
+    "message": "Mildly fed up with life"
+  },
+  "sos_sleepless": {
+    "message": "Awake late at night"
+  },
+  "sos_curious": {
+    "message": "Harmless curiosity"
+  },
+  "sos_empty": {
+    "message": "Completely empty"
+  },
+  "sos_regret": {
+    "message": "Deep regret"
+  },
+  "sos_sleepy": {
+    "message": "Suddenly sleepy"
+  },
+  "sos_existential": {
+    "message": "Questioning my life"
+  },
+  "sos_tired": {
+    "message": "Fine, but tired"
+  },
+  "sos_triggerIdle": {
+    "message": "Too much time on my hands."
+  },
+  "sos_triggerFeed": {
+    "message": "Ambushed by TikTok / Reels"
+  },
+  "sos_triggerLate": {
+    "message": "Up alone after 11 pm"
+  },
+  "sos_triggerPressure": {
+    "message": "Pressure from work / study"
+  },
+  "sos_triggerHabit": {
+    "message": "Old habit on autopilot"
+  },
+  "sos_triggerSleepless": {
+    "message": "Couldn’t sleep, nothing to do"
   }
 }

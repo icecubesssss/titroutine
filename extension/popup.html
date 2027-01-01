@@ -17,6 +17,7 @@
     <main>
       <p class="note" id="note" role="status" hidden></p>
       <button class="main" id="fix" type="button" hidden></button>
+      <button class="main" id="checkin" type="button" hidden></button>
       <section id="focus" class="card" hidden>
         <h2 id="focusTitle"></h2>
         <div id="ring" class="ring" hidden><span id="plant" aria-hidden="true"></span><p id="clock" class="clock"></p></div>
@@ -26,6 +27,27 @@
       </section>
       <section id="doing" class="card" hidden><h2></h2><ul></ul></section>
       <section id="habits" class="card" hidden><h2></h2><ul></ul></section>
+      <section id="sit" class="card" hidden>
+        <h2 id="sitTitle"></h2>
+        <p id="sitClock" class="clock" hidden></p>
+        <div id="sitLengths" class="buttons four"></div>
+        <button class="soft" id="sitOpen" type="button"></button>
+        <div id="sitActions" class="buttons two" hidden><button class="soft" id="sitKeep" type="button"></button><button class="soft" id="sitDrop" type="button"></button></div>
+      </section>
+      <section id="sos" class="card" hidden>
+        <h2 id="sosTitle"></h2>
+        <p id="sosDay" class="status" hidden></p>
+        <div id="sosButtons" class="buttons"></div>
+        <form id="sosForm" hidden>
+          <label id="sosWhenLabel"><span></span><input id="sosWhen" type="datetime-local" required /></label>
+          <label><span></span><select id="sosBefore"></select></label>
+          <label id="sosAfterLabel"><span></span><select id="sosAfter"></select></label>
+          <label><span></span><select id="sosTrigger"></select></label>
+          <label><span></span><textarea id="sosNote" rows="2" maxlength="500"></textarea></label>
+          <p id="sosError" class="error" role="alert" hidden></p>
+          <div class="buttons two"><button class="main" id="sosSave"></button><button class="soft" id="sosCancel" type="button"></button></div>
+        </form>
+      </section>
       <section id="todo" class="card" hidden><h2></h2><ul></ul><button class="link" id="more" type="button" hidden></button></section>
     </main>
     <script type="module" src="popup.js"></script>

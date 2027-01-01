@@ -417,6 +417,10 @@
     "close": "Close",
     "gotIt": "Got it, let's go!",
     "items": {
+      "extension": {
+        "title": "The browser extension does more",
+        "body": "Check in, meditate, log SOS (if you show it) and see a clock on every task in progress. Get version 1.3 in Settings."
+      },
       "tickBoxes": {
         "title": "Tick habits faster",
         "body": "Tap a box once for ✓, twice for ✗, three times to clear it. Boxes of earlier days work too. Timed habits still have ▶ next to the box."
@@ -732,7 +736,7 @@
         "s1": "Turn them on in Settings, on each device. On a phone: “More” → “Notifications”. An iPhone needs the app on its home screen first.",
         "s2": "Choose when to be reminded of habits and of tasks. Once a day you get the tasks that are not done, with those due or late first. Yearly goals that fall behind come up once a month. Nothing is sent once all habits are marked. If your streak is about to end, you get one more reminder at 21:00.",
         "s3": "You hear when a neighbour sends a vibe, visits or does something together with you.",
-        "s4": "On a computer there’s also a browser extension: tick habits, work on tasks, time your focus and block distracting sites. iPhone and iPad have a home screen widget. Both are in Settings.",
+        "s4": "On a computer there’s also a browser extension: check in, tick habits, work on tasks, meditate, log SOS (if shown), time your focus and block distracting sites. iPhone and iPad have a home screen widget. Both are in Settings.",
         "tip": "In vacation mode there are no habit or task reminders."
       }
     }

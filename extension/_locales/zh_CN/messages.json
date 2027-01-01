@@ -1,6 +1,6 @@
 {
   "description": {
-    "message": "在浏览器工具栏打卡习惯、处理任务、专注计时，并屏蔽分心网站。"
+    "message": "在工具栏上签到、打卡习惯、处理任务、冥想和专注计时，并屏蔽分心网站。"
   },
   "open": {
     "message": "打开应用"
@@ -214,5 +214,137 @@
   },
   "verse_blocked_2": {
     "message": "说好只刷一会儿，\n一会儿，带走了整个黄昏。"
+  },
+  "checkin": {
+    "message": "🎁 今日签到（+15 金币）"
+  },
+  "checkedIn": {
+    "message": "✓ 今天已签到"
+  },
+  "checkinInApp": {
+    "message": "🎁 打开应用签到并回顾昨天"
+  },
+  "sit": {
+    "message": "冥想"
+  },
+  "sitToday": {
+    "message": "今天 $1 分钟"
+  },
+  "sitOpen": {
+    "message": "自由静坐"
+  },
+  "sitKeep": {
+    "message": "完成并保存"
+  },
+  "sitDrop": {
+    "message": "放弃"
+  },
+  "sitEnded": {
+    "message": "冥想时间到"
+  },
+  "sitSaved": {
+    "message": "冥想已保存。"
+  },
+  "sitSaveLater": {
+    "message": "无法连接。联网后会自动保存这次冥想。"
+  },
+  "sosStart": {
+    "message": "打开应用开始"
+  },
+  "sosClean": {
+    "message": "今天干净"
+  },
+  "sosResisted": {
+    "message": "我忍住了"
+  },
+  "sosSlip": {
+    "message": "记录"
+  },
+  "sosDay_clean": {
+    "message": "✓ 今天已确认干净"
+  },
+  "sosDay_slipped": {
+    "message": "今天已有记录"
+  },
+  "sosWhen": {
+    "message": "时间"
+  },
+  "sosBefore": {
+    "message": "之前的心情"
+  },
+  "sosAfter": {
+    "message": "之后的心情"
+  },
+  "sosTrigger": {
+    "message": "原因"
+  },
+  "sosNote": {
+    "message": "备注（可选）"
+  },
+  "sosSave": {
+    "message": "保存"
+  },
+  "cancel": {
+    "message": "取消"
+  },
+  "sosSaved": {
+    "message": "已保存。"
+  },
+  "sosFailed": {
+    "message": "未能保存，请重试。"
+  },
+  "sos": {
+    "message": "SOS"
+  },
+  "sos_lonely": {
+    "message": "有组织的孤独"
+  },
+  "sos_idle": {
+    "message": "闲得发慌"
+  },
+  "sos_stressed": {
+    "message": "紧张 / 压力大"
+  },
+  "sos_bored": {
+    "message": "轻度厌世"
+  },
+  "sos_sleepless": {
+    "message": "深夜失眠"
+  },
+  "sos_curious": {
+    "message": "无害的好奇"
+  },
+  "sos_empty": {
+    "message": "彻底空虚"
+  },
+  "sos_regret": {
+    "message": "深深后悔"
+  },
+  "sos_sleepy": {
+    "message": "突然犯困"
+  },
+  "sos_existential": {
+    "message": "反思人生"
+  },
+  "sos_tired": {
+    "message": "还行，就是累"
+  },
+  "sos_triggerIdle": {
+    "message": "太闲，一时冲动。"
+  },
+  "sos_triggerFeed": {
+    "message": "被 TikTok / Reels 算法坑了"
+  },
+  "sos_triggerLate": {
+    "message": "23 点后独自熬夜"
+  },
+  "sos_triggerPressure": {
+    "message": "工作 / 学习压力"
+  },
+  "sos_triggerHabit": {
+    "message": "旧习惯自动触发"
+  },
+  "sos_triggerSleepless": {
+    "message": "睡不着，没事做"
   }
 }

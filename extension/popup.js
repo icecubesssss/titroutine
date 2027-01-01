@@ -1,5 +1,6 @@
 import { appUrl, call, remember, text } from "./api.js";
-import { allowedSites, clock, progress, readFocus, startFocus, stopFocus } from "./focus.js";
+import { allowedSites, clock, clockText, elapsed, progress, readFocus, startFocus, stopFocus } from "./focus.js";
+import { endsAt, readSitting, startSitting } from "./sitting.js";
 import { burst, followTheme, mountScene, nextTheme } from "./scene.js";
 
 const $ = (id) => document.getElementById(id);
@@ -15,6 +16,9 @@ void followTheme();
 
 let data = null;
 let focus = null;
+let sitting = null;
+/** Keeps the "checked in" answer in sight until the popup closes. */
+let hasCheckedIn = false;
 let showAll = false;
 /** One save at a time, in the order of the taps. */
 let queue = Promise.resolve();
@@ -64,13 +68,20 @@ function element(tag, className, content) {
 }
 
 /** A box to tick with its title, and small buttons after it: [sign, label, onClick]. */
-function row({ title, mark, detail, isLate }, onClick, actions = []) {
+function row({ title, mark, detail, isLate, timer }, onClick, actions = []) {
   const li = document.createElement("li");
   const button = element("button", "row", "");
   button.dataset.mark = mark;
   button.setAttribute("aria-label", [title, detail, text(mark)].filter(Boolean).join(", "));
   const name = element("span", "title", title);
   if (detail) name.append(element("span", isLate ? "detail late" : "detail", detail));
+  if (timer) {
+    const node = element("span", "detail timer", "");
+    node.dataset.since = timer.since;
+    node.dataset.minutes = timer.minutes;
+    tickTimer(node);
+    name.append(node);
+  }
   button.append(element("span", "box", SIGN[mark]), name);
   button.onclick = onClick;
   li.append(button);
@@ -82,6 +93,11 @@ function row({ title, mark, detail, isLate }, onClick, actions = []) {
     li.append(small);
   }
   return li;
+}
+
+/** How long a task has been in progress, out of its planned time. */
+function tickTimer(node) {
+  node.textContent = `⏱ ${elapsed(Number(node.dataset.since))} / ${clockText(node.dataset.minutes * 60)}`;
 }
 
 function fill(id, title, rows) {
@@ -111,7 +127,9 @@ function taskRow(task) {
     done: [],
   }[task.status];
   const isDone = task.status === "done";
-  return row({ title: task.title, mark: isDone ? "done" : "none", detail: deadlineText(task), isLate: task.isLate }, (e) => {
+  // An app from before 1.3 does not say when a task was started.
+  const timer = task.status === "in_progress" && task.startedAt ? { since: Date.parse(task.startedAt), minutes: task.minutes } : null;
+  return row({ title: task.title, mark: isDone ? "done" : "none", detail: deadlineText(task), isLate: task.isLate, timer }, (e) => {
     if (!isDone) celebrate(e.currentTarget);
     setStatus(task, !isDone ? "done" : task.wasDoing ? "in_progress" : "todo");
   }, actions);
@@ -129,6 +147,9 @@ function render() {
   $("more").hidden = showAll || todo.length <= SHOWN;
   $("more").textContent = text("showAll", todo.length);
   say(data.habits.length + data.tasks.length === 0 ? text("empty") : "");
+  renderCheckin();
+  renderSitting();
+  renderSos();
   renderScene();
   void remember(data);
 }
@@ -201,10 +222,165 @@ function tapHabit(habit, button) {
 
 function setStatus(task, status) {
   if (status === "done") task.wasDoing = task.status === "in_progress";
+  // Ticked by mistake and taken back: the clock goes on, as it does in the app.
+  if (status === "in_progress" && !(task.status === "done" && task.startedAt)) task.startedAt = new Date().toISOString();
+  if (status === "todo") task.startedAt = null;
   task.status = status;
   if (status !== "in_progress" && focus?.taskId === task.id) void stopFocus();
   render();
   save({ taskId: task.id, status });
+}
+
+// Daily check-in
+
+$("checkin").onclick = (e) => {
+  if (data.checkin.needsApp) return void openApp();
+  data.checkin.isDone = hasCheckedIn = true;
+  burst(e.currentTarget);
+  scene.cheer();
+  render();
+  save({ action: "checkin" });
+};
+
+function renderCheckin() {
+  const { checkin } = data;
+  $("checkin").hidden = !checkin || (checkin.isDone && !hasCheckedIn);
+  $("checkin").disabled = Boolean(checkin?.isDone);
+  $("checkin").textContent = text(checkin?.isDone ? "checkedIn" : checkin?.needsApp ? "checkinInApp" : "checkin");
+}
+
+// Meditation
+
+$("sitTitle").textContent = text("sit");
+$("sitOpen").textContent = text("sitOpen");
+$("sitKeep").textContent = text("sitKeep");
+$("sitDrop").textContent = text("sitDrop");
+$("sitLengths").append(
+  ...[5, 10, 15, 20].map((minutes) => {
+    const button = element("button", "soft", `${minutes}′`);
+    button.setAttribute("aria-label", text("minutes", minutes));
+    button.onclick = () => void startSitting(minutes);
+    return button;
+  })
+);
+$("sitOpen").onclick = () => void startSitting(null);
+for (const [id, isKept] of [["sitKeep", true], ["sitDrop", false]]) {
+  $(id).onclick = async () => {
+    const result = await chrome.runtime.sendMessage({ type: "endSitting", isKept });
+    if (result) say(text(result.isSaved ? "sitSaved" : "sitSaveLater"));
+  };
+}
+
+async function followSitting() {
+  sitting = await readSitting();
+  renderSitting();
+}
+
+function renderSitClock() {
+  const end = endsAt(sitting);
+  $("sitClock").textContent = end ? clock(end) : elapsed(sitting.startedAt);
+}
+
+function renderSitting() {
+  // A sit that runs stays in reach even when the app can't be.
+  $("sit").hidden = !sitting && !data?.meditation;
+  const minutes = Math.round((data?.meditation?.secondsToday ?? 0) / 60);
+  $("sitTitle").textContent = minutes > 0 && !sitting ? `${text("sit")} · ${text("sitToday", minutes)}` : text("sit");
+  for (const id of ["sitLengths", "sitOpen"]) $(id).hidden = Boolean(sitting);
+  for (const id of ["sitClock", "sitActions"]) $(id).hidden = !sitting;
+  if (sitting) renderSitClock();
+}
+
+// SOS log. The app translates the ids back to what it stores.
+
+const OPTIONS = {
+  sosBefore: ["lonely", "idle", "stressed", "bored", "sleepless", "curious"],
+  sosAfter: ["empty", "regret", "sleepy", "existential", "tired"],
+  sosTrigger: ["triggerIdle", "triggerFeed", "triggerLate", "triggerPressure", "triggerHabit", "triggerSleepless"],
+};
+for (const [id, options] of Object.entries(OPTIONS)) $(id).append(...options.map((option) => new Option(text(`sos_${option}`), option)));
+for (const id of ["sosWhen", "sosBefore", "sosAfter", "sosTrigger", "sosNote"]) $(id).previousElementSibling.textContent = text(id);
+$("sosTitle").textContent = text("sos");
+$("sosCancel").textContent = text("cancel");
+let wasResisted = false;
+
+/** "2027-01-01T21:30", the time here. */
+function localTime(date) {
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function openSosForm(resisted) {
+  wasResisted = resisted;
+  $("sosForm").hidden = false;
+  $("sosAfterLabel").hidden = resisted;
+  $("sosError").hidden = true;
+  $("sosSave").textContent = `${text("sosSave")}: ${text(resisted ? "sosResisted" : "sosSlip")}`;
+  $("sosWhen").max = $("sosWhen").value = localTime(new Date());
+  $("sosWhen").focus();
+}
+function closeSosForm() {
+  $("sosForm").reset();
+  $("sosForm").hidden = true;
+}
+$("sosCancel").onclick = closeSosForm;
+
+$("sosForm").onsubmit = async (event) => {
+  event.preventDefault();
+  const at = new Date($("sosWhen").value);
+  $("sosSave").disabled = true;
+  try {
+    await call({
+      action: "sosLog",
+      occurredAt: at.toISOString(),
+      localDate: $("sosWhen").value.slice(0, 10),
+      localHour: at.getHours(),
+      moodBefore: $("sosBefore").value,
+      moodAfter: $("sosAfter").value,
+      trigger: $("sosTrigger").value,
+      note: $("sosNote").value,
+      wasResisted,
+    });
+    closeSosForm();
+    if (wasResisted) scene.cheer();
+    await load();
+    say(text("sosSaved"));
+  } catch {
+    // What was written stays there for another try.
+    $("sosError").textContent = text("sosFailed");
+    $("sosError").hidden = false;
+  } finally {
+    $("sosSave").disabled = false;
+  }
+};
+
+function renderSos() {
+  const { sos } = data;
+  $("sos").hidden = !sos;
+  if (!sos) return;
+  $("sosDay").hidden = !sos.day;
+  if (sos.day) $("sosDay").textContent = text(`sosDay_${sos.day}`);
+  const actions = sos.needsApp
+    ? [["sosStart", () => void openApp("sos")]]
+    : [
+        ...(sos.day ? [] : [["sosClean", (e) => {
+          sos.day = "clean";
+          burst(e.currentTarget);
+          scene.cheer();
+          render();
+          save({ action: "sosClean" });
+        }]]),
+        ["sosResisted", () => openSosForm(true)],
+        ["sosSlip", () => openSosForm(false)],
+      ];
+  $("sosButtons").style.gridTemplateColumns = `repeat(${actions.length}, 1fr)`;
+  $("sosButtons").replaceChildren(
+    ...actions.map(([key, act]) => {
+      const button = element("button", "soft", text(key));
+      button.onclick = act;
+      return button;
+    })
+  );
 }
 
 async function load(failure = null) {
@@ -221,7 +397,8 @@ async function load(failure = null) {
     if (data && error.message === "failed") return say(text("saveFailed"), true);
     const isSignedOut = error.message === "unauthorized";
     data = null;
-    for (const id of ["doing", "habits", "todo"]) $(id).hidden = true;
+    for (const id of ["checkin", "doing", "habits", "sos", "todo"]) $(id).hidden = true;
+    renderSitting();
     void remember(null);
     say(text(isSignedOut ? "signedOut" : error.message === "no_address" ? "noAddress" : "unreachable"), !isSignedOut);
     $("fix").textContent = text(isSignedOut ? "signIn" : "setUp");
@@ -233,8 +410,15 @@ async function load(failure = null) {
 say(text("loading"));
 void load();
 void renderFocus();
-chrome.storage.onChanged.addListener(() => void renderFocus());
+void followSitting();
+chrome.storage.onChanged.addListener((changes) => {
+  void renderFocus();
+  if (changes.sitting) void followSitting();
+  if (changes.sittingSavedAt && waiting === 0) void load();
+});
 setInterval(() => {
+  for (const node of document.querySelectorAll("[data-since]")) tickTimer(node);
+  if (sitting) renderSitClock();
   if (!focus) return;
   if (focus.endsAt > Date.now()) renderClock();
   else void renderFocus();

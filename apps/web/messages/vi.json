@@ -417,6 +417,10 @@
     "close": "Đóng",
     "gotIt": "Đã hiểu, vào chơi thôi!",
     "items": {
+      "extension": {
+        "title": "Tiện ích trình duyệt làm được nhiều hơn",
+        "body": "Điểm danh, ngồi thiền, ghi SOS (nếu bạn bật mục này) và xem đồng hồ của từng việc đang làm. Tải bản 1.3 trong Cài đặt."
+      },
       "tickBoxes": {
         "title": "Tích ô thói quen cho lẹ",
         "body": "Chạm ô 1 lần là ✓, 2 lần là ✗, 3 lần để xoá. Ô của các ngày trước cũng chạm được. Hẹn giờ vẫn có nút ▶ bên cạnh."
@@ -732,7 +736,7 @@
         "s1": "Bật trong Cài đặt, trên từng máy. Trên điện thoại: “Thêm” → “Thông báo”. iPhone cần thêm app vào màn hình chính trước.",
         "s2": "Chọn giờ nhắc thói quen và giờ nhắc việc. Mỗi ngày bạn được báo các việc chưa làm, việc đến hạn và trễ hạn nêu trước. Mục tiêu năm chậm tiến độ thì báo mỗi tháng một lần. Thói quen đã đánh dấu hết thì không nhắc. Nếu chuỗi ngày sắp đứt, bạn được nhắc thêm lúc 21 giờ.",
         "s3": "Bạn được báo khi hàng xóm gửi lời chào, sang chơi hoặc làm hoạt động chung.",
-        "s4": "Trên máy tính có thêm tiện ích trình duyệt: tích thói quen, làm việc, hẹn giờ tập trung và chặn các trang gây xao nhãng. Trên iPhone, iPad có widget cho màn hình chính. Cả hai đều nằm trong Cài đặt.",
+        "s4": "Trên máy tính có thêm tiện ích trình duyệt: điểm danh, tích thói quen, làm việc, ngồi thiền, ghi SOS (nếu bật), hẹn giờ tập trung và chặn các trang gây xao nhãng. Trên iPhone, iPad có widget cho màn hình chính. Cả hai đều nằm trong Cài đặt.",
         "tip": "Đang ở Chế độ đi nghỉ thì không có nhắc thói quen và việc."
       }
     }

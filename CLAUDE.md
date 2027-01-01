@@ -50,13 +50,14 @@ cd apps/web && npm test           # streak rules (tests/*.test.ts, plain node)
 - **A goal's steps are ordinary tasks** (`tasks.goal_id`; `parent_id` for a split step,
   `period` for week/month ones, whose deadline is the period's last day). Progress is
   derived in `lib/goals.ts` from the leaf steps, or from `goal_logs` for number goals;
-  nothing is stored. `tasks.completed_at` is set by a trigger, never by the app.
+  nothing is stored. `tasks.completed_at` and `tasks.started_at` are set by triggers, never by the app.
+  Every clock on a running task (web card, extension, AgentPet) counts up from `started_at`.
 - **Push notifications:** `pg_cron` in Supabase calls `api/push/cron` every 15 minutes; when to
   send is pure in `lib/reminders.ts`, sending is in `lib/push_server.ts` (service role: only pass
   it user ids that were verified). Neighbour events go out right away through `after()`.
   `public/sw.js` only shows notifications, it caches nothing. Keys: `npm run push:keys`.
 - **Browser extension** in `extension/` (plain JS, no build) talks to `api/widget` with the app's
-  cookies: habits, tasks, focus timer (`focus.js`), site blocking (`background.js`), the garden and verses (`scene.js`), and `bridge.js`,
+  cookies: habits, tasks, check-in, SOS log, meditation (`sitting.js`, ended and saved by `background.js`), focus timer (`focus.js`), site blocking (`background.js`), the garden and verses (`scene.js`), and `bridge.js`,
   which reads the app's own focus timer from localStorage. Bump its version and run
   `npm run extension:zip` after a change: users download that file from Settings.
 - **iPhone/iPad widget** = a script for the app Scriptable (`lib/widget_script.ts`), copied from

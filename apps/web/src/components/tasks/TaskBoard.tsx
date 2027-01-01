@@ -13,6 +13,7 @@ import { useIsPhone } from "@/hooks/useIsPhone";
 import { TaskDrawer } from "./TaskDrawer";
 import { TaskCalendarView } from "./TaskCalendarView";
 import { dayMonth, goalLabelKey, TaskList } from "./TaskList";
+import { clockText } from "@/lib/clock_text";
 
 // ── Toast ────────────────────────────────────────────────────────────────────
 interface ToastData {
@@ -146,7 +147,12 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
 
     // Optimistic: move instantly without spinner
     setOptimisticTasks((prev) =>
-      prev.map((t) => (t.id === taskId ? { ...t, status: newStatus, updatedAt: new Date().toISOString() } : t))
+      prev.map((t) => (t.id === taskId ? {
+        ...t,
+        status: newStatus,
+        updatedAt: new Date().toISOString(),
+        startedAt: newStatus === "in_progress" ? new Date().toISOString() : null,
+      } : t))
     );
 
     // Starting a task opens the focus screen by itself on phones only. The end of the
@@ -157,7 +163,7 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
     if (result?.error) {
       // Rollback
       setOptimisticTasks((prev) =>
-        prev.map((t) => (t.id === taskId ? { ...t, status: original.status, updatedAt: original.updatedAt } : t))
+        prev.map((t) => (t.id === taskId ? { ...t, status: original.status, updatedAt: original.updatedAt, startedAt: original.startedAt } : t))
       );
       addToast(tr("errorMove", { error: result.error }));
     }
@@ -644,41 +650,23 @@ const Card: React.FC<CardProps> = ({ task, today, onEdit, onMove, onUpdateNotes,
     }
   }
 
-  // Countdown timer calculations. Anchor on the last *status change*, not on
-  // updated_at directly — updated_at also bumps when a subtask is ticked or
-  // details are edited, which must not reset a running focus clock.
+  // Counts up from the start. Without `startedAt` (before migration 26) the last status
+  // change seen here stands in: `updatedAt` also moves when a subtask is ticked.
   const anchorRef = useRef(Date.parse(task.updatedAt));
   const prevStatusRef = useRef(task.status);
   if (prevStatusRef.current !== task.status) {
     prevStatusRef.current = task.status;
     anchorRef.current = Date.parse(task.updatedAt);
   }
-
-  const getRemainingSeconds = useCallback(() => {
-    const durationSeconds = task.focusDuration * 60;
-    const elapsedSeconds = Math.floor((Date.now() - anchorRef.current) / 1000);
-    return Math.max(0, durationSeconds - elapsedSeconds);
-  }, [task.focusDuration]);
-
-  const [timeLeft, setTimeLeft] = useState(getRemainingSeconds);
+  const startedAt = task.startedAt ? Date.parse(task.startedAt) : anchorRef.current;
+  const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
-    setTimeLeft(getRemainingSeconds());
-  }, [task.status, getRemainingSeconds]);
-
-  useEffect(() => {
-    if (task.status !== "in_progress" || timeLeft <= 0) return;
-
-    const interval = setInterval(() => {
-      const remaining = getRemainingSeconds();
-      setTimeLeft(remaining);
-      if (remaining <= 0) {
-        clearInterval(interval);
-      }
-    }, 1000);
-
+    if (!isInProgress) return;
+    setNow(Date.now());
+    const interval = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(interval);
-  }, [task.status, getRemainingSeconds, timeLeft]);
+  }, [isInProgress, startedAt]);
 
   // Toggle subtask complete status
   const handleToggleSubtask = async (subId: string) => {
@@ -691,21 +679,19 @@ const Card: React.FC<CardProps> = ({ task, today, onEdit, onMove, onUpdateNotes,
   const completedSubtasks = subtasks.filter((s) => s.completed).length;
   const progressPercent = subtasks.length > 0 ? (completedSubtasks / subtasks.length) * 100 : 0;
 
-  // Render Time Left string
-  const renderTimeLeft = () => {
-    if (timeLeft <= 0) {
-      return (
-        <span className="flex items-center gap-1 text-red-650 bg-red-50 border border-red-200 px-2 py-0.5 rounded-md font-black animate-bounce text-[11px]">
-          {tr("timeUp")}
-        </span>
-      );
-    }
-    const minutes = Math.floor(timeLeft / 60);
-    const seconds = timeLeft % 60;
-    const timeStr = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  // Time spent so far, out of the planned time. It goes on past the plan, in red.
+  const renderElapsed = () => {
+    const elapsed = Math.max(0, Math.floor((now - startedAt) / 1000));
+    const isOver = elapsed >= task.focusDuration * 60;
     return (
-      <span className="flex items-center gap-1 text-orange-650 bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-md font-black animate-pulse text-[11px]">
-        ⏱️ {timeStr}
+      <span
+        suppressHydrationWarning
+        title={isOver ? tr("timeUp") : undefined}
+        className={`flex items-center gap-1 border px-2 py-0.5 rounded-md font-black tabular-nums text-[11px] ${
+          isOver ? "text-red-600 bg-red-50 border-red-200" : "text-orange-700 bg-orange-50 border-orange-200"
+        }`}
+      >
+        ⏱️ {clockText(elapsed)} / {clockText(task.focusDuration * 60)}
       </span>
     );
   };
@@ -792,7 +778,7 @@ const Card: React.FC<CardProps> = ({ task, today, onEdit, onMove, onUpdateNotes,
 
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mt-3 pt-2.5 border-t border-stone-100 text-[11px] font-bold text-stone-500">
           {isInProgress ? (
-            renderTimeLeft()
+            renderElapsed()
           ) : (
             <span className="flex items-center gap-0.5">
               <Clock size={12} /> {tr("minutes", { count: task.focusDuration })}

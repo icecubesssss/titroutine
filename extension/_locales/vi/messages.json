@@ -1,6 +1,6 @@
 {
   "description": {
-    "message": "Tích thói quen, làm việc và hẹn giờ tập trung ngay trên thanh trình duyệt, chặn các trang gây xao nhãng."
+    "message": "Điểm danh, tích thói quen, làm việc, ngồi thiền và hẹn giờ tập trung ngay trên thanh trình duyệt, chặn các trang gây xao nhãng."
   },
   "open": {
     "message": "Mở app"
@@ -214,5 +214,137 @@
   },
   "verse_blocked_2": {
     "message": "Lướt thêm một chút rồi thôi,\nmột chút ấy đã cuốn trôi cả chiều."
+  },
+  "checkin": {
+    "message": "🎁 Điểm danh hôm nay (+15 xu)"
+  },
+  "checkedIn": {
+    "message": "✓ Đã điểm danh hôm nay"
+  },
+  "checkinInApp": {
+    "message": "🎁 Mở app để điểm danh và xem lại hôm qua"
+  },
+  "sit": {
+    "message": "Ngồi thiền"
+  },
+  "sitToday": {
+    "message": "hôm nay $1 phút"
+  },
+  "sitOpen": {
+    "message": "Ngồi tự do"
+  },
+  "sitKeep": {
+    "message": "Xong, lưu lại"
+  },
+  "sitDrop": {
+    "message": "Bỏ buổi này"
+  },
+  "sitEnded": {
+    "message": "Hết giờ ngồi thiền"
+  },
+  "sitSaved": {
+    "message": "Đã lưu buổi thiền."
+  },
+  "sitSaveLater": {
+    "message": "Chưa kết nối được. Buổi thiền sẽ tự lưu khi có mạng."
+  },
+  "sosStart": {
+    "message": "Mở app để bắt đầu"
+  },
+  "sosClean": {
+    "message": "Hôm nay sạch"
+  },
+  "sosResisted": {
+    "message": "Đã vượt qua"
+  },
+  "sosSlip": {
+    "message": "Khai báo"
+  },
+  "sosDay_clean": {
+    "message": "✓ Hôm nay đã xác nhận sạch"
+  },
+  "sosDay_slipped": {
+    "message": "Hôm nay đã khai báo"
+  },
+  "sosWhen": {
+    "message": "Thời điểm"
+  },
+  "sosBefore": {
+    "message": "Tâm trạng trước đó"
+  },
+  "sosAfter": {
+    "message": "Tâm trạng sau đó"
+  },
+  "sosTrigger": {
+    "message": "Nguyên nhân"
+  },
+  "sosNote": {
+    "message": "Ghi chú (không bắt buộc)"
+  },
+  "sosSave": {
+    "message": "Lưu"
+  },
+  "cancel": {
+    "message": "Huỷ"
+  },
+  "sosSaved": {
+    "message": "Đã lưu."
+  },
+  "sosFailed": {
+    "message": "Chưa lưu được. Hãy thử lại."
+  },
+  "sos": {
+    "message": "Lọ SOS"
+  },
+  "sos_lonely": {
+    "message": "Cô đơn có tổ chức"
+  },
+  "sos_idle": {
+    "message": "Rảnh rỗi sinh nông nổi"
+  },
+  "sos_stressed": {
+    "message": "Căng thẳng / Stress"
+  },
+  "sos_bored": {
+    "message": "Chán đời nhẹ"
+  },
+  "sos_sleepless": {
+    "message": "Mất ngủ lúc khuya"
+  },
+  "sos_curious": {
+    "message": "Tò mò vô hại"
+  },
+  "sos_empty": {
+    "message": "Trống rỗng toàn tập"
+  },
+  "sos_regret": {
+    "message": "Hối hận sâu sắc"
+  },
+  "sos_sleepy": {
+    "message": "Buồn ngủ ngang"
+  },
+  "sos_existential": {
+    "message": "Tự vấn nhân sinh"
+  },
+  "sos_tired": {
+    "message": "Bình thường nhưng mệt"
+  },
+  "sos_triggerIdle": {
+    "message": "Rảnh quá sinh nông nổi."
+  },
+  "sos_triggerFeed": {
+    "message": "Thuật toán TikTok / Reels hãm hại"
+  },
+  "sos_triggerLate": {
+    "message": "Thức khuya sau 23h một mình"
+  },
+  "sos_triggerPressure": {
+    "message": "Áp lực công việc / học tập"
+  },
+  "sos_triggerHabit": {
+    "message": "Thói quen cũ tự động kích hoạt"
+  },
+  "sos_triggerSleepless": {
+    "message": "Mất ngủ không biết làm gì"
   }
 }

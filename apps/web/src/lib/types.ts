@@ -169,6 +169,8 @@ export interface Task {
   period?: "week" | "month" | null;
   createdAt: string;
   updatedAt: string;
+  /** When it was last moved to "in progress". Undefined until migration 26 has been run. */
+  startedAt?: string | null;
   /** Undefined until migration 24 has been run, and right after an optimistic change. */
   completedAt?: string | null;
 }

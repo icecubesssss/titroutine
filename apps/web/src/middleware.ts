@@ -69,5 +69,7 @@ export async function middleware(request: NextRequest) {
 export const config = {
   // Run on the home page and all localized pages, skipping Next internals and
   // static assets. API routes manage their own auth.
-  matcher: ['/', '/(vi|en|zh)/:path*'],
+  // Pages without a language are sent on to the user's: AgentPet and the browser
+  // extension open `/meditation`, `/sos` and `/login`.
+  matcher: ['/', '/(vi|en|zh)/:path*', '/(login|meditation|health|sos|goals|analytics)'],
 };

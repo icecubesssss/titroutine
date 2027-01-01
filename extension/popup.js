@@ -59,6 +59,14 @@ function say(message, isError = false) {
   $("note").classList.toggle("error", isError);
 }
 
+/** An answer to a click: stays readable while the lists reload behind it. */
+let answerUntil = 0;
+function reply(message, isError = false) {
+  answerUntil = Date.now() + 8000;
+  say(message, isError);
+  $("note").scrollIntoView({ block: "center" });
+}
+
 function element(tag, className, content) {
   const node = document.createElement(tag);
   node.className = className;
@@ -146,7 +154,7 @@ function render() {
   fill("todo", text("todo"), (showAll ? todo : todo.slice(0, SHOWN)).map(taskRow));
   $("more").hidden = showAll || todo.length <= SHOWN;
   $("more").textContent = text("showAll", todo.length);
-  say(data.habits.length + data.tasks.length === 0 ? text("empty") : "");
+  if (Date.now() > answerUntil) say(data.habits.length + data.tasks.length === 0 ? text("empty") : "");
   renderCheckin();
   renderSitting();
   renderSos();
@@ -266,8 +274,12 @@ $("sitLengths").append(
 $("sitOpen").onclick = () => void startSitting(null);
 for (const [id, isKept] of [["sitKeep", true], ["sitDrop", false]]) {
   $(id).onclick = async () => {
-    const result = await chrome.runtime.sendMessage({ type: "endSitting", isKept });
-    if (result) say(text(result.isSaved ? "sitSaved" : "sitSaveLater"));
+    try {
+      const result = await chrome.runtime.sendMessage({ type: "endSitting", isKept });
+      if (isKept) reply(text(!result ? "sitTooShort" : result.isSaved ? "sitSaved" : "sitSaveLater"));
+    } catch {
+      reply(text("sitNotSaved"), true);
+    }
   };
 }
 
@@ -284,7 +296,7 @@ function renderSitClock() {
 function renderSitting() {
   // A sit that runs stays in reach even when the app can't be.
   $("sit").hidden = !sitting && !data?.meditation;
-  const minutes = Math.round((data?.meditation?.secondsToday ?? 0) / 60);
+  const minutes = Math.ceil((data?.meditation?.secondsToday ?? 0) / 60);
   $("sitTitle").textContent = minutes > 0 && !sitting ? `${text("sit")} · ${text("sitToday", minutes)}` : text("sit");
   for (const id of ["sitLengths", "sitOpen"]) $(id).hidden = Boolean(sitting);
   for (const id of ["sitClock", "sitActions"]) $(id).hidden = !sitting;
@@ -344,7 +356,7 @@ $("sosForm").onsubmit = async (event) => {
     closeSosForm();
     if (wasResisted) scene.cheer();
     await load();
-    say(text("sosSaved"));
+    reply(text("sosSaved"));
   } catch {
     // What was written stays there for another try.
     $("sosError").textContent = text("sosFailed");

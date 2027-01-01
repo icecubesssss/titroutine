@@ -346,5 +346,11 @@
   },
   "sos_triggerSleepless": {
     "message": "Couldn’t sleep, nothing to do"
+  },
+  "sitTooShort": {
+    "message": "Under 10 seconds, so it was not saved."
+  },
+  "sitNotSaved": {
+    "message": "Not saved. Reload the extension at chrome://extensions and try again."
   }
 }

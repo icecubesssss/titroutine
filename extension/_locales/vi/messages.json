@@ -346,5 +346,11 @@
   },
   "sos_triggerSleepless": {
     "message": "Mất ngủ không biết làm gì"
+  },
+  "sitTooShort": {
+    "message": "Ngồi chưa đủ 10 giây nên không lưu."
+  },
+  "sitNotSaved": {
+    "message": "Chưa lưu được. Hãy tải lại tiện ích ở chrome://extensions rồi thử lại."
   }
 }

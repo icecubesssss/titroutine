@@ -346,5 +346,11 @@
   },
   "sos_triggerSleepless": {
     "message": "睡不着，没事做"
+  },
+  "sitTooShort": {
+    "message": "不足 10 秒，未保存。"
+  },
+  "sitNotSaved": {
+    "message": "未能保存。请在 chrome://extensions 重新加载扩展后再试。"
   }
 }

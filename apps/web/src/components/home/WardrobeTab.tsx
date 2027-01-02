@@ -38,8 +38,8 @@ const Coin = () => (
 );
 
 const GROUPS = Object.keys(WEAR_GROUPS) as WearGroup[];
-/** Drawn as part of the sprite, so they only exist for characters that have those sheets. */
-const CLOTHES: readonly WearGroup[] = ["outfit", "print", "bottom"];
+/** Recoloured hoodies only: not for characters with a fixed list of outfits. */
+const HOODIE_ONLY: readonly WearGroup[] = ["print", "bottom"];
 
 /** Dress-up tab: tap to try on in the mirror, mix across slots, then buy / wear / take off. */
 export const WardrobeTab: React.FC<WardrobeTabProps> = ({
@@ -54,8 +54,8 @@ export const WardrobeTab: React.FC<WardrobeTabProps> = ({
   const t = useTranslations("Wardrobe");
   const tShop = useTranslations("Shop");
   const router = useRouter();
-  const { onlyBase } = getCharacter(characterId);
-  const groups = onlyBase ? GROUPS.filter((g) => !CLOTHES.includes(g)) : GROUPS;
+  const { outfits } = getCharacter(characterId);
+  const groups = outfits ? GROUPS.filter((g) => !HOODIE_ONLY.includes(g)) : GROUPS;
   const [group, setGroup] = useState<WearGroup>(groups[0]);
   /** Tried-on items the user hasn't bought yet; owned items are worn right away. */
   const [trying, setTrying] = useState<Worn>({});
@@ -67,7 +67,9 @@ export const WardrobeTab: React.FC<WardrobeTabProps> = ({
   const slots: readonly WearSlot[] = WEAR_GROUPS[group];
   const basket = Object.values(trying).flatMap((id) => findWearable(id) ?? []);
   const total = basket.reduce((sum, item) => sum + item.price, 0);
-  const items = WEARABLES.filter((w) => slots.includes(w.slot));
+  const items = WEARABLES.filter(
+    (w) => slots.includes(w.slot) && (w.slot !== "outfit" || !outfits || outfits.includes(w.id))
+  );
   const blockedBy =
     (group === "print" || group === "bottom") && look.outfit && isFullBody(look.outfit) ? look.outfit : null;
 
@@ -189,8 +191,8 @@ export const WardrobeTab: React.FC<WardrobeTabProps> = ({
         ))}
       </div>
 
-      {onlyBase && (
-        <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">{t("onlyBase")}</p>
+      {outfits && group === "outfit" && (
+        <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">{t("fewOutfits")}</p>
       )}
 
       {blockedBy && (

@@ -570,7 +570,7 @@
     "item_pants_rose": "Quần Hồng",
     "item_pants_wine": "Quần Đỏ Rượu",
     "item_pants_lilac": "Quần Tím",
-    "onlyBase": "Nhân vật này mới có bộ đồ gốc. Mũ, kính và phụ kiện vẫn đeo được."
+    "fewOutfits": "Nhân vật này mới có bộ đồ gốc và áo dài. Mũ, kính và phụ kiện vẫn đeo được."
   },
   "Onboarding": {
     "label": "Làm quen với Titroutine",

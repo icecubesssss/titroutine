@@ -570,7 +570,7 @@
     "item_pants_rose": "Pink Pants",
     "item_pants_wine": "Wine Pants",
     "item_pants_lilac": "Lilac Pants",
-    "onlyBase": "This character only has its original outfit for now. Hats, glasses and accessories still fit."
+    "fewOutfits": "This character only has its original outfit and the ao dai for now. Hats, glasses and accessories still fit."
   },
   "Onboarding": {
     "label": "Welcome to Titroutine",

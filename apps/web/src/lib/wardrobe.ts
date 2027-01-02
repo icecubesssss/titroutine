@@ -81,7 +81,7 @@ export type WearableId = (typeof CATALOGUE)[number]["id"];
 
 /** What the shop sells. An outfit still waiting for its art stays hidden. */
 export const WEARABLES: readonly (Wearable & { id: WearableId })[] = CATALOGUE.filter(
-  (w) => !("drawn" in w) || CHARACTER_IDS.every((id) => CHARACTERS[id].onlyBase || OUTFIT_ANCHORS[id][w.id])
+  (w) => !("drawn" in w) || CHARACTER_IDS.every((id) => CHARACTERS[id].outfits || OUTFIT_ANCHORS[id][w.id])
 );
 
 /** What a companion has on, one item per slot. */
@@ -104,7 +104,8 @@ export function isFullBody(outfit: string | null | undefined): boolean {
 
 /** Sprite layers for a look, bottom first. Names match the files in `<id>/wear/`. */
 export function spriteLayers(characterId: string | null | undefined, worn: Worn | undefined): string[] {
-  if (getCharacter(characterId).onlyBase) return ["base"];
+  const { outfits } = getCharacter(characterId);
+  if (outfits) return [worn?.outfit && outfits.includes(worn.outfit) ? worn.outfit : "base"];
   const outfit = findWearable(worn?.outfit);
   if (outfit?.drawn) return [outfit.id];
   const base = outfit ? (outfit.printed && worn?.print ? `${outfit.id}-plain` : outfit.id) : "base";

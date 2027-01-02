@@ -570,7 +570,7 @@
     "item_pants_rose": "粉色裤",
     "item_pants_wine": "酒红裤",
     "item_pants_lilac": "淡紫裤",
-    "onlyBase": "这个角色目前只有原装服装。帽子、眼镜和配饰仍可佩戴。"
+    "fewOutfits": "这个角色目前只有原装服装和奥黛。帽子、眼镜和配饰仍可佩戴。"
   },
   "Onboarding": {
     "label": "欢迎使用 Titroutine",

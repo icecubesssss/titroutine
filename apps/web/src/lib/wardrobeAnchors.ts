@@ -96,6 +96,7 @@ export const OUTFIT_ANCHORS: Record<CharacterId, Partial<Record<string, Partial<
       wave: [[282,60,0.985,"front",15],[282,62,0.985,"front",13]],
     },
   },
-  catgirl: {},
-  lionboy: {},
+  // Their ao dai keeps the animal hood, so the head sits where it does in the hoodie.
+  catgirl: { aodai: HEAD_ANCHORS.catgirl },
+  lionboy: { aodai: HEAD_ANCHORS.lionboy },
 };

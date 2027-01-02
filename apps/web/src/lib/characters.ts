@@ -67,8 +67,8 @@ export interface CharacterConfig {
    * character as "coming soon" and the server refuses to switch to it.
    */
   available: boolean;
-  /** Only the original clothes are drawn: hats and glasses fit, other outfits do not exist. */
-  onlyBase?: boolean;
+  /** Set when only these outfits are drawn besides the original clothes: no recolours, prints or pants. */
+  outfits?: readonly string[];
   /** Action used whenever the requested one has no sheet. */
   fallbackAction: CharacterAction;
   actions: Partial<Record<CharacterAction, SpriteSheetConfig>>;
@@ -159,7 +159,7 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     defaultScale: 0.16,
     duoScale: 0.26,
     available: true,
-    onlyBase: true,
+    outfits: ["aodai"],
     fallbackAction: "idle",
     actions: {
       idle: sheet("catgirl", "idle"),
@@ -174,7 +174,7 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     defaultScale: 0.16,
     duoScale: 0.26,
     available: true,
-    onlyBase: true,
+    outfits: ["aodai"],
     fallbackAction: "idle",
     actions: {
       idle: sheet("lionboy", "idle"),
